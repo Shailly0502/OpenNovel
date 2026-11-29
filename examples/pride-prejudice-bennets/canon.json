@@ -1,0 +1,49 @@
+{
+  "scene": { "book": "gutenberg-1342", "title": "Mr. Bennet has called on Mr. Bingley", "span": ["ch02.p0001", "ch02.p0030"], "position": 0.01 },
+  "room": {
+    "name": "Longbourn, the Bennets' drawing-room",
+    "timeOfDay": "evening",
+    "facts": [
+      { "fact": "the family together in the evening after the visit was paid", "sources": ["ch02.p0001"] },
+      { "fact": "a comfortable drawing-room with a sofa, chairs and a fire", "inferred": true, "why": "a gentleman's family drawing-room of 1811; not described in this chapter" },
+      { "fact": "candlelight", "inferred": true, "why": "evening in 1811" }
+    ]
+  },
+  "lights": [
+    { "kind": "candle", "inferred": true, "why": "evening in 1811" },
+    { "kind": "fire", "inferred": true, "why": "a drawing-room in the evening" }
+  ],
+  "characters": [
+    {
+      "id": "mr-bennet", "name": "Mr. Bennet",
+      "facts": [
+        { "fact": "a mixture of quick parts, sarcastic humour, reserve and caprice", "sources": ["ch01.p0026"] },
+        { "fact": "a dark coat of the period", "inferred": true, "why": "a country gentleman in 1811" }
+      ],
+      "pose": "standing by the fire, amused",
+      "mustShow": []
+    },
+    {
+      "id": "mrs-bennet", "name": "Mrs. Bennet",
+      "facts": [
+        { "fact": "a woman of mean understanding, little information and uncertain temper", "sources": ["ch01.p0026"] },
+        { "fact": "delighted at the news of the visit", "sources": ["ch02.p0020"] }
+      ],
+      "pose": "in the middle of the room, exclaiming",
+      "mustShow": []
+    },
+    {
+      "id": "elizabeth", "name": "Elizabeth Bennet",
+      "facts": [
+        { "fact": "holding a hat she is trimming", "sources": ["ch02.p0002"] }
+      ],
+      "pose": "near the sofa",
+      "mustShow": []
+    }
+  ],
+  "props": [
+    { "id": "hat-work", "name": "the hat Elizabeth is trimming", "sources": ["ch02.p0002"] },
+    { "id": "hat-work-shown", "name": "hat shown with a cushion on the table", "inferred": true, "why": "no loose hat model; stand-in for the trimming work" }
+  ],
+  "heroShot": { "from": "the doorway", "looking": "at Mrs. Bennet" }
+}

@@ -1,0 +1,126 @@
+{
+  "room": {
+    "size": [
+      8,
+      3.4,
+      6.5
+    ],
+    "walls": "wallpaper-cream",
+    "floor": "dark-boards",
+    "openings": [
+      {
+        "wall": "north",
+        "kind": "window",
+        "count": 1
+      },
+      {
+        "wall": "south",
+        "kind": "door"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "dressing-table",
+      "asset": "desk",
+      "against": "north"
+    },
+    {
+      "id": "clock",
+      "asset": "mantel-clock",
+      "on": "dressing-table",
+      "canonRef": "props.clock"
+    },
+    {
+      "id": "prayer-book",
+      "asset": "books",
+      "on": "dressing-table",
+      "canonRef": "props.prayer-book"
+    },
+    {
+      "id": "arm-chair",
+      "asset": "chair-cushioned",
+      "near": "dressing-table",
+      "facing": "center",
+      "tint": "#e8dfc8"
+    },
+    {
+      "id": "rug",
+      "asset": "rug",
+      "at": "center",
+      "tint": "#8a7a5c"
+    },
+    {
+      "id": "wardrobe",
+      "asset": "wardrobe-2",
+      "against": "west"
+    },
+    {
+      "id": "chest",
+      "asset": "cabinet-drawers",
+      "against": "east"
+    },
+    {
+      "id": "side-table",
+      "asset": "side-table",
+      "against": "east"
+    }
+  ],
+  "characters": [
+    {
+      "id": "havisham",
+      "body": "mage",
+      "clip": "Idle",
+      "t": 0.4,
+      "scale": 0.97,
+      "tints": {
+        "body": "#efe9dc",
+        "arms": "#efe9dc",
+        "legs": "#efe9dc"
+      },
+      "accessories": [],
+      "at": "dressing-table",
+      "facing": "door",
+      "canonRef": "characters.havisham"
+    },
+    {
+      "id": "pip",
+      "body": "rogue",
+      "clip": "Idle",
+      "t": 0.4,
+      "scale": 0.95,
+      "ageGroup": "child",
+      "tints": {
+        "body": "#5a4a3a",
+        "arms": "#5a4a3a",
+        "legs": "#3a3028"
+      },
+      "accessories": [],
+      "at": "door",
+      "facing": "havisham",
+      "canonRef": "characters.pip"
+    }
+  ],
+  "lights": {
+    "preset": "candlelit",
+    "sources": [
+      {
+        "kind": "candle",
+        "on": "dressing-table"
+      },
+      {
+        "kind": "candle",
+        "on": "side-table"
+      },
+      {
+        "kind": "candle",
+        "on": "chest"
+      }
+    ]
+  },
+  "hero": {
+    "from": "door",
+    "lookAt": "havisham",
+    "fov": 60
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "_about": "The Quaternius Furniture Pack ships no colours in any format (OBJ/MTL Kd 0.64, FBX and .blend diffuse 0.8 everywhere). These sRGB colours are sampled from the pack's own FurniturePreview.png (lit faces) and keyed by material name with Blender's .003 suffix removed. assets:pull fails on a material name that isn't listed.",
+  "colours": {
+    "Wood": "#8f4a3c",
+    "DarkWood": "#6a2e28",
+    "DarkBrown": "#5a3329",
+    "Sofa": "#b8393b",
+    "Red": "#b8393b",
+    "White": "#f2f0ea",
+    "Sheets": "#f2f0ea",
+    "Pages": "#efe6cc",
+    "Top": "#e8dcc0",
+    "Metal": "#1f2547",
+    "Vase": "#a6d8ec",
+    "Green": "#7cc04a",
+    "Cover2": "#4a5bd0",
+    "Cover3": "#3d9a48",
+    "Cover4": "#c0443f"
+  }
+}

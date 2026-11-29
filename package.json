@@ -1,0 +1,30 @@
+{
+  "name": "opennovel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hosted Claude connector that turns one moment from a book into a small walkable 3D room.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "assets:pull": "node packages/assets/pull.ts",
+    "build:world": "node packages/compiler/build.ts",
+    "test:world": "node packages/qa/playtest.ts",
+    "typecheck": "tsc --noEmit",
+    "gallery": "node packages/qa/gallery.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1179.0",
+    "jszip": "3.10.2",
+    "playwright": "1.65.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@types/node": "^22.20.7",
+    "fbx2gltf": "^0.9.7-p1",
+    "obj2gltf": "^3.2.0",
+    "typescript": "~5.9.0"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+# Kenney Furniture Kit zip, downloaded by hand from kenney.nl (see packages/assets/pull.ts)
+vendor-downloads/
+# Models pulled by `npm run assets:pull`; not committed
+packages/assets/models/
+packages/assets/.cache/
+# Built worlds
+out/
+*.log
+.env
+# Copyrighted test scenes for private local tests only; never published (docs/ARCHITECTURE.md, Licences)
+private-examples/

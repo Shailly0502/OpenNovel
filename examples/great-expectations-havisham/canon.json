@@ -1,0 +1,137 @@
+{
+  "scene": {
+    "book": "gutenberg-1400",
+    "title": "Miss Havisham's dressing-room",
+    "span": [
+      "ch08.p0040",
+      "ch08.p0071"
+    ],
+    "position": 0.08
+  },
+  "room": {
+    "name": "Satis House, Miss Havisham's dressing-room",
+    "timeOfDay": "day",
+    "facts": [
+      {
+        "fact": "no glimpse of daylight; the room is lighted with wax candles",
+        "sources": [
+          "ch08.p0044"
+        ]
+      },
+      {
+        "fact": "a draped table with a gilded looking-glass: a fine lady's dressing-table",
+        "sources": [
+          "ch08.p0045"
+        ]
+      },
+      {
+        "fact": "dressing-table shown with a desk; the looking-glass is not shown",
+        "inferred": true,
+        "why": "no dressing-table or mirror model in the catalogue"
+      },
+      {
+        "fact": "half-packed trunks are scattered about",
+        "sources": [
+          "ch08.p0047"
+        ]
+      },
+      {
+        "fact": "trunks not shown",
+        "inferred": true,
+        "why": "no trunk model; minor item left out"
+      },
+      {
+        "fact": "pale cream walls gone yellow",
+        "inferred": true,
+        "why": "everything that was white has turned yellow; walls not described"
+      }
+    ]
+  },
+  "lights": [
+    {
+      "kind": "candle",
+      "sources": [
+        "ch08.p0044"
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "havisham",
+      "name": "Miss Havisham",
+      "facts": [
+        {
+          "fact": "dressed in rich materials, satins and lace and silks, all of white",
+          "sources": [
+            "ch08.p0046"
+          ]
+        },
+        {
+          "fact": "a long white veil hangs from her hair, with bridal flowers",
+          "sources": [
+            "ch08.p0046"
+          ]
+        },
+        {
+          "fact": "veil and flowers not shown",
+          "inferred": true,
+          "why": "no veil accessory yet"
+        },
+        {
+          "fact": "only one shoe on; the other lies on the table",
+          "sources": [
+            "ch08.p0047"
+          ]
+        },
+        {
+          "fact": "shown standing instead of sitting in her arm-chair",
+          "inferred": true,
+          "why": "no seated pose that fits the chair"
+        }
+      ],
+      "pose": "by her dressing-table, turned towards Pip at the door",
+      "mustShow": []
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "facts": [
+        {
+          "fact": "a common labouring-boy with coarse hands and thick boots",
+          "sources": [
+            "ch08.p0062"
+          ]
+        },
+        {
+          "fact": "about seven or eight years old",
+          "inferred": true,
+          "why": "his age at the first visit is not stated; he is a small boy"
+        }
+      ],
+      "pose": "just inside the door, staring",
+      "ageGroup": "child",
+      "mustShow": []
+    }
+  ],
+  "props": [
+    {
+      "id": "clock",
+      "name": "the clock, stopped at twenty minutes to nine",
+      "sources": [
+        "ch08.p0049"
+      ],
+      "key": true
+    },
+    {
+      "id": "prayer-book",
+      "name": "a prayer-book among the things on the table",
+      "sources": [
+        "ch08.p0047"
+      ]
+    }
+  ],
+  "heroShot": {
+    "from": "near the door, beside Pip",
+    "looking": "at Miss Havisham"
+  }
+}

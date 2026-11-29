@@ -1,0 +1,120 @@
+{
+  "scene": {
+    "book": "gutenberg-1260",
+    "title": "The red-room",
+    "span": [
+      "ch02.p0018",
+      "ch02.p0040"
+    ],
+    "position": 0.02
+  },
+  "room": {
+    "name": "Gateshead Hall, the red-room",
+    "timeOfDay": "afternoon",
+    "facts": [
+      {
+        "fact": "a bed supported on massive pillars of mahogany, hung with curtains of deep red damask",
+        "sources": [
+          "ch02.p0019"
+        ]
+      },
+      {
+        "fact": "the four-poster is shown with a double bed tinted deep red",
+        "inferred": true,
+        "why": "no four-poster model; stand-in"
+      },
+      {
+        "fact": "the carpet was red",
+        "sources": [
+          "ch02.p0019"
+        ]
+      },
+      {
+        "fact": "the table at the foot of the bed was covered with a crimson cloth",
+        "sources": [
+          "ch02.p0019"
+        ]
+      },
+      {
+        "fact": "the walls were a soft fawn colour with a blush of pink in it",
+        "sources": [
+          "ch02.p0019"
+        ]
+      },
+      {
+        "fact": "the wardrobe, the toilet-table, the chairs were of darkly polished old mahogany",
+        "sources": [
+          "ch02.p0019"
+        ]
+      },
+      {
+        "fact": "an easy-chair near the head of the bed, also white, with a footstool before it",
+        "sources": [
+          "ch02.p0019"
+        ]
+      },
+      {
+        "fact": "a great looking-glass; not shown",
+        "inferred": true,
+        "why": "no mirror model in the catalogue"
+      },
+      {
+        "fact": "the room was chill, because it seldom had a fire",
+        "sources": [
+          "ch02.p0020"
+        ]
+      }
+    ]
+  },
+  "lights": [
+    {
+      "kind": "daylight",
+      "sources": [
+        "ch02.p0020"
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "jane",
+      "name": "Jane Eyre",
+      "facts": [
+        {
+          "fact": "a child of ten",
+          "sources": [
+            "ch01.p0004"
+          ]
+        },
+        {
+          "fact": "a plain dark frock",
+          "inferred": true,
+          "why": "a poor dependent child's dress; not described here"
+        }
+      ],
+      "pose": "standing near the chimney-piece",
+      "mustShow": [],
+      "ageGroup": "child"
+    }
+  ],
+  "props": [
+    {
+      "id": "bed",
+      "name": "the great red bed",
+      "sources": [
+        "ch02.p0019"
+      ],
+      "key": true
+    },
+    {
+      "id": "foot-table",
+      "name": "the table with the crimson cloth",
+      "sources": [
+        "ch02.p0019"
+      ]
+    }
+  ],
+  "heroShot": {
+    "from": "the doorway",
+    "looking": "at the bed"
+  }
+}

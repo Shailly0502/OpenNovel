@@ -1,0 +1,150 @@
+{
+  "room": {
+    "size": [
+      8,
+      3.4,
+      6.5
+    ],
+    "walls": "wallpaper-cream",
+    "floor": "boards",
+    "openings": [
+      {
+        "wall": "north",
+        "kind": "window",
+        "count": 2
+      },
+      {
+        "wall": "south",
+        "kind": "door"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "fireplace",
+      "asset": "fireplace",
+      "against": "east"
+    },
+    {
+      "id": "sofa",
+      "asset": "sofa",
+      "against": "west"
+    },
+    {
+      "id": "work-table",
+      "asset": "round-table",
+      "at": "sofa",
+      "facing": "sofa"
+    },
+    {
+      "id": "hat",
+      "asset": "pillow",
+      "on": "work-table",
+      "canonRef": "props.hat-work-shown",
+      "tint": "#c9b48a"
+    },
+    {
+      "id": "armchair",
+      "asset": "armchair",
+      "leftOf": "fireplace",
+      "facing": "center"
+    },
+    {
+      "id": "chair",
+      "asset": "chair",
+      "rightOf": "fireplace",
+      "facing": "center"
+    },
+    {
+      "id": "rug",
+      "asset": "rug",
+      "at": "center",
+      "tint": "#7a5a3a"
+    },
+    {
+      "id": "side-table",
+      "asset": "side-table",
+      "against": "north"
+    },
+    {
+      "id": "plant",
+      "asset": "plant-pot",
+      "on": "side-table"
+    }
+  ],
+  "characters": [
+    {
+      "id": "mr-bennet",
+      "body": "knight",
+      "clip": "Idle",
+      "t": 0.4,
+      "scale": 1,
+      "tints": {
+        "body": "#2b3550",
+        "arms": "#2b3550",
+        "legs": "#c9bfa6",
+        "coat": "#2b3550"
+      },
+      "accessories": [
+        "coat"
+      ],
+      "at": "fireplace",
+      "facing": "mrs-bennet",
+      "canonRef": "characters.mr-bennet"
+    },
+    {
+      "id": "mrs-bennet",
+      "body": "mage",
+      "clip": "Idle",
+      "t": 0.35,
+      "scale": 0.95,
+      "tints": {
+        "body": "#7a5c8f",
+        "arms": "#7a5c8f",
+        "legs": "#7a5c8f"
+      },
+      "accessories": [],
+      "at": "center",
+      "facing": "mr-bennet",
+      "canonRef": "characters.mrs-bennet"
+    },
+    {
+      "id": "elizabeth",
+      "body": "mage",
+      "clip": "Idle",
+      "t": 0.4,
+      "scale": 0.95,
+      "tints": {
+        "body": "#d8c8a8",
+        "arms": "#d8c8a8",
+        "legs": "#d8c8a8"
+      },
+      "accessories": [],
+      "at": "work-table",
+      "facing": "mrs-bennet",
+      "canonRef": "characters.elizabeth"
+    }
+  ],
+  "lights": {
+    "preset": "candlelit",
+    "sources": [
+      {
+        "kind": "fire",
+        "in": "fireplace"
+      },
+      {
+        "kind": "candle",
+        "on": "work-table"
+      },
+      {
+        "kind": "candle",
+        "on": "side-table"
+      }
+    ]
+  },
+  "hero": {
+    "from": "door",
+    "lookAt": "mrs-bennet",
+    "fov": 60
+  }
+}

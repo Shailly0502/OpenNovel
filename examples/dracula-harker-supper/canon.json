@@ -1,0 +1,125 @@
+{
+  "scene": {
+    "book": "gutenberg-345",
+    "title": "Supper with the Count",
+    "span": [
+      "ch02.p0010",
+      "ch02.p0034"
+    ],
+    "position": 0.03
+  },
+  "room": {
+    "name": "Castle Dracula, the room where supper is laid",
+    "timeOfDay": "night",
+    "facts": [
+      {
+        "fact": "a table spread for supper",
+        "sources": [
+          "ch02.p0012"
+        ]
+      },
+      {
+        "fact": "on its mighty hearth a great fire of logs, freshly replenished, flamed and flared",
+        "sources": [
+          "ch02.p0012"
+        ]
+      },
+      {
+        "fact": "old oak panelling and a stone floor",
+        "inferred": true,
+        "why": "an old castle room; walls and floor not described here"
+      }
+    ]
+  },
+  "lights": [
+    {
+      "kind": "fire",
+      "sources": [
+        "ch02.p0012"
+      ]
+    },
+    {
+      "kind": "oil-lamp",
+      "inferred": true,
+      "why": "the rooms on the way are lamp-lit; a lamp on the supper table"
+    }
+  ],
+  "characters": [
+    {
+      "id": "count",
+      "name": "Count Dracula",
+      "facts": [
+        {
+          "fact": "a tall old man, clean shaven save for a long white moustache",
+          "sources": [
+            "ch02.p0004"
+          ]
+        },
+        {
+          "fact": "clad in black from head to foot, without a single speck of colour about him anywhere",
+          "sources": [
+            "ch02.p0004"
+          ]
+        },
+        {
+          "fact": "the moustache is not shown",
+          "inferred": true,
+          "why": "no moustache accessory"
+        },
+        {
+          "fact": "he himself does not eat; he stands by the great fireplace",
+          "sources": [
+            "ch02.p0016"
+          ]
+        }
+      ],
+      "pose": "standing by the fireplace, leaning against the stonework",
+      "mustShow": []
+    },
+    {
+      "id": "harker",
+      "name": "Jonathan Harker",
+      "facts": [
+        {
+          "fact": "hungry after the journey; eats a hearty supper",
+          "sources": [
+            "ch02.p0015"
+          ]
+        },
+        {
+          "fact": "shown standing at the table instead of seated",
+          "inferred": true,
+          "why": "no seated pose that fits the chair"
+        },
+        {
+          "fact": "a travelling suit of brown tweed",
+          "inferred": true,
+          "why": "a young English solicitor travelling in 1893"
+        }
+      ],
+      "pose": "at the supper table",
+      "mustShow": []
+    }
+  ],
+  "props": [
+    {
+      "id": "supper",
+      "name": "the supper table, laid",
+      "sources": [
+        "ch02.p0012"
+      ],
+      "key": true
+    },
+    {
+      "id": "food",
+      "name": "roast chicken, cheese, salad and a bottle of old Tokay",
+      "sources": [
+        "ch02.p0015"
+      ]
+    }
+  ],
+  "heroShot": {
+    "from": "the doorway",
+    "looking": "across the supper table at the Count by the fire"
+  }
+}

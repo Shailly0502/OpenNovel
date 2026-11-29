@@ -1,0 +1,68 @@
+{
+  "scene": { "book": "gutenberg-16", "title": "Bedtime in the Darling nursery", "span": ["ch02.p0001", "ch02.p0024"], "position": 0.05 },
+  "room": {
+    "name": "Number 14, the Darlings' night-nursery",
+    "timeOfDay": "night",
+    "facts": [
+      { "fact": "the night-nursery with the three children's beds", "sources": ["ch02.p0003"] },
+      { "fact": "three night-lights burning by the beds", "sources": ["ch02.p0018"] },
+      { "fact": "a fire in the nursery grate", "sources": ["ch01.p0040"] },
+      { "fact": "Nana's kennel is in the nursery", "sources": ["ch01.p0034"] },
+      { "fact": "the kennel is not shown", "inferred": true, "why": "no kennel model in the catalogue" },
+      { "fact": "pale cream nursery walls", "inferred": true, "why": "an Edwardian nursery; walls not described" }
+    ]
+  },
+  "lights": [
+    { "kind": "candle", "sources": ["ch02.p0018"] },
+    { "kind": "fire", "sources": ["ch01.p0040"] }
+  ],
+  "characters": [
+    {
+      "id": "nana", "name": "Nana",
+      "facts": [
+        { "fact": "the children's nurse was a prim Newfoundland dog", "sources": ["ch01.p0032"] },
+        { "fact": "a Newfoundland: a very large dog, black and shaggy", "inferred": true, "why": "Newfoundlands are among the largest dogs; colour from the breed" }
+      ],
+      "pose": "standing by the beds, watching over the children",
+      "mustShow": []
+    },
+    {
+      "id": "wendy", "name": "Wendy Darling",
+      "facts": [
+        { "fact": "the eldest, a girl of about twelve", "inferred": true, "why": "Wendy's age isn't given; she's the eldest of three young children" },
+        { "fact": "in her nightdress", "inferred": true, "why": "bedtime" }
+      ],
+      "pose": "by her bed",
+      "ageGroup": "child",
+      "mustShow": []
+    },
+    {
+      "id": "john", "name": "John Darling",
+      "facts": [{ "fact": "the middle child, in his nightshirt", "inferred": true, "why": "bedtime; his age isn't given" }],
+      "pose": "by his bed",
+      "ageGroup": "child",
+      "mustShow": []
+    },
+    {
+      "id": "michael", "name": "Michael Darling",
+      "facts": [{ "fact": "the youngest, small", "sources": ["ch01.p0030"] }],
+      "pose": "by his bed",
+      "ageGroup": "child",
+      "mustShow": []
+    },
+    {
+      "id": "mrs-darling", "name": "Mrs. Darling",
+      "facts": [
+        { "fact": "a lovely lady, with a romantic mind and a sweet mocking mouth", "sources": ["ch01.p0004"] },
+        { "fact": "in an evening dress", "inferred": true, "why": "the Darlings are going out to dine this evening" }
+      ],
+      "pose": "by the fire",
+      "mustShow": []
+    }
+  ],
+  "props": [
+    { "id": "beds", "name": "the three beds", "sources": ["ch02.p0003"], "key": true },
+    { "id": "night-lights", "name": "the night-lights", "sources": ["ch02.p0018"] }
+  ],
+  "heroShot": { "from": "the doorway", "looking": "at Nana and the children's beds" }
+}

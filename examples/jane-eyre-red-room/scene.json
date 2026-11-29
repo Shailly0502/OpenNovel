@@ -1,0 +1,93 @@
+{
+  "room": {
+    "size": [
+      8,
+      3.4,
+      6.5
+    ],
+    "walls": "wallpaper-cream",
+    "floor": "carpet-red",
+    "openings": [
+      {
+        "wall": "west",
+        "kind": "window",
+        "count": 2
+      },
+      {
+        "wall": "south",
+        "kind": "door"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "wardrobe",
+      "asset": "wardrobe-2",
+      "against": "east"
+    },
+    {
+      "id": "fireplace",
+      "asset": "fireplace",
+      "against": "east"
+    },
+    {
+      "id": "bed",
+      "asset": "bed-double",
+      "against": "north",
+      "canonRef": "props.bed",
+      "tint": "#7a1a1e"
+    },
+    {
+      "id": "foot-table",
+      "asset": "dining-table-cloth",
+      "at": "bed",
+      "canonRef": "props.foot-table",
+      "tint": "#8b1a1a"
+    },
+    {
+      "id": "easy-chair",
+      "asset": "armchair",
+      "near": "bed",
+      "facing": "center",
+      "tint": "#efe9df"
+    },
+    {
+      "id": "footstool",
+      "asset": "stool",
+      "near": "easy-chair"
+    },
+    {
+      "id": "chair",
+      "asset": "chair",
+      "against": "west"
+    }
+  ],
+  "characters": [
+    {
+      "id": "jane",
+      "body": "rogue",
+      "clip": "Idle",
+      "t": 0.4,
+      "scale": 1.1,
+      "tints": {
+        "body": "#3a3530",
+        "arms": "#3a3530",
+        "legs": "#3a3530"
+      },
+      "accessories": [],
+      "at": "fireplace",
+      "facing": "bed",
+      "canonRef": "characters.jane",
+      "ageGroup": "child"
+    }
+  ],
+  "lights": {
+    "preset": "overcast-day",
+    "sources": []
+  },
+  "hero": {
+    "from": "door",
+    "lookAt": "bed",
+    "fov": 60
+  }
+}

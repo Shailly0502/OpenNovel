@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenNovel test gallery</title>
+<style>
+  :root { --bg: #f6f3ee; --fg: #1f1b16; --muted: #6b6258; --card: #fff; --line: #e3ddd3; --ok: #2f7d4a; --bad: #b3261e; --warn: #9a6700; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15130f; --fg: #eee7dc; --muted: #a39887; --card: #1f1c17; --line: #36302a; --ok: #6cc28b; --bad: #f2867d; --warn: #e3b341; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 24px; } .sub { color: var(--muted); margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+  .card.fail { border-color: var(--bad); }
+  .card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h2 { margin: 0; font-size: 17px; } .status { font-weight: 700; font-size: 13px; }
+  .pass .status { color: var(--ok); } .fail .status { color: var(--bad); }
+  .meta { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+  img { width: 100%; height: auto; border-radius: 8px; display: block; }
+  .noimg { aspect-ratio: 16/9; display: grid; place-items: center; background: var(--line); border-radius: 8px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } td { border-top: 1px solid var(--line); padding: 4px 6px; vertical-align: top; }
+  tr.ok td:first-child { color: var(--ok); } tr.bad td:first-child, tr.bad code { color: var(--bad); }
+  details { margin-top: 10px; } summary { cursor: pointer; font-weight: 600; }
+  .flag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; margin-left: 4px; border: 1px solid currentColor; }
+  .flag.warn, .changed { color: var(--warn); } .flag.new { color: var(--muted); }
+  .errors { color: var(--bad); margin-top: 10px; } code { font-size: 12px; overflow-wrap: anywhere; }
+</style></head>
+<body><main>
+<h1>OpenNovel test gallery</h1>
+<p class="sub">7 of 7 scenes pass · 2026-11-29 16:12 UTC</p>
+<div class="grid">
+<article class="card pass">
+  <header><h2>The masked visitor</h2><span class="status">PASS</span></header>
+  <p class="meta">gutenberg-1661 · <code>examples/221b-masked-visitor</code> · 34 s </p>
+  <img src="221b-masked-visitor/hero.png" alt="Hero shot of The masked visitor" loading="lazy">
+  
+  
+  
+  <details><summary>Self-tests (17/17)</summary><table><tr class="ok"><td>✓</td><td><code>load</code></td><td>loaded in 2.1 s</td></tr><tr class="ok"><td>✓</td><td><code>walk</code></td><td>holding W for 1.5 s from spawn moved the reader 2.15 m (needs &gt; 0.5 m)</td></tr><tr class="ok"><td>✓</td><td><code>canon.props.letter</code></td><td>note on thick pink-tinted paper visible in the hero shot</td></tr><tr class="ok"><td>✓</td><td><code>canon.characters.king.mask</code></td><td>The King of Bohemia's mask visible in the hero shot</td></tr><tr class="ok"><td>✓</td><td><code>canon.characters.king.cloak</code></td><td>The King of Bohemia's cloak visible in the hero shot</td></tr><tr class="ok"><td>✓</td><td><code>grounded</code></td><td>everything rests on a surface</td></tr><tr class="ok"><td>✓</td><td><code>noOverlap</code></td><td>nothing clips</td></tr><tr class="ok"><td>✓</td><td><code>walkable</code></td><td>a 1.0 m path from spawn reaches the door and every character</td></tr><tr class="ok"><td>✓</td><td><code>characterHeight</code></td><td>king 1.92 m (adult), holmes 1.84 m (adult)</td></tr><tr class="ok"><td>✓</td><td><code>headRatio</code></td><td>king 0.32, holmes 0.31</td></tr><tr class="ok"><td>✓</td><td><code>animalSize</code></td><td>no animals</td></tr><tr class="ok"><td>✓</td><td><code>heroClearance</code></td><td>nearest is armchair-watson at 1.55 m</td></tr><tr class="ok"><td>✓</td><td><code>heroFacing</code></td><td>closest is armchair-watson at 1.55 m</td></tr><tr class="ok"><td>✓</td><td><code>floorSpace</code></td><td>furniture covers 17% of the floor (limit 35%)</td></tr><tr class="ok"><td>✓</td><td><code>budgets</code></td><td>60 draw calls (limit 100), 13266 triangles (limit 300000)</td></tr><tr class="ok"><td>✓</td><td><code>heroBrightness</code></td><td>mean luminance 0.24; king 0.18, holmes 0.19</td></tr><tr class="ok"><td>✓</td><td><code>noErrors</code></td><td>no errors</td></tr></table></details>
+  <details><summary>Missing assets (0)</summary><p>None.</p></details>
+  
+</article>
+<article class="card pass">
+  <header><h2>Marley's ghost</h2><span class="status">PASS</span></header>
+  <p class="meta">gutenberg-46 · <code>examples/christmas-carol-marley</code> · 26 s </p>
+  <img src="christmas-carol-marley/hero.png" alt="Hero shot of Marley's ghost" loading="lazy">
+  
+  
+  
+  <details><summary>Self-tests (14/14)</summary><table><tr class="ok"><td>✓</td><td><code>load</code></td><td>loaded in 2.1 s</td></tr><tr class="ok"><td>✓</td><td><code>walk</code></td><td>holding W for 1.5 s from spawn moved the reader 2.33 m (needs &gt; 0.5 m)</td></tr><tr class="ok"><td>✓</td><td><code>grounded</code></td><td>everything rests on a surface</td></tr><tr class="ok"><td>✓</td><td><code>noOverlap</code></td><td>nothing clips</td></tr><tr class="ok"><td>✓</td><td><code>walkable</code></td><td>a 1.0 m path from spawn reaches the door and every character</td></tr><tr class="ok"><td>✓</td><td><code>characterHeight</code></td><td>scrooge 1.66 m (adult), marley 1.75 m (adult)</td></tr><tr class="ok"><td>✓</td><td><code>headRatio</code></td><td>scrooge 0.31, marley 0.32</td></tr><tr class="ok"><td>✓</td><td><code>animalSize</code></td><td>no animals</td></tr><tr class="ok"><td>✓</td><td><code>heroClearance</code></td><td>nearest is chair at 1.78 m</td></tr><tr class="ok"><td>✓</td><td><code>heroFacing</code></td><td>closest is chair at 1.78 m</td></tr><tr class="ok"><td>✓</td><td><code>floorSpace</code></td><td>furniture covers 10% of the floor (limit 35%)</td></tr><tr class="ok"><td>✓</td><td><code>budgets</code></td><td>47 draw calls (limit 100), 14829 triangles (limit 300000)</td></tr><tr class="ok"><td>✓</td><td><code>heroBrightness</code></td><td>mean luminance 0.17; scrooge 0.26, marley 0.61</td></tr><tr class="ok"><td>✓</td><td><code>noErrors</code></td><td>no errors</td></tr></table></details>
+  <details open><summary>Missing assets (3)</summary><ul><li>room: the Dutch tiles are not shown (the generated fireplace has a plain stone surround)</li><li>Ebenezer Scrooge: nightcap not shown (no nightcap accessory; the hat accessory is a top hat)</li><li>Jacob Marley's ghost: the chain is not shown (no chain model; a key detail the catalogue should grow)</li></ul></details>
+  
+</article>
+<article class="card pass">
+  <header><h2>Supper with the Count</h2><span class="status">PASS</span></header>
+  <p class="meta">gutenberg-345 · <code>examples/dracula-harker-supper</code> · 28 s <span class="flag warn" title="cameras changed">layout changed (1)</span></p>
+  <img src="dracula-harker-supper/hero.png" alt="Hero shot of Supper with the Count" loading="lazy">
+  
+  
+  <p class="changed">Layout: cameras changed</p>
+  <details><summary>Self-tests (15/15)</summary><table><tr class="ok"><td>✓</td><td><code>load</code></td><td>loaded in 1.9 s</td></tr><tr class="ok"><td>✓</td><td><code>walk</code></td><td>holding W for 1.5 s from spawn moved the reader 1.89 m (needs &gt; 0.5 m)</td></tr><tr class="ok"><td>✓</td><td><code>canon.props.supper</code></td><td>the supper table, laid visible in the hero shot</td></tr><tr class="ok"><td>✓</td><td><code>grounded</code></td><td>everything rests on a surface</td></tr><tr class="ok"><td>✓</td><td><code>noOverlap</code></td><td>nothing clips</td></tr><tr class="ok"><td>✓</td><td><code>walkable</code></td><td>a 1.0 m path from spawn reaches the door and every character</td></tr><tr class="ok"><td>✓</td><td><code>characterHeight</code></td><td>count 1.89 m (adult), harker 1.75 m (adult)</td></tr><tr class="ok"><td>✓</td><td><code>headRatio</code></td><td>count 0.31, harker 0.32</td></tr><tr class="ok"><td>✓</td><td><code>animalSize</code></td><td>no animals</td></tr><tr class="ok"><td>✓</td><td><code>heroClearance</code></td><td>nearest is supper-table at 1.51 m</td></tr><tr class="ok"><td>✓</td><td><code>heroFacing</code></td><td>closest is supper-table at 1.51 m</td></tr><tr class="ok"><td>✓</td><td><code>floorSpace</code></td><td>furniture covers 9% of the floor (limit 35%)</td></tr><tr class="ok"><td>✓</td><td><code>budgets</code></td><td>38 draw calls (limit 100), 10417 triangles (limit 300000)</td></tr><tr class="ok"><td>✓</td><td><code>heroBrightness</code></td><td>mean luminance 0.22; count 0.23, harker 0.33</td></tr><tr class="ok"><td>✓</td><td><code>noErrors</code></td><td>no errors</td></tr></table></details>
+  <details open><summary>Missing assets (1)</summary><ul><li>Count Dracula: the moustache is not shown (no moustache accessory)</li></ul></details>
+  
+</article>
+<article class="card pass">
+  <header><h2>Miss Havisham's dressing-room</h2><span class="status">PASS</span></header>
+  <p class="meta">gutenberg-1400 · <code>examples/great-expectations-havisham</code> · 31 s </p>
+  <img src="great-expectations-havisham/hero.png" alt="Hero shot of Miss Havisham's dressing-room" loading="lazy">
+  
+  
+  
+  <details><summary>Self-tests (15/15)</summary><table><tr class="ok"><td>✓</td><td><code>load</code></td><td>loaded in 1.9 s</td></tr><tr class="ok"><td>✓</td><td><code>walk</code></td><td>holding W for 1.5 s from spawn moved the reader 2.29 m (needs &gt; 0.5 m)</td></tr><tr class="ok"><td>✓</td><td><code>canon.props.clock</code></td><td>the clock, stopped at twenty minutes to nine visible in the hero shot</td></tr><tr class="ok"><td>✓</td><td><code>grounded</code></td><td>everything rests on a surface</td></tr><tr class="ok"><td>✓</td><td><code>noOverlap</code></td><td>nothing clips</td></tr><tr class="ok"><td>✓</td><td><code>walkable</code></td><td>a 1.0 m path from spawn reaches the door and every character</td></tr><tr class="ok"><td>✓</td><td><code>characterHeight</code></td><td>havisham 1.70 m (adult), pip 1.19 m (child)</td></tr><tr class="ok"><td>✓</td><td><code>headRatio</code></td><td>havisham 0.34, pip 0.38</td></tr><tr class="ok"><td>✓</td><td><code>animalSize</code></td><td>no animals</td></tr><tr class="ok"><td>✓</td><td><code>heroClearance</code></td><td>nearest is pip at 1.59 m</td></tr><tr class="ok"><td>✓</td><td><code>heroFacing</code></td><td>closest is havisham at 2.20 m, facing the camera</td></tr><tr class="ok"><td>✓</td><td><code>floorSpace</code></td><td>furniture covers 6% of the floor (limit 35%)</td></tr><tr class="ok"><td>✓</td><td><code>budgets</code></td><td>36 draw calls (limit 100), 9728 triangles (limit 300000)</td></tr><tr class="ok"><td>✓</td><td><code>heroBrightness</code></td><td>mean luminance 0.30; havisham 0.60, pip not in the shot</td></tr><tr class="ok"><td>✓</td><td><code>noErrors</code></td><td>no errors</td></tr></table></details>
+  <details open><summary>Missing assets (3)</summary><ul><li>room: dressing-table shown with a desk; the looking-glass is not shown (no dressing-table or mirror model in the catalogue)</li><li>room: trunks not shown (no trunk model; minor item left out)</li><li>Miss Havisham: veil and flowers not shown (no veil accessory yet)</li></ul></details>
+  
+</article>
+<article class="card pass">
+  <header><h2>The red-room</h2><span class="status">PASS</span></header>
+  <p class="meta">gutenberg-1260 · <code>examples/jane-eyre-red-room</code> · 19 s <span class="flag warn" title="cameras changed">layout changed (1)</span></p>
+  <img src="jane-eyre-red-room/hero.png" alt="Hero shot of The red-room" loading="lazy">
+  
+  
+  <p class="changed">Layout: cameras changed</p>
+  <details><summary>Self-tests (15/15)</summary><table><tr class="ok"><td>✓</td><td><code>load</code></td><td>loaded in 1.7 s</td></tr><tr class="ok"><td>✓</td><td><code>walk</code></td><td>holding W for 1.5 s from spawn moved the reader 2.05 m (needs &gt; 0.5 m)</td></tr><tr class="ok"><td>✓</td><td><code>canon.props.bed</code></td><td>the great red bed visible in the hero shot</td></tr><tr class="ok"><td>✓</td><td><code>grounded</code></td><td>everything rests on a surface</td></tr><tr class="ok"><td>✓</td><td><code>noOverlap</code></td><td>nothing clips</td></tr><tr class="ok"><td>✓</td><td><code>walkable</code></td><td>a 1.0 m path from spawn reaches the door and every character</td></tr><tr class="ok"><td>✓</td><td><code>characterHeight</code></td><td>jane 1.38 m (child)</td></tr><tr class="ok"><td>✓</td><td><code>headRatio</code></td><td>jane 0.38</td></tr><tr class="ok"><td>✓</td><td><code>animalSize</code></td><td>no animals</td></tr><tr class="ok"><td>✓</td><td><code>heroClearance</code></td><td>nearest is chair at 2.71 m</td></tr><tr class="ok"><td>✓</td><td><code>heroFacing</code></td><td>closest is chair at 2.71 m</td></tr><tr class="ok"><td>✓</td><td><code>floorSpace</code></td><td>furniture covers 18% of the floor (limit 35%)</td></tr><tr class="ok"><td>✓</td><td><code>budgets</code></td><td>32 draw calls (limit 100), 7075 triangles (limit 300000)</td></tr><tr class="ok"><td>✓</td><td><code>heroBrightness</code></td><td>mean luminance 0.32; jane 0.28</td></tr><tr class="ok"><td>✓</td><td><code>noErrors</code></td><td>no errors</td></tr></table></details>
+  <details open><summary>Missing assets (2)</summary><ul><li>room: the four-poster is shown with a double bed tinted deep red (no four-poster model; stand-in)</li><li>room: a great looking-glass; not shown (no mirror model in the catalogue)</li></ul></details>
+  <details><summary>Build warnings (2)</summary><ul><li>No free space near bed for easy-chair; it overlaps something.</li><li>footstool didn't fit right beside easy-chair and went to the nearest free spot.</li></ul></details>
+</article>
+<article class="card pass">
+  <header><h2>Bedtime in the Darling nursery</h2><span class="status">PASS</span></header>
+  <p class="meta">gutenberg-16 · <code>examples/peter-pan-nursery</code> · 41 s <span class="flag warn" title="cameras changed">layout changed (1)</span></p>
+  <img src="peter-pan-nursery/hero.png" alt="Hero shot of Bedtime in the Darling nursery" loading="lazy">
+  
+  
+  <p class="changed">Layout: cameras changed</p>
+  <details><summary>Self-tests (15/15)</summary><table><tr class="ok"><td>✓</td><td><code>load</code></td><td>loaded in 1.8 s</td></tr><tr class="ok"><td>✓</td><td><code>walk</code></td><td>holding W for 1.5 s from spawn moved the reader 1.40 m (needs &gt; 0.5 m)</td></tr><tr class="ok"><td>✓</td><td><code>canon.props.beds</code></td><td>the three beds visible in the hero shot</td></tr><tr class="ok"><td>✓</td><td><code>grounded</code></td><td>everything rests on a surface</td></tr><tr class="ok"><td>✓</td><td><code>noOverlap</code></td><td>nothing clips</td></tr><tr class="ok"><td>✓</td><td><code>walkable</code></td><td>a 1.0 m path from spawn reaches the door and every character</td></tr><tr class="ok"><td>✓</td><td><code>characterHeight</code></td><td>wendy 1.38 m (child), john 1.25 m (child), michael 1.10 m (child), mrs-darling 1.70 m (adult)</td></tr><tr class="ok"><td>✓</td><td><code>headRatio</code></td><td>wendy 0.42, john 0.38, michael 0.38, mrs-darling 0.34</td></tr><tr class="ok"><td>✓</td><td><code>animalSize</code></td><td>nana 0.91 m tall, 1.44 m long</td></tr><tr class="ok"><td>✓</td><td><code>heroClearance</code></td><td>nearest is michael at 1.68 m</td></tr><tr class="ok"><td>✓</td><td><code>heroFacing</code></td><td>closest is nana at 2.03 m, facing the camera</td></tr><tr class="ok"><td>✓</td><td><code>floorSpace</code></td><td>furniture covers 17% of the floor (limit 35%)</td></tr><tr class="ok"><td>✓</td><td><code>budgets</code></td><td>53 draw calls (limit 100), 19748 triangles (limit 300000)</td></tr><tr class="ok"><td>✓</td><td><code>heroBrightness</code></td><td>mean luminance 0.32; nana 0.20, wendy 0.63, john 0.67, michael 0.62, mrs-darling 0.21</td></tr><tr class="ok"><td>✓</td><td><code>noErrors</code></td><td>no errors</td></tr></table></details>
+  <details open><summary>Missing assets (1)</summary><ul><li>room: the kennel is not shown (no kennel model in the catalogue)</li></ul></details>
+  <details><summary>Build warnings (1)</summary><ul><li>chair didn't fit left of fireplace and went to the nearest free spot.</li></ul></details>
+</article>
+<article class="card pass">
+  <header><h2>Mr. Bennet has called on Mr. Bingley</h2><span class="status">PASS</span></header>
+  <p class="meta">gutenberg-1342 · <code>examples/pride-prejudice-bennets</code> · 41 s <span class="flag warn" title="cameras changed">layout changed (1)</span></p>
+  <img src="pride-prejudice-bennets/hero.png" alt="Hero shot of Mr. Bennet has called on Mr. Bingley" loading="lazy">
+  
+  
+  <p class="changed">Layout: cameras changed</p>
+  <details><summary>Self-tests (14/14)</summary><table><tr class="ok"><td>✓</td><td><code>load</code></td><td>loaded in 1.9 s</td></tr><tr class="ok"><td>✓</td><td><code>walk</code></td><td>holding W for 1.5 s from spawn moved the reader 2.10 m (needs &gt; 0.5 m)</td></tr><tr class="ok"><td>✓</td><td><code>grounded</code></td><td>everything rests on a surface</td></tr><tr class="ok"><td>✓</td><td><code>noOverlap</code></td><td>nothing clips</td></tr><tr class="ok"><td>✓</td><td><code>walkable</code></td><td>a 1.0 m path from spawn reaches the door and every character</td></tr><tr class="ok"><td>✓</td><td><code>characterHeight</code></td><td>mr-bennet 1.75 m (adult), mrs-bennet 1.66 m (adult), elizabeth 1.66 m (adult)</td></tr><tr class="ok"><td>✓</td><td><code>headRatio</code></td><td>mr-bennet 0.32, mrs-bennet 0.34, elizabeth 0.34</td></tr><tr class="ok"><td>✓</td><td><code>animalSize</code></td><td>no animals</td></tr><tr class="ok"><td>✓</td><td><code>heroClearance</code></td><td>nearest is chair at 1.52 m</td></tr><tr class="ok"><td>✓</td><td><code>heroFacing</code></td><td>closest is chair at 1.52 m</td></tr><tr class="ok"><td>✓</td><td><code>floorSpace</code></td><td>furniture covers 15% of the floor (limit 35%)</td></tr><tr class="ok"><td>✓</td><td><code>budgets</code></td><td>46 draw calls (limit 100), 14692 triangles (limit 300000)</td></tr><tr class="ok"><td>✓</td><td><code>heroBrightness</code></td><td>mean luminance 0.29; mr-bennet 0.30, mrs-bennet 0.31, elizabeth 0.50</td></tr><tr class="ok"><td>✓</td><td><code>noErrors</code></td><td>no errors</td></tr></table></details>
+  <details open><summary>Missing assets (1)</summary><ul><li>prop: hat shown with a cushion on the table (no loose hat model; stand-in for the trimming work)</li></ul></details>
+  
+</article>
+</div>
+</main></body></html>

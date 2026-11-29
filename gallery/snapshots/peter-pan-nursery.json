@@ -1,0 +1,184 @@
+{
+  "layout": {
+    "bed-wendy": {
+      "position": [
+        -0.85,
+        0,
+        -2.3459
+      ],
+      "rotationY": 0
+    },
+    "bed-john": {
+      "position": [
+        0.85,
+        0,
+        -2.3459
+      ],
+      "rotationY": 0
+    },
+    "bed-michael": {
+      "position": [
+        -3.0959,
+        0,
+        1.35
+      ],
+      "rotationY": 1.5708
+    },
+    "fireplace": {
+      "position": [
+        3.58,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "chair": {
+      "position": [
+        1.2173,
+        0,
+        0.1192
+      ],
+      "rotationY": -0.9102
+    },
+    "drawers": {
+      "position": [
+        1.8484,
+        0,
+        2.9823
+      ],
+      "rotationY": 3.1416
+    },
+    "rug": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "nana": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "wendy": {
+      "position": [
+        -0.85,
+        0,
+        -0.9668
+      ],
+      "rotationY": 0.7212
+    },
+    "john": {
+      "position": [
+        0.85,
+        0,
+        -0.9918
+      ],
+      "rotationY": -0.7086
+    },
+    "michael": {
+      "position": [
+        -1.8335,
+        0,
+        1.4424
+      ],
+      "rotationY": 2.2374
+    },
+    "mrs-darling": {
+      "position": [
+        2.7205,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        2.45
+      ],
+      "target": [
+        -0.7654,
+        1.4,
+        0.6022
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        -0.3,
+        1.6,
+        2.75
+      ],
+      "target": [
+        0,
+        0.6552,
+        0
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        3.75,
+        3.1,
+        3
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        -3.75,
+        3.1,
+        -3
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        1.617
+      ],
+      "target": [
+        0,
+        0.6552,
+        0
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "canon.props.beds": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "characterHeight": true,
+    "headRatio": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "heroFacing": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noErrors": true
+  }
+}

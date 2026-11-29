@@ -1,0 +1,166 @@
+{
+  "room": {
+    "size": [
+      8,
+      3.4,
+      6.5
+    ],
+    "walls": "wallpaper-dark-green",
+    "floor": "boards",
+    "openings": [
+      {
+        "wall": "north",
+        "kind": "window",
+        "count": 2
+      },
+      {
+        "wall": "south",
+        "kind": "door"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "fireplace",
+      "asset": "fireplace",
+      "against": "east"
+    },
+    {
+      "id": "mantel-clock",
+      "asset": "mantel-clock",
+      "on": "fireplace",
+      "canonRef": "props.clock"
+    },
+    {
+      "id": "armchair-watson",
+      "asset": "armchair",
+      "leftOf": "fireplace",
+      "facing": "center"
+    },
+    {
+      "id": "armchair-holmes",
+      "asset": "armchair",
+      "rightOf": "fireplace",
+      "facing": "center"
+    },
+    {
+      "id": "rug",
+      "asset": "rug",
+      "at": "center"
+    },
+    {
+      "id": "table",
+      "asset": "coffee-table-2",
+      "at": "sofa",
+      "facing": "sofa"
+    },
+    {
+      "id": "letter",
+      "asset": "paper-sheet",
+      "tint": "#f2c4c9",
+      "on": "table",
+      "canonRef": "props.letter"
+    },
+    {
+      "id": "chair",
+      "asset": "chair-arms",
+      "near": "table",
+      "facing": "table"
+    },
+    {
+      "id": "side-table",
+      "asset": "side-table",
+      "against": "north"
+    },
+    {
+      "id": "lamp",
+      "asset": "table-lamp",
+      "on": "side-table"
+    },
+    {
+      "id": "bookcase",
+      "asset": "bookcase-books",
+      "against": "west"
+    },
+    {
+      "id": "sofa",
+      "asset": "sofa",
+      "against": "west"
+    },
+    {
+      "id": "floor-lamp",
+      "asset": "floor-lamp",
+      "near": "sofa"
+    },
+    {
+      "id": "coat-rack",
+      "asset": "coat-rack",
+      "against": "south"
+    }
+  ],
+  "characters": [
+    {
+      "id": "king",
+      "body": "barbarian",
+      "clip": "Idle",
+      "t": 0.4,
+      "scale": 1.1,
+      "tints": {
+        "cloak": "#1f2a5a",
+        "body": "#2b2420",
+        "arms": "#2b2420",
+        "legs": "#4a3020",
+        "coat": "#3a2c24"
+      },
+      "accessories": [
+        "mask",
+        "cloak",
+        "coat"
+      ],
+      "at": "door",
+      "facing": "armchair-holmes",
+      "canonRef": "characters.king"
+    },
+    {
+      "id": "holmes",
+      "body": "rogue",
+      "clip": "Idle",
+      "t": 0.4,
+      "scale": 1.05,
+      "tints": {
+        "body": "#2a2a30",
+        "arms": "#2a2a30",
+        "legs": "#2a2a30",
+        "coat": "#2a2a30"
+      },
+      "accessories": [
+        "coat"
+      ],
+      "at": "fireplace",
+      "facing": "king",
+      "canonRef": "characters.holmes"
+    }
+  ],
+  "lights": {
+    "preset": "gaslit-night",
+    "sources": [
+      {
+        "kind": "gas-lamp",
+        "against": "west"
+      },
+      {
+        "kind": "gas-lamp",
+        "against": "north"
+      },
+      {
+        "kind": "fire",
+        "in": "fireplace"
+      }
+    ]
+  },
+  "hero": {
+    "behind": "armchair-watson",
+    "lookAt": "door",
+    "fov": 60
+  }
+}

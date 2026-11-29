@@ -1,0 +1,20 @@
+{
+  "_about": "Colours for Quaternius animals whose FBX has no colours (the Farm Animals keep their vertex colours). Keys are '<Model>/<material>'. Dog, Cat, Wolf and Eagle are sampled from Animal Pack Vol.2's Preview.png; Red Fox and bird have no preview in their pack, and the Pug (Farm Animals) has no vertex colours, so those are guesses (a red fox; a small brown songbird; a fawn pug with a dark muzzle). assets:pull fails on a material that needs a colour and isn't listed.",
+  "colours": {
+    "Dog/Dog": "#7d7d7a",
+    "Wolf/Wolf": "#d6d6cc",
+    "Cat/Grey": "#3e3e44",
+    "Cat/White": "#f0f0ee",
+    "Cat/Pink": "#e8a6c8",
+    "Eagle/Wings": "#4a2a1c",
+    "Eagle/Head": "#f4f4f0",
+    "Eagle/Beak": "#f2b830",
+    "Eagle/Claws": "#f2b830",
+    "Red Fox/Material.001": "#c8662a",
+    "Red Fox/Material.002": "#f2ede4",
+    "bird/Material.002": "#7a5236",
+    "bird/Material.006": "#d9a05b",
+    "Pug/Beige": "#d9b88a",
+    "Pug/Brown": "#3e2c22"
+  }
+}

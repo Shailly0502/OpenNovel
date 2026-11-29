@@ -1,0 +1,3586 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-29T15:51:50.378Z",
+  "kenney": true,
+  "assets": [
+    {
+      "name": "armchair",
+      "category": "seating",
+      "aliases": [
+        "easy chair",
+        "wing chair",
+        "fireside chair",
+        "arm-chair"
+      ],
+      "file": "models/armchair.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Sofa",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "upholstered",
+        "armchair"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 240,
+      "materials": [
+        "Sofa.002"
+      ],
+      "model": {
+        "scale": [
+          1.434,
+          1.434,
+          1.434
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          -0.0013,
+          0.0142,
+          -0.2486
+        ]
+      },
+      "size": [
+        1.198,
+        0.9,
+        1.0567
+      ]
+    },
+    {
+      "name": "sofa",
+      "category": "seating",
+      "aliases": [
+        "settee",
+        "couch",
+        "divan",
+        "chesterfield",
+        "sopha"
+      ],
+      "file": "models/sofa.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "SofaDouble",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "upholstered",
+        "settee"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 344,
+      "materials": [
+        "Sofa.003"
+      ],
+      "model": {
+        "scale": [
+          1.4665,
+          1.3544,
+          1.4665
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0.0004,
+          0.0093,
+          0.015
+        ]
+      },
+      "size": [
+        2,
+        0.85,
+        1.0807
+      ]
+    },
+    {
+      "name": "sofa-long",
+      "category": "seating",
+      "aliases": [
+        "long settee",
+        "corner sofa",
+        "ottoman"
+      ],
+      "file": "models/sofa-long.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "SofaLong",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "upholstered",
+        "settee"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 408,
+      "materials": [
+        "Sofa.004"
+      ],
+      "model": {
+        "scale": [
+          1.3544,
+          1.3544,
+          1.3544
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          -0.0228,
+          0.0144,
+          -0.2866
+        ]
+      },
+      "size": [
+        1.8471,
+        0.85,
+        1.8488
+      ]
+    },
+    {
+      "name": "chair",
+      "category": "seating",
+      "aliases": [
+        "dining chair",
+        "side chair",
+        "wooden chair",
+        "kitchen chair"
+      ],
+      "file": "models/chair.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Chair",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "wooden",
+        "dining"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 216,
+      "materials": [
+        "DarkWood.009",
+        "Wood.011"
+      ],
+      "model": {
+        "scale": [
+          1.0088,
+          1.0088,
+          1.0088
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0052,
+          0
+        ]
+      },
+      "size": [
+        0.4364,
+        1,
+        0.4417
+      ]
+    },
+    {
+      "name": "chair-cushioned",
+      "category": "seating",
+      "aliases": [
+        "high-backed chair",
+        "upholstered chair",
+        "throne",
+        "great chair"
+      ],
+      "file": "models/chair-cushioned.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "ChairCushioned",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "upholstered",
+        "high-backed"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 256,
+      "materials": [
+        "DarkWood.011",
+        "Wood.013",
+        "Red"
+      ],
+      "model": {
+        "scale": [
+          1.0913,
+          1.0913,
+          1.0913
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0057,
+          0
+        ]
+      },
+      "size": [
+        0.4721,
+        1.15,
+        0.4779
+      ]
+    },
+    {
+      "name": "chair-arms",
+      "category": "seating",
+      "aliases": [
+        "carver",
+        "elbow chair",
+        "desk chair"
+      ],
+      "file": "models/chair-arms.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "ChairHandle",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "wooden",
+        "carver"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 260,
+      "materials": [
+        "DarkWood.010",
+        "Wood.012"
+      ],
+      "model": {
+        "scale": [
+          1.3691,
+          1.3691,
+          1.3691
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0071,
+          0
+        ]
+      },
+      "size": [
+        0.5923,
+        0.95,
+        0.5995
+      ]
+    },
+    {
+      "name": "stool",
+      "category": "seating",
+      "aliases": [
+        "footstool",
+        "tabouret",
+        "small table"
+      ],
+      "file": "models/stool.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Stool",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "wooden"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 224,
+      "materials": [
+        "DarkWood.008",
+        "Wood.010"
+      ],
+      "model": {
+        "scale": [
+          1.0068,
+          1.0068,
+          1.0068
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0128,
+          0
+        ]
+      },
+      "size": [
+        0.3634,
+        0.55,
+        0.3688
+      ]
+    },
+    {
+      "name": "table",
+      "category": "table",
+      "aliases": [
+        "dining table",
+        "kitchen table",
+        "work table",
+        "centre table"
+      ],
+      "file": "models/table.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Table",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "wooden",
+        "dining"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 144,
+      "materials": [
+        "DarkWood.012",
+        "Wood.014"
+      ],
+      "model": {
+        "scale": [
+          1.2042,
+          1.2042,
+          1.2042
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0063,
+          0
+        ]
+      },
+      "size": [
+        1.2237,
+        0.75,
+        1.3318
+      ]
+    },
+    {
+      "name": "coffee-table",
+      "category": "table",
+      "aliases": [
+        "low table",
+        "tea table"
+      ],
+      "file": "models/coffee-table.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "CoffeeTable",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "low",
+        "wooden"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 144,
+      "materials": [
+        "DarkWood.007",
+        "Wood.009"
+      ],
+      "model": {
+        "scale": [
+          1.606,
+          1.606,
+          1.606
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0069,
+          0
+        ]
+      },
+      "size": [
+        1.632,
+        0.45,
+        0.9458
+      ]
+    },
+    {
+      "name": "coffee-table-2",
+      "category": "table",
+      "aliases": [
+        "low table",
+        "tea table",
+        "occasional table"
+      ],
+      "file": "models/coffee-table-2.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "CoffeeTable2",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "low",
+        "wooden"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 192,
+      "materials": [
+        "DarkWood.006",
+        "Wood.008"
+      ],
+      "model": {
+        "scale": [
+          1.3417,
+          1.3417,
+          1.3417
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          -2.3145,
+          -0.0518,
+          -1.5034
+        ]
+      },
+      "size": [
+        1.3634,
+        0.45,
+        0.7901
+      ]
+    },
+    {
+      "name": "bookcase",
+      "category": "storage",
+      "aliases": [
+        "bookshelf",
+        "shelves",
+        "shelf"
+      ],
+      "file": "models/bookcase.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "BookCase",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "storage",
+        "shelves",
+        "empty"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 280,
+      "materials": [
+        "Wood.004",
+        "DarkWood.002"
+      ],
+      "model": {
+        "scale": [
+          1.3042,
+          1.3042,
+          1.3042
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0013,
+          -0.0306
+        ]
+      },
+      "size": [
+        0.9882,
+        2,
+        0.5894
+      ]
+    },
+    {
+      "name": "bookcase-books",
+      "category": "storage",
+      "aliases": [
+        "bookshelf",
+        "library shelves",
+        "books on shelves"
+      ],
+      "file": "models/bookcase-books.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "BookCaseBooks",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "storage",
+        "shelves",
+        "books"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 1456,
+      "materials": [
+        "Sofa",
+        "Cover2",
+        "Cover3",
+        "Cover4",
+        "Pages",
+        "Wood.005",
+        "DarkWood.003"
+      ],
+      "model": {
+        "scale": [
+          1.3042,
+          1.3042,
+          1.3042
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0.0084,
+          0.0055,
+          -0.0174
+        ]
+      },
+      "size": [
+        0.9882,
+        2,
+        0.5894
+      ]
+    },
+    {
+      "name": "bookcase-large",
+      "category": "storage",
+      "aliases": [
+        "tall bookcase",
+        "shelving",
+        "dresser"
+      ],
+      "file": "models/bookcase-large.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "BookCaseLarge",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "storage",
+        "shelves",
+        "empty",
+        "wide"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 280,
+      "materials": [
+        "Wood.006",
+        "DarkWood.004"
+      ],
+      "model": {
+        "scale": [
+          1.4346,
+          1.4346,
+          1.4346
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          -0.5738,
+          0.0014,
+          -0.0336
+        ]
+      },
+      "size": [
+        2.2532,
+        2.2,
+        0.6483
+      ]
+    },
+    {
+      "name": "bookcase-large-books",
+      "category": "storage",
+      "aliases": [
+        "library",
+        "tall bookshelf",
+        "wall of books"
+      ],
+      "file": "models/bookcase-large-books.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "BookCaseLargeBooks",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "storage",
+        "shelves",
+        "books",
+        "wide"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 3500,
+      "materials": [
+        "Wood.007",
+        "DarkWood.005",
+        "Sofa.001",
+        "Cover2.001",
+        "Cover3.001",
+        "Cover4.001",
+        "Pages.001"
+      ],
+      "model": {
+        "scale": [
+          1.4346,
+          1.4346,
+          1.4346
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0014,
+          -0.0336
+        ]
+      },
+      "size": [
+        2.2532,
+        2.2,
+        0.6483
+      ]
+    },
+    {
+      "name": "wardrobe",
+      "category": "storage",
+      "aliases": [
+        "cupboard",
+        "closet",
+        "press",
+        "cabinet"
+      ],
+      "file": "models/wardrobe.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Closet",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "storage",
+        "cupboard"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 208,
+      "materials": [
+        "Wood.002",
+        "DarkWood"
+      ],
+      "model": {
+        "scale": [
+          1.2145,
+          1.2145,
+          1.2145
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0091,
+          -0.0182
+        ]
+      },
+      "size": [
+        0.8022,
+        1.8,
+        0.4291
+      ]
+    },
+    {
+      "name": "wardrobe-2",
+      "category": "storage",
+      "aliases": [
+        "armoire",
+        "linen press",
+        "clothes press"
+      ],
+      "file": "models/wardrobe-2.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Closet2",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "storage",
+        "cupboard"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 516,
+      "materials": [
+        "DarkWood.001",
+        "Wood.003"
+      ],
+      "model": {
+        "scale": [
+          2.0084,
+          2.0084,
+          2.0084
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0088,
+          -0.0218
+        ]
+      },
+      "size": [
+        1.3848,
+        2,
+        0.955
+      ]
+    },
+    {
+      "name": "bed",
+      "category": "bed",
+      "aliases": [
+        "single bed",
+        "cot",
+        "bedstead",
+        "child's bed"
+      ],
+      "file": "models/bed.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Bed",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "bed",
+        "single"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 528,
+      "materials": [
+        "Wood",
+        "White",
+        "Sheets",
+        "DarkBrown"
+      ],
+      "model": {
+        "scale": [
+          1.2362,
+          1.9396,
+          1.2362
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0076,
+          0.0227
+        ]
+      },
+      "size": [
+        1.1,
+        0.95,
+        1.7682
+      ]
+    },
+    {
+      "name": "bed-double",
+      "category": "bed",
+      "aliases": [
+        "double bed",
+        "four-poster",
+        "great bed"
+      ],
+      "file": "models/bed-double.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "BedKing",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "bed",
+        "double"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 700,
+      "materials": [
+        "Wood.001",
+        "White.001",
+        "Sheets.001",
+        "DarkBrown.001"
+      ],
+      "model": {
+        "scale": [
+          1.2551,
+          2.0416,
+          1.2551
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0.0051,
+          0.0163,
+          0.0436
+        ]
+      },
+      "size": [
+        1.7,
+        1,
+        1.7951
+      ]
+    },
+    {
+      "name": "floor-lamp",
+      "category": "lighting",
+      "aliases": [
+        "standard lamp",
+        "lamp stand",
+        "standing lamp"
+      ],
+      "file": "models/floor-lamp.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Lamp",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "lamp",
+        "standard-lamp"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 108,
+      "materials": [
+        "Metal.001",
+        "Top.001"
+      ],
+      "model": {
+        "scale": [
+          1.5407,
+          1.5407,
+          1.5407
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0.0021,
+          -0.0008,
+          -0.0002
+        ]
+      },
+      "size": [
+        0.3773,
+        1.6,
+        0.3564
+      ]
+    },
+    {
+      "name": "floor-lamp-2",
+      "category": "lighting",
+      "aliases": [
+        "standard lamp",
+        "tall lamp"
+      ],
+      "file": "models/floor-lamp-2.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Lamp2",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "lamp",
+        "standard-lamp"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 108,
+      "materials": [
+        "Metal.001",
+        "Top.001"
+      ],
+      "model": {
+        "scale": [
+          1.5407,
+          1.5407,
+          1.5407
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0.0021,
+          -0.0008,
+          -0.0002
+        ]
+      },
+      "size": [
+        0.3773,
+        1.6,
+        0.3564
+      ]
+    },
+    {
+      "name": "plant-pot",
+      "category": "decor",
+      "aliases": [
+        "potted plant",
+        "fern",
+        "flowerpot"
+      ],
+      "file": "models/plant-pot.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Plant",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "plant"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 264,
+      "materials": [
+        "DarkBrown.002",
+        "Green"
+      ],
+      "model": {
+        "scale": [
+          0.9908,
+          0.9908,
+          0.9908
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          -0.032,
+          -0.0196,
+          0
+        ]
+      },
+      "size": [
+        0.3442,
+        0.3,
+        0.1455
+      ]
+    },
+    {
+      "name": "vase",
+      "category": "decor",
+      "aliases": [
+        "urn",
+        "jug",
+        "ewer"
+      ],
+      "file": "models/vase.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Vase",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "vase"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 204,
+      "materials": [
+        "Vase"
+      ],
+      "model": {
+        "scale": [
+          0.956,
+          0.956,
+          0.956
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0033,
+          0
+        ]
+      },
+      "size": [
+        0.2185,
+        0.3,
+        0.2185
+      ]
+    },
+    {
+      "name": "vase-2",
+      "category": "decor",
+      "aliases": [
+        "small vase",
+        "bottle",
+        "decanter"
+      ],
+      "file": "models/vase-2.glb",
+      "source": "quaternius-furniture",
+      "sourceFile": "Vase2",
+      "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "vase"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 204,
+      "materials": [
+        "Vase.001"
+      ],
+      "model": {
+        "scale": [
+          0.817,
+          0.817,
+          0.817
+        ],
+        "rotationY": -1.5708,
+        "offset": [
+          0,
+          0.0014,
+          0
+        ]
+      },
+      "size": [
+        0.1369,
+        0.25,
+        0.1369
+      ]
+    },
+    {
+      "name": "side-table",
+      "category": "table",
+      "aliases": [
+        "occasional table",
+        "lamp table",
+        "console",
+        "small table"
+      ],
+      "file": "models/side-table.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "sideTable",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "small"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 118,
+      "materials": [
+        "wood",
+        "_defaultMat"
+      ],
+      "model": {
+        "scale": [
+          1.5609,
+          1.5609,
+          1.5609
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.4015,
+          0,
+          0.1561
+        ]
+      },
+      "size": [
+        0.8343,
+        0.6,
+        0.3434
+      ]
+    },
+    {
+      "name": "side-table-drawers",
+      "category": "table",
+      "aliases": [
+        "bedside table",
+        "nightstand",
+        "washstand"
+      ],
+      "file": "models/side-table-drawers.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "sideTableDrawers",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "small",
+        "drawers"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 238,
+      "materials": [
+        "wood",
+        "_defaultMat",
+        "metal"
+      ],
+      "model": {
+        "scale": [
+          1.5609,
+          1.5609,
+          1.5609
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.4015,
+          0,
+          0.1543
+        ]
+      },
+      "size": [
+        0.8343,
+        0.6,
+        0.347
+      ]
+    },
+    {
+      "name": "desk",
+      "category": "table",
+      "aliases": [
+        "writing desk",
+        "worktable",
+        "workbench",
+        "drafting table",
+        "bureau"
+      ],
+      "file": "models/desk.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "desk",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "writing"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 198,
+      "materials": [
+        "wood",
+        "metal"
+      ],
+      "model": {
+        "scale": [
+          2.0291,
+          2.0291,
+          2.0291
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.7249,
+          0,
+          0.3731
+        ]
+      },
+      "size": [
+        1.4904,
+        0.78,
+        0.796
+      ]
+    },
+    {
+      "name": "dining-table-cloth",
+      "category": "table",
+      "aliases": [
+        "dining table",
+        "banquet table",
+        "laid table",
+        "supper table"
+      ],
+      "file": "models/dining-table-cloth.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "tableCloth",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "dining",
+        "tablecloth"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 144,
+      "materials": [
+        "wood",
+        "carpet"
+      ],
+      "model": {
+        "scale": [
+          2.3875,
+          2.3875,
+          2.3875
+        ],
+        "rotationY": 0,
+        "offset": [
+          -1.0045,
+          0,
+          0.5341
+        ]
+      },
+      "size": [
+        2.0091,
+        0.78,
+        1.0682
+      ]
+    },
+    {
+      "name": "round-table",
+      "category": "table",
+      "aliases": [
+        "round table",
+        "breakfast table",
+        "card table"
+      ],
+      "file": "models/round-table.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "tableRound",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "table",
+        "round"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 80,
+      "materials": [
+        "wood"
+      ],
+      "model": {
+        "scale": [
+          2.0453,
+          2.0453,
+          2.0453
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.7085,
+          0.5522,
+          0.8181
+        ]
+      },
+      "size": [
+        1.417,
+        0.75,
+        1.6362
+      ]
+    },
+    {
+      "name": "bench",
+      "category": "seating",
+      "aliases": [
+        "settle",
+        "form",
+        "pew"
+      ],
+      "file": "models/bench.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "bench",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "seat",
+        "wooden"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 170,
+      "materials": [
+        "wood"
+      ],
+      "model": {
+        "scale": [
+          0.9574,
+          0.9574,
+          0.9574
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.1915,
+          0,
+          0.0957
+        ]
+      },
+      "size": [
+        0.383,
+        0.45,
+        0.1915
+      ]
+    },
+    {
+      "name": "cabinet-drawers",
+      "category": "storage",
+      "aliases": [
+        "chest of drawers",
+        "commode",
+        "dresser",
+        "chest"
+      ],
+      "file": "models/cabinet-drawers.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "cabinetBedDrawer",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "storage",
+        "drawers"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 182,
+      "materials": [
+        "wood",
+        "_defaultMat",
+        "metal"
+      ],
+      "model": {
+        "scale": [
+          2.2796,
+          2.2796,
+          2.2796
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.2804,
+          0,
+          0.2196
+        ]
+      },
+      "size": [
+        0.6064,
+        0.6,
+        0.4954
+      ]
+    },
+    {
+      "name": "coat-rack",
+      "category": "decor",
+      "aliases": [
+        "hat stand",
+        "hall stand",
+        "coat stand"
+      ],
+      "file": "models/coat-rack.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "coatRackStanding",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "hall"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 190,
+      "materials": [
+        "wood"
+      ],
+      "model": {
+        "scale": [
+          2.3377,
+          2.3377,
+          2.3377
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.6377,
+        1.8,
+        0.6377
+      ]
+    },
+    {
+      "name": "rug",
+      "category": "rug",
+      "aliases": [
+        "carpet",
+        "hearthrug",
+        "mat",
+        "drugget"
+      ],
+      "file": "models/rug.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "rugRectangle",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "rug",
+        "floor"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 28,
+      "materials": [
+        "carpet",
+        "carpetDarker"
+      ],
+      "model": {
+        "scale": [
+          1.5287,
+          1.5287,
+          1.5287
+        ],
+        "rotationY": 0,
+        "offset": [
+          -1.2,
+          0,
+          0.7032
+        ]
+      },
+      "size": [
+        2.4,
+        0.0153,
+        1.4064
+      ]
+    },
+    {
+      "name": "rug-round",
+      "category": "rug",
+      "aliases": [
+        "round rug",
+        "round carpet"
+      ],
+      "file": "models/rug-round.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "rugRound",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "rug",
+        "floor"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 188,
+      "materials": [
+        "carpet",
+        "carpetDarker"
+      ],
+      "model": {
+        "scale": [
+          2.1739,
+          2.1739,
+          2.1739
+        ],
+        "rotationY": 0,
+        "offset": [
+          -1,
+          0,
+          1
+        ]
+      },
+      "size": [
+        2,
+        0.0217,
+        2
+      ]
+    },
+    {
+      "name": "books",
+      "category": "decor",
+      "aliases": [
+        "book pile",
+        "volumes",
+        "books"
+      ],
+      "file": "models/books.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "books",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "books"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 62,
+      "materials": [
+        "carpetDarker",
+        "carpetWhite",
+        "plant",
+        "metal"
+      ],
+      "model": {
+        "scale": [
+          1.4437,
+          1.4437,
+          1.4437
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.1086,
+          0,
+          0.0682
+        ]
+      },
+      "size": [
+        0.2171,
+        0.15,
+        0.1364
+      ]
+    },
+    {
+      "name": "table-lamp",
+      "category": "lighting",
+      "aliases": [
+        "reading lamp",
+        "shaded lamp"
+      ],
+      "file": "models/table-lamp.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "lampRoundTable",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "lamp",
+        "small"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 76,
+      "materials": [
+        "metal",
+        "lamp"
+      ],
+      "model": {
+        "scale": [
+          1.4322,
+          1.4322,
+          1.4322
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0859,
+          0,
+          0.0859
+        ]
+      },
+      "size": [
+        0.2177,
+        0.45,
+        0.2515
+      ]
+    },
+    {
+      "name": "pillow",
+      "category": "decor",
+      "aliases": [
+        "cushion",
+        "bolster"
+      ],
+      "file": "models/pillow.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "pillow",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "cushion"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 50,
+      "materials": [
+        "carpet"
+      ],
+      "model": {
+        "scale": [
+          1.9565,
+          1.9565,
+          1.9565
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.225,
+          0,
+          0.0866
+        ]
+      },
+      "size": [
+        0.45,
+        0.4347,
+        0.1732
+      ]
+    },
+    {
+      "name": "fireplace",
+      "category": "fireplace",
+      "aliases": [
+        "hearth",
+        "chimneypiece",
+        "grate",
+        "mantelpiece"
+      ],
+      "file": "models/fireplace.glb",
+      "source": "opennovel-generated",
+      "sourceFile": "generated:fireplace",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenNovel",
+      "licence": "CC0-1.0",
+      "tags": [
+        "fireplace",
+        "hearth",
+        "mantel"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 84,
+      "materials": [
+        "fireplace-8c8174",
+        "fireplace-cfc5b2",
+        "fireplace-6a2e28",
+        "fireplace-2b221e",
+        "fireplace-26221f"
+      ],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          -0.19
+        ]
+      },
+      "size": [
+        1.7,
+        1.2,
+        0.8
+      ],
+      "anchors": {
+        "fire": [
+          0,
+          0.1,
+          -0.19
+        ]
+      }
+    },
+    {
+      "name": "paper-sheet",
+      "category": "decor",
+      "aliases": [
+        "letter",
+        "note",
+        "document",
+        "page",
+        "telegram"
+      ],
+      "file": "models/paper-sheet.glb",
+      "source": "opennovel-generated",
+      "sourceFile": "generated:paper-sheet",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenNovel",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "paper",
+        "letter"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 12,
+      "materials": [
+        "paper-sheet-f1ead8"
+      ],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.21,
+        0.004,
+        0.297
+      ]
+    },
+    {
+      "name": "mantel-clock",
+      "category": "decor",
+      "aliases": [
+        "clock",
+        "timepiece"
+      ],
+      "file": "models/mantel-clock.glb",
+      "source": "opennovel-generated",
+      "sourceFile": "generated:mantel-clock",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenNovel",
+      "licence": "CC0-1.0",
+      "tags": [
+        "clutter",
+        "clock"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 60,
+      "materials": [
+        "mantel-clock-5a2a22",
+        "mantel-clock-f2ead6",
+        "mantel-clock-b8923a"
+      ],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          -0.0025
+        ]
+      },
+      "size": [
+        0.3,
+        0.27,
+        0.125
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "name": "knight",
+      "file": "models/body-knight.glb",
+      "category": "character",
+      "source": "kaykit-adventurers",
+      "sourceFile": "Knight.glb",
+      "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "clips": [
+        "1H_Melee_Attack_Chop",
+        "1H_Melee_Attack_Slice_Diagonal",
+        "1H_Melee_Attack_Slice_Horizontal",
+        "1H_Melee_Attack_Stab",
+        "1H_Ranged_Aiming",
+        "1H_Ranged_Reload",
+        "1H_Ranged_Shoot",
+        "1H_Ranged_Shooting",
+        "2H_Melee_Attack_Chop",
+        "2H_Melee_Attack_Slice",
+        "2H_Melee_Attack_Spin",
+        "2H_Melee_Attack_Spinning",
+        "2H_Melee_Attack_Stab",
+        "2H_Melee_Idle",
+        "2H_Ranged_Aiming",
+        "2H_Ranged_Reload",
+        "2H_Ranged_Shoot",
+        "2H_Ranged_Shooting",
+        "Block",
+        "Block_Attack",
+        "Block_Hit",
+        "Blocking",
+        "Cheer",
+        "Death_A",
+        "Death_A_Pose",
+        "Death_B",
+        "Death_B_Pose",
+        "Dodge_Backward",
+        "Dodge_Forward",
+        "Dodge_Left",
+        "Dodge_Right",
+        "Dualwield_Melee_Attack_Chop",
+        "Dualwield_Melee_Attack_Slice",
+        "Dualwield_Melee_Attack_Stab",
+        "Hit_A",
+        "Hit_B",
+        "Idle",
+        "Interact",
+        "Jump_Full_Long",
+        "Jump_Full_Short",
+        "Jump_Idle",
+        "Jump_Land",
+        "Jump_Start",
+        "Lie_Down",
+        "Lie_Idle",
+        "Lie_Pose",
+        "Lie_StandUp",
+        "PickUp",
+        "Running_A",
+        "Running_B",
+        "Running_Strafe_Left",
+        "Running_Strafe_Right",
+        "Sit_Chair_Down",
+        "Sit_Chair_Idle",
+        "Sit_Chair_Pose",
+        "Sit_Chair_StandUp",
+        "Sit_Floor_Down",
+        "Sit_Floor_Idle",
+        "Sit_Floor_Pose",
+        "Sit_Floor_StandUp",
+        "Spellcast_Long",
+        "Spellcast_Raise",
+        "Spellcast_Shoot",
+        "Spellcasting",
+        "T-Pose",
+        "Throw",
+        "Unarmed_Idle",
+        "Unarmed_Melee_Attack_Kick",
+        "Unarmed_Melee_Attack_Punch_A",
+        "Unarmed_Melee_Attack_Punch_B",
+        "Unarmed_Pose",
+        "Use_Item",
+        "Walking_A",
+        "Walking_B",
+        "Walking_Backwards",
+        "Walking_C"
+      ],
+      "meshes": [
+        "Cube.125",
+        "Cube.003",
+        "Cylinder.280",
+        "Cylinder.005",
+        "Cylinder.010",
+        "Cylinder.022",
+        "Cube.11839",
+        "Cube.12993",
+        "Cube.124",
+        "Plane.004",
+        "Cube.126",
+        "PrototypePete_body.020",
+        "PrototypePete_head.001",
+        "Cube.128",
+        "Cube.127"
+      ],
+      "triangles": 6952,
+      "height": 1.75,
+      "slim": [
+        0.85,
+        1,
+        0.85
+      ],
+      "footprint": [
+        0.9,
+        0.7
+      ],
+      "species": "human",
+      "tintFloor": 0.25,
+      "parts": {
+        "body": {
+          "meshes": "_Body$"
+        },
+        "head": {
+          "meshes": "_Head$"
+        },
+        "arms": {
+          "meshes": "_Arm(Left|Right)$"
+        },
+        "legs": {
+          "meshes": "_Leg(Left|Right)$"
+        }
+      },
+      "proportions": {
+        "Head": {
+          "uniform": 0.6
+        },
+        "Spine": {
+          "length": 1.2
+        },
+        "Spine2": {
+          "length": 1.2,
+          "width": 0.9
+        },
+        "LeftArm": {
+          "width": 0.9
+        },
+        "RightArm": {
+          "width": 0.9
+        },
+        "LeftUpLeg": {
+          "length": 1.2
+        },
+        "RightUpLeg": {
+          "length": 1.2
+        },
+        "LeftLeg": {
+          "length": 1.2
+        },
+        "RightLeg": {
+          "length": 1.2
+        }
+      },
+      "ageGroups": {
+        "child": {
+          "height": 1.25,
+          "proportions": {
+            "Head": {
+              "uniform": 0.75
+            },
+            "Spine": {
+              "length": 1.1
+            },
+            "Spine2": {
+              "length": 1.1,
+              "width": 0.95
+            },
+            "LeftUpLeg": {
+              "length": 1.1
+            },
+            "RightUpLeg": {
+              "length": 1.1
+            },
+            "LeftLeg": {
+              "length": 1.1
+            },
+            "RightLeg": {
+              "length": 1.1
+            }
+          }
+        },
+        "teen": {
+          "height": 1.6,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        },
+        "adult": {
+          "height": 1.75,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "mage",
+      "file": "models/body-mage.glb",
+      "category": "character",
+      "source": "kaykit-adventurers",
+      "sourceFile": "Mage.glb",
+      "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "clips": [
+        "1H_Melee_Attack_Chop",
+        "1H_Melee_Attack_Slice_Diagonal",
+        "1H_Melee_Attack_Slice_Horizontal",
+        "1H_Melee_Attack_Stab",
+        "1H_Ranged_Aiming",
+        "1H_Ranged_Reload",
+        "1H_Ranged_Shoot",
+        "1H_Ranged_Shooting",
+        "2H_Melee_Attack_Chop",
+        "2H_Melee_Attack_Slice",
+        "2H_Melee_Attack_Spin",
+        "2H_Melee_Attack_Spinning",
+        "2H_Melee_Attack_Stab",
+        "2H_Melee_Idle",
+        "2H_Ranged_Aiming",
+        "2H_Ranged_Reload",
+        "2H_Ranged_Shoot",
+        "2H_Ranged_Shooting",
+        "Block",
+        "Block_Attack",
+        "Block_Hit",
+        "Blocking",
+        "Cheer",
+        "Death_A",
+        "Death_A_Pose",
+        "Death_B",
+        "Death_B_Pose",
+        "Dodge_Backward",
+        "Dodge_Forward",
+        "Dodge_Left",
+        "Dodge_Right",
+        "Dualwield_Melee_Attack_Chop",
+        "Dualwield_Melee_Attack_Slice",
+        "Dualwield_Melee_Attack_Stab",
+        "Hit_A",
+        "Hit_B",
+        "Idle",
+        "Interact",
+        "Jump_Full_Long",
+        "Jump_Full_Short",
+        "Jump_Idle",
+        "Jump_Land",
+        "Jump_Start",
+        "Lie_Down",
+        "Lie_Idle",
+        "Lie_Pose",
+        "Lie_StandUp",
+        "PickUp",
+        "Running_A",
+        "Running_B",
+        "Running_Strafe_Left",
+        "Running_Strafe_Right",
+        "Sit_Chair_Down",
+        "Sit_Chair_Idle",
+        "Sit_Chair_Pose",
+        "Sit_Chair_StandUp",
+        "Sit_Floor_Down",
+        "Sit_Floor_Idle",
+        "Sit_Floor_Pose",
+        "Sit_Floor_StandUp",
+        "Spellcast_Long",
+        "Spellcast_Raise",
+        "Spellcast_Shoot",
+        "Spellcasting",
+        "T-Pose",
+        "Throw",
+        "Unarmed_Idle",
+        "Unarmed_Melee_Attack_Kick",
+        "Unarmed_Melee_Attack_Punch_A",
+        "Unarmed_Melee_Attack_Punch_B",
+        "Unarmed_Pose",
+        "Use_Item",
+        "Walking_A",
+        "Walking_B",
+        "Walking_Backwards",
+        "Walking_C"
+      ],
+      "meshes": [
+        "Cube.157",
+        "Cube.12901",
+        "Cube.12902",
+        "Cylinder.018",
+        "Cylinder.039",
+        "Cube.156",
+        "Plane.030",
+        "Cube.158",
+        "Cube.155",
+        "Cube.159",
+        "Cube.153",
+        "Cube.154"
+      ],
+      "triangles": 5683,
+      "height": 1.75,
+      "slim": [
+        0.85,
+        1,
+        0.85
+      ],
+      "footprint": [
+        0.9,
+        0.7
+      ],
+      "species": "human",
+      "tintFloor": 0.25,
+      "parts": {
+        "body": {
+          "meshes": "_Body$"
+        },
+        "head": {
+          "meshes": "_Head$"
+        },
+        "arms": {
+          "meshes": "_Arm(Left|Right)$"
+        },
+        "legs": {
+          "meshes": "_Leg(Left|Right)$"
+        }
+      },
+      "proportions": {
+        "Head": {
+          "uniform": 0.6
+        },
+        "Spine": {
+          "length": 1.2
+        },
+        "Spine2": {
+          "length": 1.2,
+          "width": 0.9
+        },
+        "LeftArm": {
+          "width": 0.9
+        },
+        "RightArm": {
+          "width": 0.9
+        },
+        "LeftUpLeg": {
+          "length": 1.2
+        },
+        "RightUpLeg": {
+          "length": 1.2
+        },
+        "LeftLeg": {
+          "length": 1.2
+        },
+        "RightLeg": {
+          "length": 1.2
+        }
+      },
+      "ageGroups": {
+        "child": {
+          "height": 1.25,
+          "proportions": {
+            "Head": {
+              "uniform": 0.75
+            },
+            "Spine": {
+              "length": 1.1
+            },
+            "Spine2": {
+              "length": 1.1,
+              "width": 0.95
+            },
+            "LeftUpLeg": {
+              "length": 1.1
+            },
+            "RightUpLeg": {
+              "length": 1.1
+            },
+            "LeftLeg": {
+              "length": 1.1
+            },
+            "RightLeg": {
+              "length": 1.1
+            }
+          }
+        },
+        "teen": {
+          "height": 1.6,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        },
+        "adult": {
+          "height": 1.75,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "barbarian",
+      "file": "models/body-barbarian.glb",
+      "category": "character",
+      "source": "kaykit-adventurers",
+      "sourceFile": "Barbarian.glb",
+      "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "clips": [
+        "1H_Melee_Attack_Chop",
+        "1H_Melee_Attack_Slice_Diagonal",
+        "1H_Melee_Attack_Slice_Horizontal",
+        "1H_Melee_Attack_Stab",
+        "1H_Ranged_Aiming",
+        "1H_Ranged_Reload",
+        "1H_Ranged_Shoot",
+        "1H_Ranged_Shooting",
+        "2H_Melee_Attack_Chop",
+        "2H_Melee_Attack_Slice",
+        "2H_Melee_Attack_Spin",
+        "2H_Melee_Attack_Spinning",
+        "2H_Melee_Attack_Stab",
+        "2H_Melee_Idle",
+        "2H_Ranged_Aiming",
+        "2H_Ranged_Reload",
+        "2H_Ranged_Shoot",
+        "2H_Ranged_Shooting",
+        "Block",
+        "Block_Attack",
+        "Block_Hit",
+        "Blocking",
+        "Cheer",
+        "Death_A",
+        "Death_A_Pose",
+        "Death_B",
+        "Death_B_Pose",
+        "Dodge_Backward",
+        "Dodge_Forward",
+        "Dodge_Left",
+        "Dodge_Right",
+        "Dualwield_Melee_Attack_Chop",
+        "Dualwield_Melee_Attack_Slice",
+        "Dualwield_Melee_Attack_Stab",
+        "Hit_A",
+        "Hit_B",
+        "Idle",
+        "Interact",
+        "Jump_Full_Long",
+        "Jump_Full_Short",
+        "Jump_Idle",
+        "Jump_Land",
+        "Jump_Start",
+        "Lie_Down",
+        "Lie_Idle",
+        "Lie_Pose",
+        "Lie_StandUp",
+        "PickUp",
+        "Running_A",
+        "Running_B",
+        "Running_Strafe_Left",
+        "Running_Strafe_Right",
+        "Sit_Chair_Down",
+        "Sit_Chair_Idle",
+        "Sit_Chair_Pose",
+        "Sit_Chair_StandUp",
+        "Sit_Floor_Down",
+        "Sit_Floor_Idle",
+        "Sit_Floor_Pose",
+        "Sit_Floor_StandUp",
+        "Spellcast_Long",
+        "Spellcast_Raise",
+        "Spellcast_Shoot",
+        "Spellcasting",
+        "T-Pose",
+        "Throw",
+        "Unarmed_Idle",
+        "Unarmed_Melee_Attack_Kick",
+        "Unarmed_Melee_Attack_Punch_A",
+        "Unarmed_Melee_Attack_Punch_B",
+        "Unarmed_Pose",
+        "Use_Item",
+        "Walking_A",
+        "Walking_B",
+        "Walking_Backwards",
+        "Walking_C"
+      ],
+      "meshes": [
+        "Cube.160",
+        "Cube.001",
+        "Cylinder.404",
+        "Cube.12900",
+        "Cube.222",
+        "Cylinder.061",
+        "Cube.166",
+        "Plane.006",
+        "Cube.161",
+        "PrototypePete_body.022",
+        "Cube.167",
+        "Cube.165",
+        "Cube.163"
+      ],
+      "triangles": 6543,
+      "height": 1.75,
+      "slim": [
+        0.85,
+        1,
+        0.85
+      ],
+      "footprint": [
+        0.9,
+        0.7
+      ],
+      "species": "human",
+      "tintFloor": 0.25,
+      "parts": {
+        "body": {
+          "meshes": "_Body$"
+        },
+        "head": {
+          "meshes": "_Head$"
+        },
+        "arms": {
+          "meshes": "_Arm(Left|Right)$"
+        },
+        "legs": {
+          "meshes": "_Leg(Left|Right)$"
+        }
+      },
+      "proportions": {
+        "Head": {
+          "uniform": 0.6
+        },
+        "Spine": {
+          "length": 1.2
+        },
+        "Spine2": {
+          "length": 1.2,
+          "width": 0.9
+        },
+        "LeftArm": {
+          "width": 0.9
+        },
+        "RightArm": {
+          "width": 0.9
+        },
+        "LeftUpLeg": {
+          "length": 1.2
+        },
+        "RightUpLeg": {
+          "length": 1.2
+        },
+        "LeftLeg": {
+          "length": 1.2
+        },
+        "RightLeg": {
+          "length": 1.2
+        }
+      },
+      "ageGroups": {
+        "child": {
+          "height": 1.25,
+          "proportions": {
+            "Head": {
+              "uniform": 0.75
+            },
+            "Spine": {
+              "length": 1.1
+            },
+            "Spine2": {
+              "length": 1.1,
+              "width": 0.95
+            },
+            "LeftUpLeg": {
+              "length": 1.1
+            },
+            "RightUpLeg": {
+              "length": 1.1
+            },
+            "LeftLeg": {
+              "length": 1.1
+            },
+            "RightLeg": {
+              "length": 1.1
+            }
+          }
+        },
+        "teen": {
+          "height": 1.6,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        },
+        "adult": {
+          "height": 1.75,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "rogue",
+      "file": "models/body-rogue.glb",
+      "category": "character",
+      "source": "kaykit-adventurers",
+      "sourceFile": "Rogue.glb",
+      "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "clips": [
+        "1H_Melee_Attack_Chop",
+        "1H_Melee_Attack_Slice_Diagonal",
+        "1H_Melee_Attack_Slice_Horizontal",
+        "1H_Melee_Attack_Stab",
+        "1H_Ranged_Aiming",
+        "1H_Ranged_Reload",
+        "1H_Ranged_Shoot",
+        "1H_Ranged_Shooting",
+        "2H_Melee_Attack_Chop",
+        "2H_Melee_Attack_Slice",
+        "2H_Melee_Attack_Spin",
+        "2H_Melee_Attack_Spinning",
+        "2H_Melee_Attack_Stab",
+        "2H_Melee_Idle",
+        "2H_Ranged_Aiming",
+        "2H_Ranged_Reload",
+        "2H_Ranged_Shoot",
+        "2H_Ranged_Shooting",
+        "Block",
+        "Block_Attack",
+        "Block_Hit",
+        "Blocking",
+        "Cheer",
+        "Death_A",
+        "Death_A_Pose",
+        "Death_B",
+        "Death_B_Pose",
+        "Dodge_Backward",
+        "Dodge_Forward",
+        "Dodge_Left",
+        "Dodge_Right",
+        "Dualwield_Melee_Attack_Chop",
+        "Dualwield_Melee_Attack_Slice",
+        "Dualwield_Melee_Attack_Stab",
+        "Hit_A",
+        "Hit_B",
+        "Idle",
+        "Interact",
+        "Jump_Full_Long",
+        "Jump_Full_Short",
+        "Jump_Idle",
+        "Jump_Land",
+        "Jump_Start",
+        "Lie_Down",
+        "Lie_Idle",
+        "Lie_Pose",
+        "Lie_StandUp",
+        "PickUp",
+        "Running_A",
+        "Running_B",
+        "Running_Strafe_Left",
+        "Running_Strafe_Right",
+        "Sit_Chair_Down",
+        "Sit_Chair_Idle",
+        "Sit_Chair_Pose",
+        "Sit_Chair_StandUp",
+        "Sit_Floor_Down",
+        "Sit_Floor_Idle",
+        "Sit_Floor_Pose",
+        "Sit_Floor_StandUp",
+        "Spellcast_Long",
+        "Spellcast_Raise",
+        "Spellcast_Shoot",
+        "Spellcasting",
+        "T-Pose",
+        "Throw",
+        "Unarmed_Idle",
+        "Unarmed_Melee_Attack_Kick",
+        "Unarmed_Melee_Attack_Punch_A",
+        "Unarmed_Melee_Attack_Punch_B",
+        "Unarmed_Pose",
+        "Use_Item",
+        "Walking_A",
+        "Walking_B",
+        "Walking_Backwards",
+        "Walking_C"
+      ],
+      "meshes": [
+        "Cube.199",
+        "Cylinder.002",
+        "Cube.015",
+        "Cube.004",
+        "Cylinder.008",
+        "Cylinder.006",
+        "Plane.007",
+        "Cube.202",
+        "PrototypePete_body.025",
+        "Cube.210",
+        "Cube.194",
+        "Cube.187"
+      ],
+      "triangles": 6377,
+      "height": 1.75,
+      "slim": [
+        0.85,
+        1,
+        0.85
+      ],
+      "footprint": [
+        0.9,
+        0.7
+      ],
+      "species": "human",
+      "tintFloor": 0.25,
+      "parts": {
+        "body": {
+          "meshes": "_Body$"
+        },
+        "head": {
+          "meshes": "_Head$"
+        },
+        "arms": {
+          "meshes": "_Arm(Left|Right)$"
+        },
+        "legs": {
+          "meshes": "_Leg(Left|Right)$"
+        }
+      },
+      "proportions": {
+        "Head": {
+          "uniform": 0.6
+        },
+        "Spine": {
+          "length": 1.2
+        },
+        "Spine2": {
+          "length": 1.2,
+          "width": 0.9
+        },
+        "LeftArm": {
+          "width": 0.9
+        },
+        "RightArm": {
+          "width": 0.9
+        },
+        "LeftUpLeg": {
+          "length": 1.2
+        },
+        "RightUpLeg": {
+          "length": 1.2
+        },
+        "LeftLeg": {
+          "length": 1.2
+        },
+        "RightLeg": {
+          "length": 1.2
+        }
+      },
+      "ageGroups": {
+        "child": {
+          "height": 1.25,
+          "proportions": {
+            "Head": {
+              "uniform": 0.75
+            },
+            "Spine": {
+              "length": 1.1
+            },
+            "Spine2": {
+              "length": 1.1,
+              "width": 0.95
+            },
+            "LeftUpLeg": {
+              "length": 1.1
+            },
+            "RightUpLeg": {
+              "length": 1.1
+            },
+            "LeftLeg": {
+              "length": 1.1
+            },
+            "RightLeg": {
+              "length": 1.1
+            }
+          }
+        },
+        "teen": {
+          "height": 1.6,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        },
+        "adult": {
+          "height": 1.75,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "rogue-hooded",
+      "file": "models/body-rogue-hooded.glb",
+      "category": "character",
+      "source": "kaykit-adventurers",
+      "sourceFile": "Rogue_Hooded.glb",
+      "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "clips": [
+        "1H_Melee_Attack_Chop",
+        "1H_Melee_Attack_Slice_Diagonal",
+        "1H_Melee_Attack_Slice_Horizontal",
+        "1H_Melee_Attack_Stab",
+        "1H_Ranged_Aiming",
+        "1H_Ranged_Reload",
+        "1H_Ranged_Shoot",
+        "1H_Ranged_Shooting",
+        "2H_Melee_Attack_Chop",
+        "2H_Melee_Attack_Slice",
+        "2H_Melee_Attack_Spin",
+        "2H_Melee_Attack_Spinning",
+        "2H_Melee_Attack_Stab",
+        "2H_Melee_Idle",
+        "2H_Ranged_Aiming",
+        "2H_Ranged_Reload",
+        "2H_Ranged_Shoot",
+        "2H_Ranged_Shooting",
+        "Block",
+        "Block_Attack",
+        "Block_Hit",
+        "Blocking",
+        "Cheer",
+        "Death_A",
+        "Death_A_Pose",
+        "Death_B",
+        "Death_B_Pose",
+        "Dodge_Backward",
+        "Dodge_Forward",
+        "Dodge_Left",
+        "Dodge_Right",
+        "Dualwield_Melee_Attack_Chop",
+        "Dualwield_Melee_Attack_Slice",
+        "Dualwield_Melee_Attack_Stab",
+        "Hit_A",
+        "Hit_B",
+        "Idle",
+        "Interact",
+        "Jump_Full_Long",
+        "Jump_Full_Short",
+        "Jump_Idle",
+        "Jump_Land",
+        "Jump_Start",
+        "Lie_Down",
+        "Lie_Idle",
+        "Lie_Pose",
+        "Lie_StandUp",
+        "PickUp",
+        "Running_A",
+        "Running_B",
+        "Running_Strafe_Left",
+        "Running_Strafe_Right",
+        "Sit_Chair_Down",
+        "Sit_Chair_Idle",
+        "Sit_Chair_Pose",
+        "Sit_Chair_StandUp",
+        "Sit_Floor_Down",
+        "Sit_Floor_Idle",
+        "Sit_Floor_Pose",
+        "Sit_Floor_StandUp",
+        "Spellcast_Long",
+        "Spellcast_Raise",
+        "Spellcast_Shoot",
+        "Spellcasting",
+        "T-Pose",
+        "Throw",
+        "Unarmed_Idle",
+        "Unarmed_Melee_Attack_Kick",
+        "Unarmed_Melee_Attack_Punch_A",
+        "Unarmed_Melee_Attack_Punch_B",
+        "Unarmed_Pose",
+        "Use_Item",
+        "Walking_A",
+        "Walking_B",
+        "Walking_Backwards",
+        "Walking_C"
+      ],
+      "meshes": [
+        "Cube.199",
+        "Cylinder.002",
+        "Cube.015",
+        "Cube.004",
+        "Cylinder.008",
+        "Cylinder.006",
+        "Plane.007",
+        "Cube.202",
+        "PrototypePete_body.025",
+        "Cube.12634",
+        "Cube.194",
+        "Cube.187"
+      ],
+      "triangles": 6035,
+      "height": 1.75,
+      "slim": [
+        0.85,
+        1,
+        0.85
+      ],
+      "footprint": [
+        0.9,
+        0.7
+      ],
+      "species": "human",
+      "tintFloor": 0.25,
+      "parts": {
+        "body": {
+          "meshes": "_Body$"
+        },
+        "head": {
+          "meshes": "_Head$"
+        },
+        "arms": {
+          "meshes": "_Arm(Left|Right)$"
+        },
+        "legs": {
+          "meshes": "_Leg(Left|Right)$"
+        }
+      },
+      "proportions": {
+        "Head": {
+          "uniform": 0.6
+        },
+        "Spine": {
+          "length": 1.2
+        },
+        "Spine2": {
+          "length": 1.2,
+          "width": 0.9
+        },
+        "LeftArm": {
+          "width": 0.9
+        },
+        "RightArm": {
+          "width": 0.9
+        },
+        "LeftUpLeg": {
+          "length": 1.2
+        },
+        "RightUpLeg": {
+          "length": 1.2
+        },
+        "LeftLeg": {
+          "length": 1.2
+        },
+        "RightLeg": {
+          "length": 1.2
+        }
+      },
+      "ageGroups": {
+        "child": {
+          "height": 1.25,
+          "proportions": {
+            "Head": {
+              "uniform": 0.75
+            },
+            "Spine": {
+              "length": 1.1
+            },
+            "Spine2": {
+              "length": 1.1,
+              "width": 0.95
+            },
+            "LeftUpLeg": {
+              "length": 1.1
+            },
+            "RightUpLeg": {
+              "length": 1.1
+            },
+            "LeftLeg": {
+              "length": 1.1
+            },
+            "RightLeg": {
+              "length": 1.1
+            }
+          }
+        },
+        "teen": {
+          "height": 1.6,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        },
+        "adult": {
+          "height": 1.75,
+          "proportions": {
+            "Head": {
+              "uniform": 0.6
+            },
+            "Spine": {
+              "length": 1.2
+            },
+            "Spine2": {
+              "length": 1.2,
+              "width": 0.9
+            },
+            "LeftArm": {
+              "width": 0.9
+            },
+            "RightArm": {
+              "width": 0.9
+            },
+            "LeftUpLeg": {
+              "length": 1.2
+            },
+            "RightUpLeg": {
+              "length": 1.2
+            },
+            "LeftLeg": {
+              "length": 1.2
+            },
+            "RightLeg": {
+              "length": 1.2
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "dog",
+      "category": "animal",
+      "file": "models/animal-dog.glb",
+      "source": "quaternius-animal-pack-vol2",
+      "sourceFile": "Dog.fbx",
+      "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "aliases": [
+        "hound",
+        "terrier",
+        "mastiff",
+        "spaniel",
+        "newfoundland",
+        "retriever",
+        "cur"
+      ],
+      "clips": [
+        "DogArmature|Idle",
+        "DogArmature|Walking"
+      ],
+      "meshes": [
+        "Dog"
+      ],
+      "triangles": 602,
+      "height": 0.65,
+      "size": [
+        0.353,
+        0.65,
+        1.067
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.353,
+        1.067
+      ],
+      "rotationY": -1.5708,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "pug",
+      "category": "animal",
+      "file": "models/animal-pug.glb",
+      "source": "quaternius-farm-animals",
+      "sourceFile": "Pug.fbx",
+      "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "License.txt in the zip",
+      "aliases": [
+        "lapdog",
+        "small dog",
+        "toy dog"
+      ],
+      "clips": [
+        "Armature|Idle",
+        "Armature|Jump"
+      ],
+      "meshes": [
+        "Pug"
+      ],
+      "triangles": 644,
+      "height": 0.35,
+      "size": [
+        0.191,
+        0.35,
+        0.462
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.191,
+        0.462
+      ],
+      "rotationY": 0,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "cat",
+      "category": "animal",
+      "file": "models/animal-cat.glb",
+      "source": "quaternius-animal-pack-vol2",
+      "sourceFile": "Cat.fbx",
+      "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "aliases": [
+        "kitten",
+        "tabby",
+        "mouser",
+        "puss"
+      ],
+      "clips": [
+        "CatArmature|Idle",
+        "CatArmature|Walking"
+      ],
+      "meshes": [
+        "Cat"
+      ],
+      "triangles": 807,
+      "height": 0.35,
+      "size": [
+        0.111,
+        0.35,
+        0.443
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.111,
+        0.443
+      ],
+      "rotationY": 1.5708,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "wolf",
+      "category": "animal",
+      "file": "models/animal-wolf.glb",
+      "source": "quaternius-animal-pack-vol2",
+      "sourceFile": "Wolf.fbx",
+      "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "aliases": [
+        "wolfhound",
+        "great dog",
+        "wild dog"
+      ],
+      "clips": [
+        "WolfArmature|Idle",
+        "WolfArmature|Walking"
+      ],
+      "meshes": [
+        "Wolf"
+      ],
+      "triangles": 622,
+      "height": 0.85,
+      "size": [
+        0.359,
+        0.85,
+        1.62
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.359,
+        1.62
+      ],
+      "rotationY": -1.5708,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "fox",
+      "category": "animal",
+      "file": "models/animal-fox.glb",
+      "source": "quaternius-animals-pack",
+      "sourceFile": "Red Fox.fbx",
+      "sourceUrl": "https://opengameart.org/content/5-low-poly-animals",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "aliases": [
+        "vixen",
+        "red fox"
+      ],
+      "clips": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": [
+        "Cylinder"
+      ],
+      "triangles": 490,
+      "height": 0.45,
+      "size": [
+        0.284,
+        0.45,
+        0.963
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.284,
+        0.963
+      ],
+      "rotationY": 3.1416,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "bird",
+      "category": "animal",
+      "file": "models/animal-bird.glb",
+      "source": "quaternius-animals-pack",
+      "sourceFile": "bird.fbx",
+      "sourceUrl": "https://opengameart.org/content/5-low-poly-animals",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "aliases": [
+        "songbird",
+        "robin",
+        "sparrow",
+        "canary",
+        "finch"
+      ],
+      "clips": [
+        "Armature|ArmatureAction",
+        "Armature|Plane.001Action",
+        "Armature|PlaneAction"
+      ],
+      "meshes": [
+        "Cylinder"
+      ],
+      "triangles": 158,
+      "height": 0.15,
+      "size": [
+        0.279,
+        0.15,
+        0.348
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.279,
+        0.348
+      ],
+      "rotationY": 0,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "eagle",
+      "category": "animal",
+      "file": "models/animal-eagle.glb",
+      "source": "quaternius-animal-pack-vol2",
+      "sourceFile": "Eagle.fbx",
+      "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "aliases": [
+        "crow",
+        "raven",
+        "parrot",
+        "hawk",
+        "large bird"
+      ],
+      "clips": [
+        "EagleArmature|Flying",
+        "EagleArmature|Idle"
+      ],
+      "meshes": [
+        "Eagle"
+      ],
+      "triangles": 24800,
+      "height": 0.8,
+      "size": [
+        0.596,
+        0.8,
+        0.64
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.596,
+        0.64
+      ],
+      "rotationY": 3.1416,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "horse",
+      "category": "animal",
+      "file": "models/animal-horse.glb",
+      "source": "quaternius-farm-animals",
+      "sourceFile": "Horse.fbx",
+      "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "License.txt in the zip",
+      "aliases": [
+        "mare",
+        "stallion",
+        "pony",
+        "cab horse",
+        "cob"
+      ],
+      "clips": [
+        "Armature|Death",
+        "Armature|Idle",
+        "Armature|Jump",
+        "Armature|Run",
+        "Armature|Walk",
+        "Armature|WalkSlow"
+      ],
+      "meshes": [
+        "Horse"
+      ],
+      "triangles": 690,
+      "height": 2.2,
+      "size": [
+        0.815,
+        2.2,
+        2.944
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.815,
+        2.944
+      ],
+      "rotationY": 0,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "cow",
+      "category": "animal",
+      "file": "models/animal-cow.glb",
+      "source": "quaternius-farm-animals",
+      "sourceFile": "Cow.fbx",
+      "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "License.txt in the zip",
+      "aliases": [
+        "cattle",
+        "heifer",
+        "ox",
+        "bullock"
+      ],
+      "clips": [
+        "Armature|Death",
+        "Armature|Idle",
+        "Armature|Jump",
+        "Armature|Run",
+        "Armature|Walk",
+        "Armature|WalkSlow"
+      ],
+      "meshes": [
+        "Cow"
+      ],
+      "triangles": 796,
+      "height": 1.5,
+      "size": [
+        0.661,
+        1.5,
+        2.673
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.661,
+        2.673
+      ],
+      "rotationY": 0,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "pig",
+      "category": "animal",
+      "file": "models/animal-pig.glb",
+      "source": "quaternius-farm-animals",
+      "sourceFile": "Pig.fbx",
+      "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "License.txt in the zip",
+      "aliases": [
+        "hog",
+        "sow",
+        "swine",
+        "boar"
+      ],
+      "clips": [
+        "Armature|Idle",
+        "Armature|Jump"
+      ],
+      "meshes": [
+        "Pig"
+      ],
+      "triangles": 562,
+      "height": 0.8,
+      "size": [
+        0.578,
+        0.8,
+        1.709
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.578,
+        1.709
+      ],
+      "rotationY": 3.1416,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    },
+    {
+      "name": "sheep",
+      "category": "animal",
+      "file": "models/animal-sheep.glb",
+      "source": "quaternius-farm-animals",
+      "sourceFile": "Sheep.fbx",
+      "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "License.txt in the zip",
+      "aliases": [
+        "ewe",
+        "ram",
+        "lamb"
+      ],
+      "clips": [
+        "Armature|Idle",
+        "Armature|Jump"
+      ],
+      "meshes": [
+        "Sheep"
+      ],
+      "triangles": 610,
+      "height": 0.95,
+      "size": [
+        0.484,
+        0.95,
+        1.288
+      ],
+      "slim": [
+        1,
+        1,
+        1
+      ],
+      "footprint": [
+        0.484,
+        1.288
+      ],
+      "rotationY": 0,
+      "species": "animal",
+      "parts": {
+        "body": {
+          "materials": ".*"
+        }
+      },
+      "tintFloor": 0.2
+    }
+  ]
+}

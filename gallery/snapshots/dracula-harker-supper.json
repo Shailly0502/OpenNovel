@@ -1,0 +1,152 @@
+{
+  "layout": {
+    "fireplace": {
+      "position": [
+        3.58,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "supper-table": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "chair": {
+      "position": [
+        1.4301,
+        0,
+        1.4868
+      ],
+      "rotationY": -2.3756
+    },
+    "great-chair": {
+      "position": [
+        2.1282,
+        0,
+        -1.3606
+      ],
+      "rotationY": -1.002
+    },
+    "dresser": {
+      "position": [
+        0,
+        0,
+        -2.9058
+      ],
+      "rotationY": 0
+    },
+    "rug": {
+      "position": [
+        1.8768,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "count": {
+      "position": [
+        2.61,
+        0,
+        0
+      ],
+      "rotationY": -1.1087
+    },
+    "harker": {
+      "position": [
+        0,
+        0,
+        1.3359
+      ],
+      "rotationY": 2.0329
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        2.45
+      ],
+      "target": [
+        -1.4142,
+        1.4,
+        1.0358
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        -2,
+        1.6,
+        -1.25
+      ],
+      "target": [
+        2.61,
+        1.3608,
+        0
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        3.75,
+        3.1,
+        -3
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        -3.75,
+        3.1,
+        3
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        1.617
+      ],
+      "target": [
+        2.61,
+        1.3608,
+        0
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "canon.props.supper": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "characterHeight": true,
+    "headRatio": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "heroFacing": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noErrors": true
+  }
+}

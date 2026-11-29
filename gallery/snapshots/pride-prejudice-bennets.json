@@ -1,0 +1,183 @@
+{
+  "layout": {
+    "fireplace": {
+      "position": [
+        3.58,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "sofa": {
+      "position": [
+        -3.4396,
+        0,
+        0
+      ],
+      "rotationY": 1.5708
+    },
+    "work-table": {
+      "position": [
+        -1.4812,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "hat": {
+      "position": [
+        -1.4812,
+        0.75,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "armchair": {
+      "position": [
+        1.7688,
+        0,
+        -1.5381
+      ],
+      "rotationY": -0.855
+    },
+    "chair": {
+      "position": [
+        2.1539,
+        0,
+        1.3402
+      ],
+      "rotationY": -2.1274
+    },
+    "rug": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "side-table": {
+      "position": [
+        0,
+        0,
+        -3.0583
+      ],
+      "rotationY": 0
+    },
+    "plant": {
+      "position": [
+        0,
+        0.6,
+        -3.0583
+      ],
+      "rotationY": 0
+    },
+    "mr-bennet": {
+      "position": [
+        2.71,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "mrs-bennet": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 1.5708
+    },
+    "elizabeth": {
+      "position": [
+        -2.216,
+        0,
+        1.2934
+      ],
+      "rotationY": 2.0991
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        2.45
+      ],
+      "target": [
+        0.7654,
+        1.4,
+        0.6022
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        3,
+        1.6,
+        2.95
+      ],
+      "target": [
+        0,
+        1.197,
+        0
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        -3.75,
+        3.1,
+        3
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        3.75,
+        3.1,
+        -3
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        1.617
+      ],
+      "target": [
+        0,
+        1.197,
+        0
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "characterHeight": true,
+    "headRatio": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "heroFacing": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noErrors": true
+  }
+}
