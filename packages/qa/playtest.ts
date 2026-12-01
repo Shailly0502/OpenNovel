@@ -1,15 +1,15 @@
 // test_world: our own headless playtest (Playwright + Chromium with SwiftShader).
 //   1. Serve the world folder on a local port and open it at 1280×720.
-//   2. Wait until phase leaves 'loading' (20 s timeout), click #start.
+//   2. Wait until phase leaves 'loading' (20 s timeout), click #start. AO stays off until step 6.
 //   3. Record console errors, page errors and failed requests.
-//   4. setView hero, orbit-1, orbit-2 and save a screenshot of each.
-//   5. From spawn, hold W for 1.5 s, check the player moved more than 0.5 m, save walk.png.
-//   6. runSelfTests() and getStats().
+//   4. From spawn, hold W for 1.5 s, check the player moved more than 0.5 m, save walk.png.
+//   5. runSelfTests().
+//   6. Turn AO on; setView hero, orbit-1, orbit-2 and save a screenshot of each; getStats().
 //   7. Write qa/report.json and verification.md; set the hero screenshot as hero.png.
 //
 // CLI:  node packages/qa/playtest.ts <world-dir>
 //       node packages/qa/playtest.ts <world-dir> --inject float:<objectId>:<cm> --expect-fail grounded
-//       node packages/qa/playtest.ts <world-dir> --inject remove:<objectId> --expect-fail canon.props.letter
+//       node packages/qa/playtest.ts <world-dir> --inject remove:<objectId> --expect-fail brief.<item>
 // --inject changes scene.resolved.json in flight (the folder on disk is untouched) and writes its report to
 // qa-inject/ instead of qa/, so fault checks never overwrite the real result.
 import { createServer } from 'node:http';
@@ -19,6 +19,7 @@ import { join, resolve, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import type { ResolvedScene } from '../schema/scene.ts';
+import { Brief, briefChecks } from '../schema/brief.ts';
 import { withMissingChecks, nextHint } from './selftests.ts';
 
 export interface Check { pass: boolean; detail: string }
@@ -32,6 +33,7 @@ export interface Report {
   screenshots: Record<string, string>;
   errors: { console: string[]; page: string[]; requests: string[] };
   injected: string[];
+  timings: Record<string, number>;   // seconds per playtest step
 }
 
 const TYPES: Record<string, string> = {
@@ -57,7 +59,7 @@ function serve(root: string): Promise<{ server: Server; url: string }> {
   }));
 }
 
-// Fault injection for the M1 checks.
+// Fault injection, to prove the checks catch real faults.
 function inject(scene: ResolvedScene, specs: string[]): ResolvedScene {
   const s = structuredClone(scene);
   for (const spec of specs) {
@@ -91,6 +93,7 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
   const errors = { console: [] as string[], page: [] as string[], requests: [] as string[] };
   const screenshots: Record<string, string> = {};
   let stats: Report['stats'] = null;
+  const timings: Record<string, number> = {};
 
   const { server, url } = await serve(root);
   const browser = await chromium.launch({
@@ -109,18 +112,22 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
       await page.route('**/scene.resolved.json', route => route.fulfill({ status: 200, contentType: 'application/json', body }));
     }
 
+    let lap = Date.now();
+    const mark = (step: string) => { timings[step] = +((Date.now() - lap) / 1000).toFixed(1); lap = Date.now(); };
     const frames = (n = 2) => page.evaluate(k => new Promise<void>(done => {
       const step = (i: number) => (i <= 0 ? done() : requestAnimationFrame(() => step(i - 1)));
       step(k);
     }), n);
 
     // 1-2. open and wait for loading to finish
-    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    // checks run without ambient occlusion (several times faster under software rendering); step 6 turns it on
+    await page.goto(`${url}?ao=0`, { waitUntil: 'domcontentloaded' });
     try {
       await page.waitForFunction(() => {
         const w = (window as unknown as { __world?: { getState(): { phase: string } } }).__world;
         return !!w && w.getState().phase !== 'loading';
       }, null, { timeout: 20000, polling: 100 });
+      mark('load');
       checks.load = { pass: true, detail: `loaded in ${((Date.now() - t0) / 1000).toFixed(1)} s` };
     } catch {
       checks.load = { pass: false, detail: 'still loading after 20 s (a model failed to load or the runtime crashed; see errors)' };
@@ -130,44 +137,51 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
       await page.click('#start');
       await frames(2);
 
-      // 4. named views
-      for (const view of ['hero', 'orbit-1', 'orbit-2']) {
-        await page.evaluate(v => (window as any).__world.setView(v), view);
-        await frames(3);
-        const file = join(qaDir, `${view}.png`);
-        await page.screenshot({ path: file });
-        screenshots[view] = file;
-      }
-
-      // 5. walk from spawn
+      // 4. walk from spawn
       await page.evaluate(() => (window as any).__world.setView('spawn'));
       await frames(2);
       const p0 = await page.evaluate(() => (window as any).__world.getState().player) as { x: number; z: number };
+      // hold W for 1.5 s and at least 3 frames: software rendering can take most of a second per frame
       await page.keyboard.down('KeyW');
-      await page.waitForTimeout(1500);
+      await Promise.all([page.waitForTimeout(1500), frames(3)]);
       await page.keyboard.up('KeyW');
       await frames(2);
       const p1 = await page.evaluate(() => (window as any).__world.getState().player) as { x: number; z: number };
       const moved = Math.hypot(p1.x - p0.x, p1.z - p0.z);
-      checks.walk = { pass: moved > 0.5, detail: `holding W for 1.5 s from spawn moved the reader ${moved.toFixed(2)} m (needs > 0.5 m)` };
+      checks.walk = { pass: moved > 0.5, detail: `holding W for 1.5 s from spawn moved the visitor ${moved.toFixed(2)} m (needs > 0.5 m)` };
       const walkFile = join(qaDir, 'walk.png');
       await page.screenshot({ path: walkFile });
       screenshots.walk = walkFile;
+      mark('walk');
 
-      // 6. self-tests and stats (from the hero view, which is what readers see first)
+      // 5. self-tests (from the hero view, which is what visitors see first)
       await page.evaluate(() => (window as any).__world.setView('hero'));
       await frames(2);
       const self = await page.evaluate(() => (window as any).__world.runSelfTests()) as Record<string, Check>;
       Object.assign(checks, self);
+      mark('selfTests');
+
+      // 6. the screenshots show the real look, ambient occlusion included; stats are a whole AO frame
+      await page.evaluate(() => (window as any).__world.setAO(true));
+      for (const view of ['hero', 'orbit-1', 'orbit-2']) {
+        await page.evaluate(v => (window as any).__world.setView(v), view);
+        await frames(2);
+        const file = join(qaDir, `${view}.png`);
+        await page.screenshot({ path: file });
+        screenshots[view] = file;
+      }
+      await page.evaluate(() => (window as any).__world.setView('hero'));
       await frames(2);
       stats = await page.evaluate(() => (window as any).__world.getStats());
+      mark('screenshots');
 
       // 768 px hero for the agent (test_world returns this one)
       await page.setViewportSize({ width: 768, height: 432 });
-      await frames(3);
+      await frames(2);
       const small = join(qaDir, 'hero-768.png');
       await page.screenshot({ path: small });
       screenshots['hero-768'] = small;
+      mark('hero768');
     }
   } finally {
     await browser.close();
@@ -183,7 +197,8 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
     checks.noErrors = { pass: true, detail: 'no errors' };
   }
 
-  const allChecks = withMissingChecks(checks);
+  const brief = Brief.parse(JSON.parse(await readFile(join(root, 'brief.json'), 'utf8')));
+  const allChecks = withMissingChecks(checks, briefChecks(brief));
   const report: Report = {
     world: root,
     pass: Object.values(allChecks).every(c => c.pass),
@@ -194,6 +209,7 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
     screenshots: Object.fromEntries(Object.entries(screenshots).map(([k, v]) => [k, v.slice(root.length + 1).replaceAll('\\', '/')])),
     errors,
     injected,
+    timings,
   };
 
   // 7. report, verification.md, hero.png
@@ -214,7 +230,7 @@ export function verificationMd(r: Report): string {
     '',
     '## Verified by the headless playtest',
     '',
-    'Chromium with SwiftShader at 1280×720: the world loads, the reader can walk, and the self-tests below ran inside the page.',
+    'Chromium with SwiftShader at 1280×720: the world loads, the visitor can walk, and the self-tests below ran inside the page.',
     '',
     '| Check | Result | Detail |',
     '| --- | --- | --- |',
@@ -227,17 +243,16 @@ export function verificationMd(r: Report): string {
     '## Not verified',
     '',
     '- Real phone performance. Budgets (draw calls, triangles) are a proxy; frame rate on an actual phone was not measured.',
-    '- Whether a reader feels the scene is right. The agent compares the screenshots with the canon in the chat; no one here judged it.',
+    '- Whether the world feels right. Claude compares the hero screenshot with the brief in the chat; no one here judged it.',
     '- Touch controls. The playtest drives the keyboard only.',
     '',
   ].join('\n');
 }
 
 // What test_world says back to Claude: pass/fail, what failed, and what to do next.
-// What test_world says back to Claude: pass/fail, what failed, and what to do next.
 export function reportText(r: Report): string {
   const failed = Object.entries(r.checks).filter(([, c]) => !c.pass);
-  if (!failed.length) return `Test passed (${Object.keys(r.checks).length} checks). Look at the hero screenshot against the canon (right room, not too empty, right light). Next: if it looks right, call publish_world.`;
+  if (!failed.length) return `Test passed (${Object.keys(r.checks).length} checks).`;
   return [
     `Test failed (${failed.length} of ${Object.keys(r.checks).length} checks):`,
     ...failed.map(([k, c]) => `- ${k}: ${c.detail}. ${nextHint(k, c)}`),

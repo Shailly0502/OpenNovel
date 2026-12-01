@@ -4,9 +4,10 @@
 //
 // Coordinates: room centred on the origin, floor at y = 0, metres.
 // north = -z, south = +z, east = +x, west = -x. An object's front is its local +z; rotationY turns it.
-import { AGE_LIMITS } from '../schema/scene.ts';
-import type { Scene, SceneObject, Wall, ResolvedObject, ResolvedCharacter, ResolvedOpening, ResolvedLight, Vec3 } from '../schema/scene.ts';
+import type { Scene, SceneObject, Wall, ResolvedObject, ResolvedAnimal, ResolvedOpening, ResolvedLight, Vec3 } from '../schema/scene.ts';
+import { deskGrid } from '../schema/scene.ts';
 import type { Catalog, CatalogAsset } from '../assets/search.ts';
+import type { Part, Seat } from '../assets/generate.ts';
 
 type V2 = { x: number; z: number };
 
@@ -14,9 +15,9 @@ const GAP = 0.6;                  // clear floor between solid furniture pieces
 const WALL_GAP = 0.02;            // space left between a back and its wall
 const DOOR_W = 1.0, DOOR_H = 2.2;
 const WIN_W = 1.0, WIN_H = 1.6, WIN_BOTTOM = 0.85;
-const DOOR_CLEAR_DEPTH = 1.3;     // kept free in front of the door so the reader can walk in
+const DOOR_CLEAR_DEPTH = 1.3;     // kept free in front of the door so the visitor can walk in
 export const PLAYER_RADIUS = 0.25;
-export const PATH_CLEARANCE = 0.5;     // half of the 1.0 m clear walking path from the door to every character
+export const PATH_CLEARANCE = 0.5;     // half of the 1.0 m clear walking path from the door to every animal
 export const MAX_FLOOR_COVER = 0.35;   // furniture footprints may cover at most this share of the floor
 
 export const EYE_HEIGHT = 1.6;
@@ -44,12 +45,13 @@ const sideOf = (rot: number): V2 => ({ x: Math.cos(rot), z: -Math.sin(rot) }); /
 
 interface Body {
   id: string;
-  kind: 'object' | 'character';
+  kind: 'object' | 'animal';
   x: number; z: number; y: number; rot: number;
   w: number; d: number; h: number;       // local width (x), depth (z), height
   solid: boolean;
   against?: Wall;
   parent: string | null;
+  mounted?: boolean;                      // hangs on the wall (y is its bottom edge)
 }
 
 function halfExtents(b: Pick<Body, 'w' | 'd' | 'rot'>): V2 {
@@ -92,47 +94,79 @@ function penetrationXZ(a: Body, b: Body): number {
 
 export interface LayoutResult {
   objects: ResolvedObject[];
-  characters: ResolvedCharacter[];
+  animals: ResolvedAnimal[];
   openings: ResolvedOpening[];
   lights: ResolvedLight[];
-  door: { position: Vec3; wall: Wall };
+  door: { position: Vec3; wall: Wall };    // the room's main door: its outside door, else its first doorway
   warnings: string[];
 }
 
-export function resolveOpenings(scene: Scene): ResolvedOpening[] {
+// One room as layout sees it: its size is known (the floor plan or the room's type sized it).
+export type RoomScene = Scene & { room: NonNullable<Scene['room']> & { size: [number, number, number] } };
+
+// Openings in the room's own frame. Doors and openings with an explicit centre (the floor plan's connections)
+// keep it; the rest are spread evenly along their wall, sliding aside where they'd overlap an explicit one.
+export function resolveOpenings(scene: RoomScene): ResolvedOpening[] {
   const size = scene.room.size;
   const out: ResolvedOpening[] = [];
+  const dims = (kind: 'window' | 'door' | 'opening', width?: number) => kind === 'window'
+    ? { width: width ?? WIN_W, bottom: WIN_BOTTOM, height: Math.min(WIN_H, size[1] - WIN_BOTTOM - 0.3) }
+    : { width: width ?? DOOR_W, bottom: 0, height: Math.min(kind === 'opening' ? 2.4 : DOOR_H, size[1] - 0.3) };
   for (const wall of WALLS) {
-    const items = scene.room.openings.filter(o => o.wall === wall)
-      .flatMap(o => Array.from({ length: o.count }, () => o.kind));
-    if (!items.length) continue;
     const L = wallFrame(wall, size).length;
-    items.forEach((kind, i) => {
-      const centre = -L / 2 + (L * (i + 0.5)) / items.length;
-      out.push(kind === 'door'
-        ? { wall, kind, center: r4(centre), width: DOOR_W, bottom: 0, height: Math.min(DOOR_H, size[1] - 0.3) }
-        : { wall, kind, center: r4(centre), width: WIN_W, bottom: WIN_BOTTOM, height: Math.min(WIN_H, size[1] - WIN_BOTTOM - 0.3) });
+    const full = scene.room.openings.find(o => o.wall === wall && o.full);
+    if (full) {
+      // a glass wall: corner to corner (25 cm returns), 10 cm sill, 15 cm below the ceiling
+      out.push({ wall, kind: 'window', center: 0, width: r4(L - 0.5), bottom: 0.1, height: r4(size[1] - 0.25) });
+      continue;
+    }
+    const fixed = scene.room.openings.filter(o => o.wall === wall && o.center !== undefined);
+    for (const o of fixed) out.push({ wall, kind: o.kind, center: r4(o.center!), ...dims(o.kind, o.width), ...(o.to ? { to: o.to } : {}) });
+    const items = scene.room.openings.filter(o => o.wall === wall && o.center === undefined)
+      .flatMap(o => Array.from({ length: o.count }, () => o));
+    const taken = (c: number, w: number) => out.some(x => x.wall === wall && Math.abs(x.center - c) < (x.width + w) / 2 + 0.3);
+    items.forEach((o, i) => {
+      const d = dims(o.kind, o.width);
+      let c = -L / 2 + (L * (i + 0.5)) / items.length;
+      for (let k = 1; taken(c, d.width) && k < 200; k++) {
+        const step = Math.ceil(k / 2) * 0.1 * (k % 2 ? 1 : -1);
+        const t = -L / 2 + (L * (i + 0.5)) / items.length + step;
+        if (Math.abs(t) + d.width / 2 <= L / 2 - 0.1) c = t;
+      }
+      out.push({ wall, kind: o.kind, center: r4(c), ...d });
     });
   }
   return out;
 }
 
-export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCanon?: Set<string> } = {}): LayoutResult {
+export interface LayoutOptions {
+  sizedFromBrief?: Set<string>;
+  perObject?: Map<string, CatalogAsset & { seatAnchors?: Seat[]; parts?: Part[] }>;   // parametric models, resolved per object
+  copies?: Map<string, { index: number; of: number; spacing: number }>;               // copies made by around / row / grid
+  roomId?: string;                                                                     // stamped on everything placed
+  capacity?: number;                                                                   // the room's capacity (default grid count)
+}
+
+export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOptions = {}): LayoutResult {
+  const roomId = opts.roomId ?? 'room';
   const size = scene.room.size as Vec3;
   const hx = size[0] / 2, hz = size[2] / 2;
   const warnings: string[] = [];
   const assets = new Map(catalog.assets.map(a => [a.name, a]));
   const openings = resolveOpenings(scene);
 
-  const doorOpening = openings.find(o => o.kind === 'door')!;
+  // every doorway keeps the floor in front of it clear; the main door is the outside one if the room has it
+  const doorways = openings.filter(o => o.kind !== 'window');
+  if (!doorways.length) throw new LayoutError(`room ${roomId} has no door or opening`);
+  const doorOpening = doorways.find(o => o.kind === 'door' && !o.to) ?? doorways[0];
   const doorFrame = wallFrame(doorOpening.wall, size);
   const doorPoint: V2 = { x: doorFrame.centre.x + doorFrame.t.x * doorOpening.center, z: doorFrame.centre.z + doorFrame.t.z * doorOpening.center };
   const doorInside: V2 = { x: doorPoint.x + doorFrame.n.x * 0.9, z: doorPoint.z + doorFrame.n.z * 0.9 };
-  const doorZone: Body = {
-    id: '(door)', kind: 'object', solid: true, parent: null, y: 0, h: DOOR_H,
-    x: doorPoint.x + doorFrame.n.x * DOOR_CLEAR_DEPTH / 2, z: doorPoint.z + doorFrame.n.z * DOOR_CLEAR_DEPTH / 2,
-    rot: angleOf(doorFrame.n), w: DOOR_W + 0.3, d: DOOR_CLEAR_DEPTH,
-  };
+  const doorZones: Body[] = doorways.map((o, k) => {
+    const f = wallFrame(o.wall, size);
+    const px = f.centre.x + f.t.x * o.center, pz = f.centre.z + f.t.z * o.center;
+    return { id: `(door ${k})`, kind: 'object', solid: true, parent: null, y: 0, h: DOOR_H, x: px + f.n.x * DOOR_CLEAR_DEPTH / 2, z: pz + f.n.z * DOOR_CLEAR_DEPTH / 2, rot: angleOf(f.n), w: o.width + 0.3, d: DOOR_CLEAR_DEPTH };
+  });
   const firstWindow = openings.find(o => o.kind === 'window');
   const windowInside = (): V2 => {
     if (!firstWindow) return { x: 0, z: 0 };
@@ -154,11 +188,12 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
     if (Math.abs(cx - b.x) > 0.05 || Math.abs(cz - b.z) > 0.05) warnings.push(`${b.id} didn't fit where asked and was pulled back inside the room.`);
     b.x = cx; b.z = cz;
   };
-  const blocked = (b: Body, ignore: string[] = []) => {
+  // `tight`: copies of the same row may stand close (their own spacing) but never overlap
+  const blocked = (b: Body, tight: string[] = []) => {
     if (!insideRoom(b)) return true;
     if (!b.solid) return false;      // rugs and other flat things may sit under furniture
-    if (b.solid && overlapXZ(b, doorZone)) return true;
-    return placedSolids().some(o => o.id !== b.id && !ignore.includes(o.id) && overlapXZ(b, o, GAP - 0.001));
+    if (b.solid && doorZones.some(z => overlapXZ(b, z))) return true;
+    return placedSolids().some(o => o.id !== b.id && overlapXZ(b, o, tight.includes(o.id) ? 0.01 : GAP - 0.001));
   };
   const blocksOpening = (b: Body) => {
     if (!b.against) return false;
@@ -166,8 +201,8 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
     const along = (b.x - f.centre.x) * f.t.x + (b.z - f.centre.z) * f.t.z;
     const half = halfExtents(b);
     const halfAlong = Math.abs(f.t.x) * half.x + Math.abs(f.t.z) * half.z;
-    return openings.some(o => o.wall === b.against && (o.kind === 'door' || b.h > o.bottom + 0.05) &&
-      Math.abs(along - o.center) < o.width / 2 + halfAlong + (o.kind === 'door' ? 0.25 : 0.02));
+    return openings.some(o => o.wall === b.against && (o.kind !== 'window' || b.h > o.bottom + 0.05) &&
+      Math.abs(along - o.center) < o.width / 2 + halfAlong + (o.kind !== 'window' ? 0.25 : 0.02));
   };
 
   const facingRot = (facing: string | undefined, from: V2, fallback: number, lateTargets: Map<string, string>, id: string): number => {
@@ -181,16 +216,17 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
 
   // ---- objects: resolve in dependency order ----
   const byId = new Map(scene.objects.map(o => [o.id, o]));
-  const charIds = new Set(scene.characters.map(c => c.id));
+  const animalIds = new Set(scene.animals.map(a => a.id));
   const order: SceneObject[] = [];
   const state = new Map<string, 'visiting' | 'done'>();
   const visit = (o: SceneObject) => {
     if (state.get(o.id) === 'done') return;
     if (state.get(o.id) === 'visiting') throw new LayoutError(`"${o.id}" is part of a placement loop (e.g. A leftOf B and B leftOf A).`);
     state.set(o.id, 'visiting');
-    const dep = o.leftOf ?? o.rightOf ?? o.near ?? o.on ?? (o.at && byId.has(o.at) ? o.at : undefined);
+    const dep = o.leftOf ?? o.rightOf ?? o.near ?? o.on ?? o.around ?? (o.at && byId.has(o.at) ? o.at : undefined)
+      ?? (o.grid && o.facing && byId.has(o.facing) ? o.facing : undefined);   // a grid faces something placed first
     if (dep) {
-      if (charIds.has(dep)) throw new LayoutError(`"${o.id}" is placed relative to character "${dep}"; place objects relative to objects.`);
+      if (animalIds.has(dep)) throw new LayoutError(`"${o.id}" is placed relative to animal "${dep}"; place objects relative to objects.`);
       visit(byId.get(dep)!);
     }
     state.set(o.id, 'done');
@@ -207,7 +243,7 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
   }
 
   const assetOf = (o: SceneObject): CatalogAsset => {
-    const a = assets.get(o.asset);
+    const a = opts.perObject?.get(o.id) ?? assets.get(o.asset);
     if (!a) throw new LayoutError(`unknown asset "${o.asset}"`); // build.ts validates names first; this is a guard
     return a;
   };
@@ -216,16 +252,20 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
   // leave no room for the rest. Each gets a preferred offset along the wall; placement still checks it.
   const wallSlots = new Map<string, number>();
   for (const wall of WALLS) {
-    const items = scene.objects.filter(o => o.against === wall).map(o => ({ id: o.id, w: assetOf(o).size[0], h: assetOf(o).size[1] }));
+    // wall-mounted things (screens, boards) hang above furniture, so they don't take floor slots
+    const items = scene.objects.filter(o => (o.against === wall || o.row === wall) && assetOf(o).mount === undefined)
+      .map(o => ({ id: o.id, w: assetOf(o).size[0], h: assetOf(o).size[1], group: o.row ? o.id.replace(/-\d+$/, '') : null }));
     if (!items.length) continue;
+    // copies in a row sit `spacing` apart; everything else keeps the usual gap
+    const gapAfter = (k: number) => items[k + 1] && items[k].group && items[k].group === items[k + 1].group ? opts.copies?.get(items[k].id)?.spacing ?? 0.1 : GAP;
     const L = wallFrame(wall, size).length;
-    const forbidden = (h: number) => openings.filter(op => op.wall === wall && (op.kind === 'door' || h > op.bottom + 0.05))
-      .map(op => [op.center - op.width / 2 - (op.kind === 'door' ? 0.25 : 0.02), op.center + op.width / 2 + (op.kind === 'door' ? 0.25 : 0.02)] as const);
+    const forbidden = (h: number) => openings.filter(op => op.wall === wall && (op.kind !== 'window' || h > op.bottom + 0.05))
+      .map(op => [op.center - op.width / 2 - (op.kind !== 'window' ? 0.25 : 0.02), op.center + op.width / 2 + (op.kind !== 'window' ? 0.25 : 0.02)] as const);
     const clear = (s0: number, s1: number, h: number) => s0 >= -L / 2 && s1 <= L / 2 && forbidden(h).every(([a, b]) => s1 <= a || s0 >= b);
     // 1. as one centred group
-    const total = items.reduce((t, i) => t + i.w, 0) + GAP * (items.length - 1);
+    const total = items.reduce((t, i, k) => t + i.w + (k < items.length - 1 ? gapAfter(k) : 0), 0);
     let cursor = -total / 2;
-    const centred = items.map(i => { const s0 = cursor; cursor += i.w + GAP; return { ...i, s0 }; });
+    const centred = items.map((i, k) => { const s0 = cursor; cursor += i.w + gapAfter(k); return { ...i, s0 }; });
     if (centred.every(i => clear(i.s0, i.s0 + i.w, i.h))) {
       for (const i of centred) wallSlots.set(i.id, i.s0 + i.w / 2);
       continue;
@@ -233,12 +273,12 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
     // 2. swept from one end into the gaps between openings, then shifted towards the middle if that stays clear
     cursor = -L / 2;
     const swept: { id: string; w: number; h: number; s0: number }[] = [];
-    for (const i of items) {
+    for (const [k, i] of items.entries()) {
       let s0 = cursor;
       while (s0 + i.w <= L / 2 && !clear(s0, s0 + i.w, i.h)) s0 += 0.05;
       if (s0 + i.w > L / 2) break;
       swept.push({ ...i, s0 });
-      cursor = s0 + i.w + GAP;
+      cursor = s0 + i.w + gapAfter(k);
     }
     if (swept.length !== items.length) continue; // doesn't fit; per-item search below will warn
     const slack = L / 2 - (swept[swept.length - 1].s0 + swept[swept.length - 1].w);
@@ -246,9 +286,100 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
     for (const i of swept) wallSlots.set(i.id, i.s0 + shift + i.w / 2);
   }
 
+  // around: copy i of n goes to the parent's seat i (parametric tables know their seats), or evenly round the
+  // parent's footprint; it faces the parent and stands just clear of its edge.
+  const placeAround = (o: SceneObject, body: Body) => {
+    const parent = bodies.get(o.around!)!;
+    const info = opts.copies?.get(o.id) ?? { index: 0, of: 1, spacing: 0 };
+    const seats = opts.perObject?.get(o.around!)?.seatAnchors;
+    let lx: number, lz: number, rot: number;
+    if (seats?.length) {
+      const k = info.of === seats.length ? info.index : Math.round((info.index * seats.length) / info.of) % seats.length;
+      ({ x: lx, z: lz, rot } = seats[k]);
+    } else {
+      const W = parent.w, D = parent.d, P = 2 * (W + D);
+      let t = ((info.index + 0.5) / info.of) * P;
+      const edges: [number, number, number, number, number][] = [   // start x, z, run x, z, length
+        [-W / 2, -D / 2, 1, 0, W], [W / 2, -D / 2, 0, 1, D], [W / 2, D / 2, -1, 0, W], [-W / 2, D / 2, 0, -1, D],
+      ];
+      let e = edges[0];
+      for (const edge of edges) { e = edge; if (t <= edge[4]) break; t -= edge[4]; }
+      lx = e[0] + e[2] * t; lz = e[1] + e[3] * t;
+      rot = angleOf({ x: e[3], z: -e[2] });                    // facing into the parent (perpendicular to the edge)
+    }
+    const out = { x: -Math.sin(rot), z: -Math.cos(rot) };       // away from the parent
+    const off = body.d / 2 + 0.08;
+    const px = lx + out.x * off, pz = lz + out.z * off;
+    const side = sideOf(parent.rot), fwd = frontOf(parent.rot);
+    body.x = parent.x + side.x * px + fwd.x * pz;
+    body.z = parent.z + side.z * px + fwd.z * pz;
+    body.rot = parent.rot + rot;
+  };
+
+  // grid: rows and columns facing `facing` (a wall or an object; default the room's longer wall ahead of the
+  // main door), with a 2 m front zone (teacher, board) when the room allows. Row 0 is the front row.
+  const gridBlocks = new Map<string, { cols: number; rows: number; dir: V2; side: V2; cx: number; cz: number; px: number; pz: number; rot: number }>();
+  const gridBlock = (o: SceneObject, a: CatalogAsset) => {
+    const base = o.id.replace(/-\d+$/, '');
+    if (gridBlocks.has(base)) return gridBlocks.get(base)!;
+    const info = opts.copies?.get(o.id) ?? { index: 0, of: 1, spacing: 0 };
+    const n = info.of, g = o.grid!;
+    // direction the copies face, snapped to the nearest wall
+    let dir: V2;
+    const f = o.facing;
+    if (f && isWall(f)) { const nn = wallFrame(f, size).n; dir = { x: -nn.x, z: -nn.z }; }
+    else if (f && bodies.has(f)) { const t = bodies.get(f)!; dir = Math.abs(t.x) > Math.abs(t.z) ? { x: Math.sign(t.x) || 1, z: 0 } : { x: 0, z: Math.sign(t.z) || 1 }; }
+    else dir = size[0] >= size[2] ? { x: 0, z: -1 } : { x: -1, z: 0 };
+    const side = { x: -dir.z, z: dir.x };
+    const across = Math.abs(side.x) * size[0] + Math.abs(side.z) * size[2];   // room width across the rows
+    const deep = Math.abs(dir.x) * size[0] + Math.abs(dir.z) * size[2];
+    const aisle = g.aisle ?? 0.6, rowGap = g.rowGap ?? 0.35;
+    let cols = g.cols ?? deskGrid(n).cols;
+    while (cols > 1 && cols * a.size[0] + (cols - 1) * aisle > across - 1.2) cols--;
+    const rows = Math.ceil(n / cols);
+    const blockW = cols * a.size[0] + (cols - 1) * aisle, blockD = rows * a.size[2] + (rows - 1) * rowGap;
+    if (blockW > across - 0.4) warnings.push(`${base}: ${cols} columns don't fit across the room (${blockW.toFixed(1)} m of ${across.toFixed(1)} m); make the room wider or use fewer.`);
+    const room = deep - blockD;
+    const front = Math.min(2.0, Math.max(0.9, room - 0.9));            // front zone, leaving 0.9 m behind the back row
+    if (room < 1.8) warnings.push(`${base}: ${rows} rows leave only ${room.toFixed(1)} m of the room's depth free; make the room deeper or use fewer.`);
+    const along = deep / 2 - front - blockD / 2;                         // block centre, along dir
+    const px = a.size[0] + aisle, pz = a.size[2] + rowGap;
+    // keep doorways clear: try the block where it is, then slid sideways or back a little, and take the first
+    // spot where no copy stands in front of a doorway
+    const latSlack = Math.max(0, (across - blockW) / 2 - 0.15), alongSlack = Math.max(0, Math.min(front - 0.9, 0.6));
+    const tries: [number, number][] = [[0, 0]];
+    for (let k = 1; k <= 12; k++) for (const sgn of [1, -1]) { const d = k * 0.1; if (d <= latSlack) tries.push([sgn * d, 0]); }
+    for (let k = 1; k <= 6; k++) { const d = k * 0.1; if (d <= alongSlack) tries.push([0, d]); }
+    const at = (lat0: number, al0: number, i: number) => {
+      const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols), c = i % cols;
+      const lat = lat0 + (c - (inRow - 1) / 2) * px, fwd = al0 + ((rows - 1) / 2 - r) * pz;
+      return { x: dir.x * along + side.x * lat + dir.x * fwd, z: dir.z * along + side.z * lat + dir.z * fwd };
+    };
+    const clear = ([l, f]: [number, number]) => Array.from({ length: n }, (_, i) => i).every(i => {
+      const p = at(l, f, i);
+      const b: Body = { id: 'probe', kind: 'object', x: p.x, z: p.z, y: 0, rot: angleOf(dir), w: a.size[0], d: a.size[2], h: a.size[1], solid: true, parent: null };
+      return !doorZones.some(z => overlapXZ(b, z));
+    });
+    const [lat0, al0] = tries.find(clear) ?? [0, 0];
+    const block = { cols, rows, dir, side, cx: dir.x * along + side.x * lat0 + dir.x * al0, cz: dir.z * along + side.z * lat0 + dir.z * al0, px, pz, rot: angleOf(dir) };
+    gridBlocks.set(base, block);
+    return block;
+  };
+  const placeGrid = (o: SceneObject, a: CatalogAsset, body: Body) => {
+    const b = gridBlock(o, a);
+    const info = opts.copies?.get(o.id) ?? { index: 0, of: 1, spacing: 0 };
+    const r = Math.floor(info.index / b.cols), inRow = Math.min(b.cols, info.of - r * b.cols), c = info.index % b.cols;
+    const lat = (c - (inRow - 1) / 2) * b.px;                          // a short last row is centred
+    const fwd = ((b.rows - 1) / 2 - r) * b.pz;
+    body.x = b.cx + b.side.x * lat + b.dir.x * fwd;
+    body.z = b.cz + b.side.z * lat + b.dir.z * fwd;
+    body.rot = b.rot;
+  };
+
   for (const o of order) {
     const a = assetOf(o);
     const body: Body = { id: o.id, kind: 'object', x: 0, z: 0, y: 0, rot: 0, w: a.size[0], d: a.size[2], h: a.size[1], solid: a.solid, parent: null };
+    const siblings = o.row || o.around || o.grid ? scene.objects.filter(x => x.id !== o.id && x.id.replace(/-\d+$/, '') === o.id.replace(/-\d+$/, '')).map(x => x.id) : [];
 
     if (o.on) {
       const parent = bodies.get(o.on)!;
@@ -265,25 +396,57 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
       body.y = parent.y + parent.h;
       body.rot = facingRot(o.facing, body, parent.rot, lateFacing, o.id);
       if (a.size[0] > parent.w + 0.01 || a.size[2] > parent.d + 0.01) warnings.push(`${o.id} (${a.size[0].toFixed(2)} × ${a.size[2].toFixed(2)} m) is bigger than the top of ${o.on}.`);
-    } else if (o.against) {
-      const f = wallFrame(o.against, size);
-      body.against = o.against;
+    } else if (o.grid) {
+      placeGrid(o, a, body);
+      if (!insideRoom(body)) clampToRoom(body);
+      if (body.solid && doorZones.some(z => overlapXZ(body, z))) warnings.push(`${o.id} stands in front of a doorway; use fewer in the grid or a bigger room.`);
+    } else if (o.around) {
+      placeAround(o, body);
+      if (!insideRoom(body)) { clampToRoom(body); }
+      else if (body.solid && placedSolids().some(b => b.id !== o.around && !siblings.includes(b.id) && overlapXZ(body, b, 0.01))) {
+        warnings.push(`${o.id} around ${o.around} runs into something; give ${o.around} more space.`);
+      }
+    } else if (o.against && a.mount !== undefined) {
+      // wall-mounted: centred on the wall at its mounting height, clear of openings and other mounted things
+      const wall = o.against;
+      const f = wallFrame(wall, size);
+      body.against = wall; body.rot = angleOf(f.n); body.solid = false; body.mounted = true;
+      let y = a.mount;
+      if (y + a.size[1] > size[1] - 0.05) { y = Math.max(0.3, size[1] - 0.05 - a.size[1]); warnings.push(`${o.id} is too tall for its mounting height under this ceiling; hung at ${y.toFixed(2)} m.`); }
+      body.y = y;
+      const depth = a.size[2] / 2 + WALL_GAP;
+      const along = (b: Body) => (b.x - f.centre.x) * f.t.x + (b.z - f.centre.z) * f.t.z;
+      const place = (sv: number) => { body.x = f.centre.x + f.n.x * depth + f.t.x * sv; body.z = f.centre.z + f.n.z * depth + f.t.z * sv; };
+      const clash = (sv: number) => Math.abs(sv) + a.size[0] / 2 > f.length / 2
+        || openings.some(op => op.wall === wall && y < op.bottom + op.height && y + a.size[1] > op.bottom && Math.abs(sv - op.center) < op.width / 2 + a.size[0] / 2 + 0.05)
+        || [...bodies.values()].some(b => b.mounted && b.against === wall && y < b.y + b.h && y + a.size[1] > b.y && Math.abs(along(b) - sv) < (b.w + a.size[0]) / 2 + 0.1);
+      let sv = 0, ok = false;
+      for (let step = 0; step <= Math.ceil(f.length / 0.05); step++) {
+        sv = (step % 2 === 0 ? 1 : -1) * Math.ceil(step / 2) * 0.05;
+        if (!clash(sv)) { ok = true; break; }
+      }
+      place(ok ? sv : 0);
+      if (!ok) warnings.push(`No free wall space for ${o.id} on the ${wall} wall (windows, doors or other mounted things are in the way).`);
+    } else if (o.against || o.row) {
+      const wall = (o.against ?? o.row)!;
+      const f = wallFrame(wall, size);
+      body.against = wall;
       body.rot = angleOf(f.n);
       const depth = a.size[2] / 2 + WALL_GAP;
       const place = (s: number) => { body.x = f.centre.x + f.n.x * depth + f.t.x * s; body.z = f.centre.z + f.n.z * depth + f.t.z * s; };
       let ok = false;
       const packed = wallSlots.get(o.id);
-      if (packed !== undefined) { place(packed); ok = !blocked(body) && !blocksOpening(body); }
+      if (packed !== undefined) { place(packed); ok = !blocked(body, siblings) && !blocksOpening(body); }
       for (let step = 0; !ok && step <= Math.ceil(f.length / 0.05); step++) {
         const s = (step % 2 === 0 ? 1 : -1) * Math.ceil(step / 2) * 0.05;
         place(s);
-        if (!blocked(body) && !blocksOpening(body)) { ok = true; break; }
+        if (!blocked(body, siblings) && !blocksOpening(body)) { ok = true; break; }
       }
       if (!ok) {
         place(0);
-        warnings.push(`No free space for ${o.id} along the ${o.against} wall; it overlaps something. Use a smaller asset, another wall, or remove something.`);
+        warnings.push(`No free space for ${o.id} along the ${wall} wall; it overlaps something. Use a smaller asset, another wall, or remove something.`);
       }
-      if (o.facing) warnings.push(`${o.id} has both against and facing; things against a wall face into the room, so facing is ignored.`);
+      if (o.facing) warnings.push(`${o.id} has both ${o.row ? 'row' : 'against'} and facing; things against a wall face into the room, so facing is ignored.`);
     } else if (o.leftOf || o.rightOf) {
       const ref = bodies.get((o.leftOf ?? o.rightOf)!)!;
       const dir = o.leftOf ? -1 : 1;
@@ -360,27 +523,26 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
     bodies.set(o.id, body);
   }
 
-  // ---- characters ----
-  for (const c of scene.characters) {
-    const spec = catalog.bodies.find(x => x.name === c.body)!;
-    // people: the age group's height (footprint shrinks with it); animals: their catalogue size
-    const baseH = spec.species === 'human' ? spec.ageGroups?.[c.ageGroup ?? 'adult']?.height ?? spec.height : spec.height;
-    const k = (baseH / spec.height) * c.scale;
-    const h = baseH * c.scale;
-    const body: Body = { id: c.id, kind: 'character', x: 0, z: 0, y: 0, rot: 0, w: spec.footprint[0] * k, d: spec.footprint[1] * k, h, solid: true, parent: null };
+  // ---- animals ----
+  for (const c of scene.animals) {
+    const spec = catalog.animals.find(x => x.name === c.animal)!;
+    const h = spec.height * c.scale;
+    const body: Body = { id: c.id, kind: 'animal', x: 0, z: 0, y: 0, rot: 0, w: spec.footprint[0] * c.scale, d: spec.footprint[1] * c.scale, h, solid: true, parent: null };
     const face = () => { body.rot = facingRot(c.facing, body, angleOf({ x: -body.x, z: -body.z }), lateFacing, c.id); };
-    // the door zone only keeps furniture out; a character may stand in the doorway
-    const charBlocked = (b: Body) => !insideRoom(b) || placedSolids().some(o => o.id !== b.id && overlapXZ(b, o, 0.02));
-    const p = landmarkPoint(c.at, bodies, doorInside, windowInside);
+    // the door zone only keeps furniture out; an animal may lie in the doorway
+    const animalBlocked = (b: Body) => !insideRoom(b) || placedSolids().some(o => o.id !== b.id && overlapXZ(b, o, 0.02));
+    const anchor = (c.at ?? c.near)!;
+    const p = landmarkPoint(anchor, bodies, doorInside, windowInside);
     body.x = p.x; body.z = p.z;
-    const ref = c.at === 'door' ? undefined : bodies.get(c.at);
+    const ref = anchor === 'door' ? undefined : bodies.get(anchor);
     if (ref) {
-      const fwd = frontOf(ref.rot);
-      body.x = ref.x + fwd.x * (ref.d / 2 + body.d / 2 + 0.12);
-      body.z = ref.z + fwd.z * (ref.d / 2 + body.d / 2 + 0.12);
+      // at an object: in front of it; near an object: beside it
+      const fwd = frontOf(ref.rot), side = sideOf(ref.rot);
+      if (c.near) { body.x = ref.x + side.x * (ref.w / 2 + body.w / 2 + 0.15); body.z = ref.z + side.z * (ref.w / 2 + body.w / 2 + 0.15); }
+      else { body.x = ref.x + fwd.x * (ref.d / 2 + body.d / 2 + 0.12); body.z = ref.z + fwd.z * (ref.d / 2 + body.d / 2 + 0.12); }
     }
     face();
-    if (charBlocked(body)) { spiralToFree(body, b => { face(); return charBlocked(b); }); face(); }
+    if (animalBlocked(body)) { spiralToFree(body, b => { face(); return animalBlocked(b); }); face(); }
     clampToRoom(body);
     bodies.set(c.id, body);
   }
@@ -391,7 +553,7 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
     if (t) b.rot = angleOf({ x: t.x - b.x, z: t.z - b.z });
   }
 
-  // ---- nudge remaining overlaps apart (floor solids only; characters move before furniture) ----
+  // ---- nudge remaining overlaps apart (floor solids only; animals move before furniture) ----
   const floor = () => [...bodies.values()].filter(b => b.solid && b.parent === null);
   for (let iter = 0; iter < 30; iter++) {
     let moved = false;
@@ -400,7 +562,7 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
       const a = list[i], b = list[j];
       const ov = overlapXZ(a, b, 0.01);
       if (!ov) continue;
-      const mover = b.kind === 'character' ? b : a.kind === 'character' ? a : b;
+      const mover = b.kind === 'animal' ? b : a.kind === 'animal' ? a : b;
       const other = mover === a ? b : a;
       const pushAlongX = mover.against ? Math.abs(wallFrame(mover.against, size).t.x) > 0.5 : ov.x < ov.z;
       if (pushAlongX) mover.x += Math.sign(mover.x - other.x || 1) * (ov.x + 0.005);
@@ -414,6 +576,9 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
     }
     if (!moved) break;
   }
+
+  // chairs around a table follow it after nudging
+  for (const o of order) if (o.around) placeAround(o, bodies.get(o.id)!);
 
   // children follow their parents after nudging
   for (const o of order) if (o.on) {
@@ -430,13 +595,21 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
   // ---- lights ----
   const lights: ResolvedLight[] = [];
   for (const s of scene.lights.sources) {
+    if (s.kind === 'ceiling-panels') {
+      // a grid of 1.2 × 0.3 m panels flush with the ceiling, about one per 2.4 m each way
+      const nx = Math.max(1, Math.round(size[0] / 2.4)), nz = Math.max(1, Math.round(size[2] / 2.4));
+      const panels: Vec3[] = [];
+      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) panels.push([r4(-hx + (size[0] * (i + 0.5)) / nx), r4(size[1] - 0.04), r4(-hz + (size[2] * (k + 0.5)) / nz)]);
+      lights.push({ kind: s.kind, position: panels[0], panels, room: roomId });
+      continue;
+    }
     if (s.against) {
       const f = wallFrame(s.against, size);
       const choices = [0, -f.length / 4, f.length / 4, -f.length / 3, f.length / 3, -f.length / 8, f.length / 8];
       const free = choices.find(sv => !openings.some(o => o.wall === s.against && Math.abs(sv - o.center) < o.width / 2 + 0.25)
         && !floor().some(b => b.against === s.against && b.h > 1.7 && Math.abs((b.x - f.centre.x) * f.t.x + (b.z - f.centre.z) * f.t.z - sv) < halfExtents(b).x + halfExtents(b).z)) ?? 0;
       const y = Math.min(1.9, size[1] - 0.4);
-      lights.push({ kind: s.kind, wall: s.against, position: [r4(f.centre.x + f.t.x * free + f.n.x * 0.12), y, r4(f.centre.z + f.t.z * free + f.n.z * 0.12)] });
+      lights.push({ kind: s.kind, wall: s.against, room: roomId, position: [r4(f.centre.x + f.t.x * free + f.n.x * 0.12), y, r4(f.centre.z + f.t.z * free + f.n.z * 0.12)] });
     } else {
       const hostId = (s.in ?? s.on)!;
       const host = bodies.get(hostId)!;
@@ -444,10 +617,10 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
       if (s.in) {
         const anchor = hostAsset.anchors?.fire ?? [0, 0.12, 0];
         const fwd = frontOf(host.rot), side = sideOf(host.rot);
-        lights.push({ kind: s.kind, host: hostId, position: [r4(host.x + side.x * anchor[0] + fwd.x * anchor[2]), r4(host.y + anchor[1]), r4(host.z + side.z * anchor[0] + fwd.z * anchor[2])] });
+        lights.push({ kind: s.kind, host: hostId, room: roomId, position: [r4(host.x + side.x * anchor[0] + fwd.x * anchor[2]), r4(host.y + anchor[1]), r4(host.z + side.z * anchor[0] + fwd.z * anchor[2])] });
         if (!hostAsset.anchors?.fire) warnings.push(`${hostId} has no fire opening; the ${s.kind} is placed at its base.`);
       } else {
-        lights.push({ kind: s.kind, host: hostId, position: [r4(host.x), r4(host.y + host.h), r4(host.z)] });
+        lights.push({ kind: s.kind, host: hostId, room: roomId, position: [r4(host.x), r4(host.y + host.h), r4(host.z)] });
       }
     }
   }
@@ -456,33 +629,28 @@ export function layoutScene(scene: Scene, catalog: Catalog, opts: { sizedFromCan
   const objects: ResolvedObject[] = scene.objects.map(o => {
     const a = assetOf(o), b = bodies.get(o.id)!;
     return {
-      id: o.id, asset: a.name, file: a.file,
+      id: o.id, asset: a.name, file: a.file, room: roomId,
       position: [r4(b.x), r4(b.y), r4(b.z)], rotationY: r4(b.rot),
-      model: a.model, size: a.size, solid: a.solid && b.parent === null,
+      model: a.model, size: a.size, solid: a.solid && b.parent === null && !b.mounted,
       surfaceY: a.surface ? r4(b.y + b.h) : null, parent: b.parent,
-      ...(o.tint ? { tint: o.tint } : {}), ...(o.canonRef ? { canonRef: o.canonRef } : {}),
+      ...(opts.perObject?.get(o.id)?.parts ? { parts: opts.perObject.get(o.id)!.parts } : {}),
+      ...(b.mounted ? { mounted: true } : {}),
+      ...(o.tint ? { tint: o.tint } : {}), ...(o.briefRef ? { briefRef: o.briefRef } : {}),
     };
   });
-  const characters: ResolvedCharacter[] = scene.characters.map(c => {
+  const animals: ResolvedAnimal[] = scene.animals.map(c => {
     const b = bodies.get(c.id)!;
-    const body = catalog.bodies.find(x => x.name === c.body)!;
+    const spec = catalog.animals.find(x => x.name === c.animal)!;
     return {
-      id: c.id, body: c.body, file: body.file, clip: c.clip, t: c.t, height: r4(b.h), slim: body.slim, footprint: [r4(b.w), r4(b.d)],
-      species: body.species, parts: body.parts, ...(body.bones ? { bones: body.bones } : {}),
-      proportions: body.species === 'human' ? body.ageGroups?.[c.ageGroup ?? 'adult']?.proportions ?? body.proportions ?? null : null,
-      ...(body.species === 'human' ? {
-        ageGroup: c.ageGroup ?? 'adult',
-        heightRange: [...AGE_LIMITS[c.ageGroup ?? 'adult'].height] as [number, number],
-        headRatioMax: AGE_LIMITS[c.ageGroup ?? 'adult'].headRatio,
-      } : {
-        modelRotationY: body.rotationY ?? 0, catalogSize: body.size, sizeFromCanon: opts.sizedFromCanon?.has(c.id) ?? false,
-      }), ...(body.tintFloor ? { tintFloor: body.tintFloor } : {}), ...(c.ghost ? { ghost: true } : {}),
-      position: [r4(b.x), 0, r4(b.z)], rotationY: r4(b.rot), tints: c.tints, accessories: c.accessories,
-      ...(c.canonRef ? { canonRef: c.canonRef } : {}),
+      id: c.id, animal: spec.name, file: spec.file, room: roomId, clip: c.clip!, t: c.t, height: r4(b.h), footprint: [r4(b.w), r4(b.d)],
+      modelRotationY: spec.rotationY ?? 0, catalogSize: spec.size, sizeFromBrief: opts.sizedFromBrief?.has(c.id) ?? false,
+      ...(spec.tintFloor ? { tintFloor: spec.tintFloor } : {}),
+      position: [r4(b.x), 0, r4(b.z)], rotationY: r4(b.rot),
+      ...(c.tint ? { tint: c.tint } : {}), ...(c.briefRef ? { briefRef: c.briefRef } : {}),
     };
   });
 
-  return { objects, characters, openings, lights, door: { position: [r4(doorPoint.x), 0, r4(doorPoint.z)], wall: doorOpening.wall }, warnings };
+  return { objects, animals, openings, lights, door: { position: [r4(doorPoint.x), 0, r4(doorPoint.z)], wall: doorOpening.wall }, warnings };
 }
 
 function landmarkPoint(at: string, bodies: Map<string, Body>, doorInside: V2, windowInside: () => V2): V2 {
@@ -513,24 +681,26 @@ export class LayoutError extends Error {}
 
 export interface GeometryCheck { name: 'floating' | 'overlapping' | 'blockedPath' | 'floorSpace'; pass: boolean; detail: string }
 
-export function geometryChecks(r: { room: { size: Vec3 }; objects: ResolvedObject[]; characters: ResolvedCharacter[]; door: { position: Vec3; wall: Wall } }): GeometryCheck[] {
+// One room, in its own frame (centred on the origin), with all its doorways.
+export function geometryChecks(r: { size: Vec3; objects: ResolvedObject[]; animals: ResolvedAnimal[]; openings: ResolvedOpening[] }): GeometryCheck[] {
   const checks: GeometryCheck[] = [];
-  const size = r.room.size;
+  const size = r.size;
   const byId = new Map(r.objects.map(o => [o.id, o]));
 
   // floating / sinking: base must meet the floor or the parent's surface within 2 cm
   const floating: string[] = [];
   for (const o of r.objects) {
+    if (o.mounted) continue;                       // hangs on a wall; the runtime checks it's flush with it
     const ground = o.parent ? byId.get(o.parent)?.surfaceY ?? byId.get(o.parent)!.position[1] + byId.get(o.parent)!.size[1] : 0;
     if (Math.abs(o.position[1] - ground) > 0.02) floating.push(`${o.id} is ${Math.round((o.position[1] - ground) * 100)} cm ${o.position[1] > ground ? 'above' : 'below'} ${o.parent ?? 'the floor'}`);
   }
   checks.push({ name: 'floating', pass: floating.length === 0, detail: floating.join('; ') || 'everything rests on the floor or a surface' });
 
   // overlapping: solid footprints, and nothing through walls
-  const body = (o: ResolvedObject | ResolvedCharacter): Body => 'size' in o
+  const body = (o: ResolvedObject | ResolvedAnimal): Body => 'size' in o
     ? { id: o.id, kind: 'object', x: o.position[0], z: o.position[2], y: o.position[1], rot: o.rotationY, w: o.size[0], d: o.size[2], h: o.size[1], solid: o.solid, parent: o.parent }
-    : { id: o.id, kind: 'character', x: o.position[0], z: o.position[2], y: 0, rot: o.rotationY, w: o.footprint[0], d: o.footprint[1], h: o.height, solid: true, parent: null };
-  const solids = [...r.objects.filter(o => o.solid).map(body), ...r.characters.map(body)];
+    : { id: o.id, kind: 'animal', x: o.position[0], z: o.position[2], y: 0, rot: o.rotationY, w: o.footprint[0], d: o.footprint[1], h: o.height, solid: true, parent: null };
+  const solids = [...r.objects.filter(o => o.solid).map(body), ...r.animals.map(body)];
   const overlaps: string[] = [];
   for (let i = 0; i < solids.length; i++) for (let j = i + 1; j < solids.length; j++) {
     const d = penetrationXZ(solids[i], solids[j]);
@@ -543,20 +713,26 @@ export function geometryChecks(r: { room: { size: Vec3 }; objects: ResolvedObjec
   }
   checks.push({ name: 'overlapping', pass: overlaps.length === 0, detail: overlaps.join('; ') || 'no furniture overlaps' });
 
-  // blocked paths: a 1.0 m wide path (footprints grown by 0.5 m) from inside the door must reach every character
+  // blocked paths: a 1.0 m wide path (footprints grown by 0.5 m) from inside the door must reach the room and every animal
   const grid = occupancy(size, solids.filter(b => b.kind === 'object'), 0.1, PATH_CLEARANCE);
-  const door = r.door.position, f = wallFrame(r.door.wall, size);
-  const start = grid.cell(door[0] + f.n.x * 0.7, door[2] + f.n.z * 0.7);
+  const doorways = r.openings.filter(o => o.kind !== 'window');
+  const inside = (o: ResolvedOpening) => { const f = wallFrame(o.wall, size); return grid.cell(f.centre.x + f.t.x * o.center + f.n.x * 0.7, f.centre.z + f.t.z * o.center + f.n.z * 0.7); };
+  const main = doorways.find(o => o.kind === 'door' && !o.to) ?? doorways[0];
+  const start = inside(main);
   const reach = grid.flood(start);
   const unreachable: string[] = [];
   if (!grid.free(start)) unreachable.push('the doorway itself is blocked');
-  for (const c of r.characters) {
+  for (const o of doorways) if (o !== main && !reach.has(inside(o))) unreachable.push(`can't walk from the ${main.wall} ${main.kind} to the ${o.kind}${o.to ? ` to ${o.to}` : ''} on the ${o.wall} wall`);
+  for (const c of r.animals) {
     const ring = grid.ring(c.position[0], c.position[2], Math.max(...c.footprint) / 2 + PATH_CLEARANCE + 0.1);
     if (!ring.some(k => reach.has(k))) unreachable.push(`can't walk from the door to ${c.id}`);
   }
-  checks.push({ name: 'blockedPath', pass: unreachable.length === 0, detail: unreachable.join('; ') || 'a 1.0 m path from the door reaches every character' });
+  // and the room itself: at least a third of the open floor is reachable on the 1.0 m path
+  const open = grid.count();
+  if (open && reach.size < open / 3) unreachable.push(`only ${Math.round((reach.size / open) * 100)}% of the open floor can be reached from the door`);
+  checks.push({ name: 'blockedPath', pass: unreachable.length === 0, detail: unreachable.join('; ') || 'a 1.0 m path from the door reaches the room and every animal' });
 
-  // floor space: solid furniture footprints (not rugs, not characters) cover at most 35% of the floor
+  // floor space: solid furniture footprints (not rugs, not animals) cover at most 35% of the floor
   const cover = r.objects.filter(o => o.solid).reduce((a, o) => a + o.size[0] * o.size[2], 0) / (size[0] * size[2]);
   checks.push({ name: 'floorSpace', pass: cover <= MAX_FLOOR_COVER, detail: `furniture covers ${Math.round(cover * 100)}% of the floor (limit ${MAX_FLOOR_COVER * 100}%)` });
 
@@ -587,6 +763,7 @@ export function occupancy(size: Vec3, solids: Pick<Body, 'x' | 'z' | 'w' | 'd' |
   const free = (k: number) => blocked[k] === 0;
   return {
     cell, free,
+    count: () => blocked.reduce((n, b) => n + (b ? 0 : 1), 0),
     flood(start: number): Set<number> {
       const seen = new Set<number>();
       if (!free(start)) return seen;

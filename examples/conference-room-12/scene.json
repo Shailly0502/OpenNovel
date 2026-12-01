@@ -1,0 +1,14 @@
+{
+  "room": { "size": [10, 3.0, 7], "walls": "plain", "floor": "carpet",
+    "openings": [ { "wall": "north", "kind": "window", "full": true }, { "wall": "south", "kind": "door" } ] },
+  "objects": [
+    { "id": "table", "asset": "conference-table", "at": "center", "seats": 12, "briefRef": "table" },
+    { "id": "chair", "asset": "office-chair", "around": "table", "count": 12, "briefRef": "chairs" },
+    { "id": "screen", "asset": "wall-screen", "against": "east", "briefRef": "screen" },
+    { "id": "whiteboard", "asset": "whiteboard", "against": "east", "briefRef": "whiteboard" },
+    { "id": "credenza", "asset": "credenza", "against": "east" },
+    { "id": "plant", "asset": "plant-tall", "row": "west", "count": 2, "spacing": 3, "briefRef": "plants" }
+  ],
+  "lights": { "preset": "noon", "sources": [ { "kind": "ceiling-panels" } ] },
+  "hero": { "along": "table", "lookAt": "screen" }
+}

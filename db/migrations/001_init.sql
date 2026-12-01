@@ -1,27 +1,6 @@
--- Book brain (docs/ARCHITECTURE.md, "Book brain") plus what the connector stores: scenes, keys, usage,
--- and the missing-assets log.
-CREATE EXTENSION IF NOT EXISTS vector;
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-
-CREATE TABLE books (
-  id BIGINT PRIMARY KEY,                  -- gutenbergId
-  title TEXT, author TEXT,
-  indexed_at TIMESTAMPTZ                  -- NULL while indexing
-);
-CREATE TABLE paragraphs (
-  book_id BIGINT REFERENCES books, id TEXT, chapter TEXT, position REAL, text TEXT,
-  PRIMARY KEY (book_id, id)
-);
-CREATE TABLE chunks (
-  book_id BIGINT REFERENCES books, id TEXT, first_par TEXT, last_par TEXT, position REAL, text TEXT,
-  par_ids TEXT[] NOT NULL,                -- the paragraphs this chunk holds, in order
-  tsv TSVECTOR GENERATED ALWAYS AS (to_tsvector('english', text)) STORED,
-  embedding VECTOR(384),
-  PRIMARY KEY (book_id, id)
-);
-CREATE INDEX chunks_tsv ON chunks USING GIN (tsv);
-CREATE INDEX chunks_emb ON chunks USING hnsw (embedding vector_cosine_ops);
-CREATE INDEX chunks_pos ON chunks (book_id, position);
+-- What the connector stores (docs/ARCHITECTURE.md, "Infrastructure"): invite keys, usage, scenes with their
+-- briefs, and the missing-assets log. pg-boss keeps its job queue in its own schema.
+CREATE EXTENSION IF NOT EXISTS pg_trgm;   -- typo-tolerant asset search
 
 -- Invite keys: the bearer token is stored hashed; the daily build quota lives on the key.
 CREATE TABLE keys (
@@ -40,12 +19,11 @@ CREATE TABLE usage (
 CREATE TABLE scenes (
   id TEXT PRIMARY KEY,                    -- scn_xxxxx
   key_id TEXT REFERENCES keys,
-  book_id BIGINT REFERENCES books,
-  canon JSONB NOT NULL,
+  brief JSONB NOT NULL,                   -- the saved brief (packages/schema/brief.ts)
   scene JSONB,                            -- last scene.json given to build_world
-  status TEXT NOT NULL DEFAULT 'canon',   -- canon | building | built | testing | tested | published | failed
+  status TEXT NOT NULL DEFAULT 'brief',   -- brief | building | built | testing | tested | published
   rounds INT NOT NULL DEFAULT 0,          -- test rounds so far
-  last_build JSONB,                       -- build_world's result (warnings, geometry checks)
+  last_build JSONB,                       -- build_world's result (warnings, fast checks)
   last_report JSONB,                      -- test_world's report
   last_test_passed BOOLEAN NOT NULL DEFAULT false,
   test_job_id TEXT,                       -- the running or last test job, so test_world can be called again for its result
@@ -55,7 +33,7 @@ CREATE TABLE scenes (
 );
 CREATE INDEX scenes_key ON scenes (key_id, updated_at DESC);
 
--- Stand-ins, placeholders and omissions, so the catalogue grows where readers ask.
+-- Stand-ins and placeholders, so the catalogue grows where users ask.
 CREATE TABLE missing_assets (
   id BIGSERIAL PRIMARY KEY,
   scene_id TEXT REFERENCES scenes,

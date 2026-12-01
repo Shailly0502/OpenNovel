@@ -1,7 +1,330 @@
-// Models we generate ourselves (setup only, @gltf-transform/core): fireplace (with an opening for the fire),
-// paper sheet and mantel clock. Low-poly boxes in flat colours, matching the Kenney/Quaternius look.
-// Each model's base centre is at the origin and its front faces +z. Licence: ours, CC0.
-import { Document, NodeIO } from '@gltf-transform/core';
+// Our own procedural models (docs/ARCHITECTURE.md, "Assets"): things that must fit exact sizes or that free packs
+// don't cover well. Ours, CC0.
+//
+// Two kinds:
+//  - PARAMETRIC: described as simple parts (boxes and cylinders). The compiler resolves them with the scene's
+//    parameters (a table's `seats`, a carpet's `size`) into scene.resolved.json, and runtime/props.js assembles
+//    them in the browser. Nothing here is a file; that keeps @gltf-transform setup-only.
+//  - GENERATORS: a few fixed models written to .glb once by assets:pull (fireplace, paper sheet, mantel clock).
+//
+// Every model's base centre is at the origin, its front faces +z, sizes are metres. Colours are sRGB hex; the
+// runtime snaps them to the theme palette like any other model.
+
+// ---------------- parts ----------------
+
+export type V3 = [number, number, number];
+export type PartFlag = 'glass' | 'glow';
+export type Part =
+  | { kind: 'box'; min: V3; max: V3; color: string; rotY?: number; flag?: PartFlag }        // rotY turns it about its own centre
+  | { kind: 'cyl'; base: V3; radius: number; radiusTop?: number; height: number; color: string; segments?: number; flag?: PartFlag; axis?: 'y' | 'z' };   // axis z: lies along +z from base (a clock face)
+
+export interface Seat { x: number; z: number; rot: number }   // a place to sit: position and the way a chair faces
+export interface Generated {
+  parts: Part[];
+  size: V3;                        // width (x), height (y), depth (z) of the footprint box
+  seats?: Seat[];                  // where `around` puts chairs, in the model's frame
+}
+
+export interface ParamSpec {
+  seats?: { min: number; max: number; default: number };
+  size?: { min: [number, number]; max: [number, number]; default: [number, number] };   // [width, depth] or [width, height] for panels
+}
+
+export interface ParametricDef {
+  category: 'seating' | 'table' | 'storage' | 'lighting' | 'decor' | 'rug' | 'fixture';
+  themes: ('modern-office' | 'school' | 'japanese-traditional' | 'nature' | 'generic')[];
+  aliases: string[];
+  tags: string[];
+  solid: boolean;
+  surface: boolean;
+  mount?: number;                  // wall-mounted: height of its bottom edge above the floor
+  params: ParamSpec;
+  build: (p: { seats?: number; size?: [number, number] }) => Generated;
+}
+
+const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: string, extra: Partial<Extract<Part, { kind: 'box' }>> = {}): Part =>
+  ({ kind: 'box', min: [x0, y0, z0], max: [x1, y1, z1], color, ...extra });
+const cyl = (x: number, y: number, z: number, radius: number, height: number, color: string, extra: Partial<Extract<Part, { kind: 'cyl' }>> = {}): Part =>
+  ({ kind: 'cyl', base: [x, y, z], radius, height, color, ...extra });
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+const OAK = '#ddc9a8',   // pale oak: light wood tops, as offices have them
+ WHITE = '#efeeea', STEEL = '#aab0b5', CHARCOAL = '#45484c', BLACK = '#2b2c2e', GLASS = '#cfe0e6', PANEL = '#f7f6f1';
+
+// Conference table sized by seats: 0.75 m per seat along each long side, one seat at each end from 8 seats up.
+// Light oak top on two slim steel pedestals (a white top with `tint`).
+function conferenceTable({ seats = 8 }: { seats?: number }): Generated {
+  const ends = seats >= 8 ? 2 : 0;
+  const perSide = Math.ceil((seats - ends) / 2);
+  const L = r3(Math.max(1.6, perSide * 0.75 + 0.5));
+  const W = seats >= 8 ? 1.3 : seats >= 6 ? 1.15 : 1.0;
+  const H = 0.74, top = 0.04;
+  const parts: Part[] = [
+    box(-L / 2, H - top, -W / 2, L / 2, H, W / 2, OAK),
+    // pedestals: a slab foot, a column and a top rail, a quarter in from each end
+    ...[-1, 1].flatMap(s => {
+      const x = s * (L / 2 - Math.min(0.5, L / 4));
+      return [
+        box(x - 0.04, 0, -W / 2 + 0.15, x + 0.04, 0.03, W / 2 - 0.15, STEEL),
+        box(x - 0.03, 0.03, -0.12, x + 0.03, H - top, 0.12, STEEL),
+        box(x - 0.04, H - top - 0.03, -W / 2 + 0.12, x + 0.04, H - top, W / 2 - 0.12, STEEL),
+      ];
+    }),
+  ];
+  // seats: chairs face the table (rot points a chair's front, +z, at the table)
+  const seatsOut: Seat[] = [];
+  const along = (i: number) => -L / 2 + 0.25 + 0.375 + i * 0.75 + ((L - 0.5) - perSide * 0.75) / 2;
+  let left = seats - ends;
+  for (let i = 0; i < perSide && left > 0; i++, left--) seatsOut.push({ x: r3(along(i)), z: r3(-W / 2), rot: 0 });          // north side faces +z
+  for (let i = 0; i < perSide && left > 0; i++, left--) seatsOut.push({ x: r3(along(i)), z: r3(W / 2), rot: Math.PI });      // south side faces -z
+  if (ends) { seatsOut.push({ x: r3(-L / 2), z: 0, rot: Math.PI / 2 }, { x: r3(L / 2), z: 0, rot: -Math.PI / 2 }); }
+  return { parts, size: [L, H, W], seats: seatsOut };
+}
+
+// Office chair: five-star base on castors, gas column, seat, slim back and arms. About 0.62 × 0.95 × 0.62 m.
+function officeChair(): Generated {
+  const parts: Part[] = [];
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2;
+    const cx = Math.sin(a) * 0.15, cz = Math.cos(a) * 0.15;
+    parts.push(box(cx - 0.15, 0.05, cz - 0.02, cx + 0.15, 0.08, cz + 0.02, BLACK, { rotY: a - Math.PI / 2 }));   // long axis pointing out along the spoke
+    parts.push(cyl(Math.sin(a) * 0.29, 0, Math.cos(a) * 0.29, 0.025, 0.05, BLACK, { segments: 8 }));
+  }
+  parts.push(cyl(0, 0.08, 0, 0.03, 0.35, BLACK, { segments: 12 }));     // two materials only: frame and upholstery
+  parts.push(box(-0.25, 0.43, -0.23, 0.25, 0.5, 0.25, CHARCOAL));                      // seat
+  parts.push(box(-0.22, 0.56, -0.27, 0.22, 0.95, -0.22, CHARCOAL, { rotY: 0 }));        // back
+  parts.push(box(-0.03, 0.5, -0.26, 0.03, 0.58, -0.22, BLACK));                          // back stem
+  for (const s of [-1, 1]) {
+    parts.push(box(s * 0.27 - 0.015, 0.5, -0.02, s * 0.27 + 0.015, 0.66, 0.02, BLACK));  // arm post
+    parts.push(box(s * 0.27 - 0.03, 0.66, -0.12, s * 0.27 + 0.03, 0.685, 0.14, BLACK));  // arm pad
+  }
+  return { parts, size: [0.62, 0.95, 0.62] };
+}
+
+// Slim credenza: low sideboard on slim legs, four doors with shadow gaps.
+function credenza({ size = [1.8, 0.45] }: { size?: [number, number] }): Generated {
+  const [L, D] = size, H = 0.72, leg = 0.12;
+  const parts: Part[] = [
+    box(-L / 2, leg, -D / 2, L / 2, H, D / 2, WHITE),
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sz => box(sx * (L / 2 - 0.06) - 0.015, 0, sz * (D / 2 - 0.06) - 0.015, sx * (L / 2 - 0.06) + 0.015, leg, sz * (D / 2 - 0.06) + 0.015, OAK))),
+    box(-L / 2 + 0.02, H, -D / 2 + 0.02, L / 2 - 0.02, H + 0.02, D / 2 - 0.02, OAK),   // oak top
+  ];
+  for (let i = 1; i < 4; i++) parts.push(box(-L / 2 + (L * i) / 4 - 0.004, leg + 0.03, D / 2, -L / 2 + (L * i) / 4 + 0.004, H - 0.03, D / 2 + 0.002, CHARCOAL));
+  return { parts, size: [L, H + 0.02, D] };
+}
+
+// Wall screen: a large flat display on the wall (bottom at 1.0 m). size = [width, height].
+function wallScreen({ size = [1.9, 1.07] }: { size?: [number, number] }): Generated {
+  const [W, H] = size, D = 0.05;
+  return {
+    parts: [box(-W / 2, 0, -D / 2, W / 2, H, D / 2 - 0.003, BLACK), box(-W / 2 + 0.02, 0.02, D / 2 - 0.003, W / 2 - 0.02, H - 0.02, D / 2, '#1e2a36')],
+    size: [W, H, D],
+  };
+}
+
+// Whiteboard: white panel in a thin aluminium frame with a marker tray (bottom at 0.9 m). size = [width, height].
+function whiteboard({ size = [1.8, 1.2] }: { size?: [number, number] }): Generated {
+  const [W, H] = size, D = 0.03, f = 0.025, tray = 0.06, z0 = -(D + tray) / 2;   // centred front to back, back at z0
+  return {
+    parts: [
+      box(-W / 2, 0, z0, W / 2, H, z0 + D, STEEL),
+      box(-W / 2 + f, f, z0 + D, W / 2 - f, H - f, z0 + D + 0.002, PANEL),
+      box(-W / 2 + 0.2, 0, z0 + D, W / 2 - 0.2, 0.025, z0 + D + tray, STEEL),
+    ],
+    size: [W, H, D + tray],
+  };
+}
+
+// Free-standing glass partition: clear panels in a slim black frame. size = [length, height].
+function glassPartition({ size = [3, 2.4] }: { size?: [number, number] }): Generated {
+  const [L, H] = size, D = 0.06, f = 0.03;
+  const panels = Math.max(1, Math.round(L / 1.2));
+  const parts: Part[] = [
+    box(-L / 2, 0, -D / 2, L / 2, f, D / 2, BLACK),
+    box(-L / 2, H - f, -D / 2, L / 2, H, D / 2, BLACK),
+    box(-L / 2 + f, f, -0.006, L / 2 - f, H - f, 0.006, GLASS, { flag: 'glass' }),
+  ];
+  for (let i = 0; i <= panels; i++) { const x = -L / 2 + (L * i) / panels; parts.push(box(Math.max(-L / 2, x - f / 2), f, -D / 2, Math.min(L / 2, x + f / 2), H - f, D / 2, BLACK)); }
+  return { parts, size: [L, H, D] };
+}
+
+// Carpet: a flat rectangle, 1 cm thick. size = [width, depth].
+function carpet({ size = [3, 2] }: { size?: [number, number] }): Generated {
+  const [W, D] = size;
+  return { parts: [box(-W / 2, 0, -D / 2, W / 2, 0.01, D / 2, '#8b8e91')], size: [W, 0.01, D] };
+}
+
+// Ceiling light panel (also placed automatically by the `ceiling-panels` light source): 1.2 × 0.3 m, glowing face.
+function ceilingPanel(): Generated {
+  return { parts: [box(-0.6, 0, -0.15, 0.6, 0.04, 0.15, STEEL), box(-0.58, -0.002, -0.13, 0.58, 0.0, 0.13, '#ffffff', { flag: 'glow' })], size: [1.2, 0.04, 0.3] };
+}
+
+// ---- school (phase 2) ----
+const BEECH = '#d3ad7c', BOARD = '#3f5f4c', LOCKER = '#4f73a0', CUBBY = '#d9c4a3';
+
+// Student desk set: a single desk with a chair tucked behind it, as one piece for `grid`. Front (+z) is where
+// the pupil looks. 0.7 m wide, 1.05 m deep.
+function studentDesk(): Generated {
+  const parts: Part[] = [];
+  const W = 0.7, deskD = 0.5, H = 0.72;
+  // desk at the front (z from 0.0 to 0.5 of the 1.05 depth, centred: -0.525 … +0.525)
+  const z0 = 0.025, z1 = z0 + deskD;
+  parts.push(box(-W / 2, H - 0.03, z0, W / 2, H, z1, BEECH));
+  for (const sx of [-1, 1]) {
+    parts.push(box(sx * (W / 2 - 0.03) - 0.015, 0, z0 + 0.03, sx * (W / 2 - 0.03) + 0.015, H - 0.03, z0 + 0.06, STEEL));
+    parts.push(box(sx * (W / 2 - 0.03) - 0.015, 0, z1 - 0.06, sx * (W / 2 - 0.03) + 0.015, H - 0.03, z1 - 0.03, STEEL));
+  }
+  parts.push(box(-W / 2 + 0.04, H - 0.18, z0 + 0.05, W / 2 - 0.04, H - 0.17, z1 - 0.05, STEEL));    // book shelf under the top
+  // chair behind it, facing the desk
+  const cz = -0.3, seat = 0.42;
+  parts.push(box(-0.2, seat - 0.03, cz - 0.2, 0.2, seat, cz + 0.18, BEECH));
+  parts.push(box(-0.2, seat + 0.18, cz - 0.24, 0.2, seat + 0.42, cz - 0.21, BEECH));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(box(sx * 0.18 - 0.012, 0, cz + sz * 0.17 - 0.012, sx * 0.18 + 0.012, seat - 0.03, cz + sz * 0.17 + 0.012, STEEL));
+  for (const sx of [-1, 1]) parts.push(box(sx * 0.18 - 0.012, seat, cz - 0.235, sx * 0.18 + 0.012, seat + 0.42, cz - 0.215, STEEL));
+  return { parts, size: [W, H, 1.05] };
+}
+
+// Blackboard (a green chalkboard) in a wooden frame with a chalk ledge; wall-mounted at 0.85 m. size = [width, height].
+function blackboard({ size = [3.6, 1.2] }: { size?: [number, number] }): Generated {
+  const [W, H] = size, D = 0.03, f = 0.04, ledge = 0.07, z0 = -(D + ledge) / 2;
+  return {
+    parts: [
+      box(-W / 2, 0, z0, W / 2, H, z0 + D, BEECH),
+      box(-W / 2 + f, f, z0 + D, W / 2 - f, H - f, z0 + D + 0.002, BOARD),
+      box(-W / 2 + 0.1, 0, z0 + D, W / 2 - 0.1, 0.03, z0 + D + ledge, BEECH),
+    ],
+    size: [W, H, D + ledge],
+  };
+}
+
+// A bank of lockers: tall steel doors 0.3 m wide with vents and handles, on a plinth. size = [width, depth];
+// the number of doors follows from the width.
+function lockers({ size = [1.8, 0.45] }: { size?: [number, number] }): Generated {
+  const [W, D] = size, H = 1.8, n = Math.max(1, Math.round(W / 0.3)), dw = W / n;
+  const parts: Part[] = [box(-W / 2, 0, -D / 2, W / 2, 0.08, D / 2 - 0.02, CHARCOAL), box(-W / 2, 0.08, -D / 2, W / 2, H, D / 2 - 0.01, LOCKER)];
+  for (let i = 0; i < n; i++) {
+    const x0 = -W / 2 + i * dw;
+    if (i > 0) parts.push(box(x0 - 0.004, 0.1, D / 2 - 0.01, x0 + 0.004, H - 0.02, D / 2, CHARCOAL));      // door gap
+    for (let k = 0; k < 3; k++) parts.push(box(x0 + dw * 0.25, H - 0.18 - k * 0.04, D / 2 - 0.01, x0 + dw * 0.75, H - 0.165 - k * 0.04, D / 2, CHARCOAL));   // vents
+    parts.push(box(x0 + dw - 0.06, 1.0, D / 2 - 0.01, x0 + dw - 0.04, 1.12, D / 2 + 0.015, STEEL));       // handle
+  }
+  return { parts, size: [W, H, D] };
+}
+
+// Cubbies: a low open shelf unit of square pigeonholes for bags and books. size = [width, depth].
+function cubbies({ size = [1.6, 0.4] }: { size?: [number, number] }): Generated {
+  const [W, D] = size, H = 0.9, t = 0.02, cols = Math.max(2, Math.round(W / 0.4)), rows = 2;
+  const parts: Part[] = [box(-W / 2, 0, -D / 2, W / 2, 0.06, D / 2, CUBBY), box(-W / 2, H - t, -D / 2, W / 2, H, D / 2, CUBBY), box(-W / 2, 0.06, -D / 2, W / 2, H - t, -D / 2 + t, CUBBY)];
+  for (let i = 0; i <= cols; i++) { const x = -W / 2 + (W * i) / cols; parts.push(box(Math.max(-W / 2, x - t / 2), 0.06, -D / 2, Math.min(W / 2, x + t / 2), H - t, D / 2, CUBBY)); }
+  for (let k = 1; k < rows; k++) { const y = 0.06 + ((H - 0.06) * k) / rows; parts.push(box(-W / 2, y - t / 2, -D / 2, W / 2, y + t / 2, D / 2, CUBBY)); }
+  return { parts, size: [W, H, D] };
+}
+
+// Staircase: a straight flight up to a landing at the far end, with a handrail on each side, rising to `rise`
+// (the next floor, which isn't built). It's solid: visitors can't climb it. size = [width, length].
+function staircase({ size = [1.4, 4.2] }: { size?: [number, number] }): Generated {
+  const [W, L] = size, rise = 2.9, landing = 1.0, steps = Math.round(rise / 0.17);
+  const run = (L - landing) / steps, h = rise / steps;
+  const parts: Part[] = [];
+  // the flight climbs away from the front (+z), so you walk up it from the front edge towards -z
+  for (let i = 0; i < steps; i++) {
+    const zf = L / 2 - i * run;
+    parts.push(box(-W / 2, 0, zf - run, W / 2, (i + 1) * h, zf, i % 2 ? '#c9c4b8' : '#bdb8ac'));
+  }
+  parts.push(box(-W / 2, 0, -L / 2, W / 2, rise, -L / 2 + landing, '#bdb8ac'));
+  for (const sx of [-1, 1]) {
+    // a solid stringer wall on each side and a handrail along it
+    for (let i = 0; i < steps; i++) { const zf = L / 2 - i * run; parts.push(box(sx * W / 2 - (sx > 0 ? 0 : 0.05), 0, zf - run, sx * W / 2 + (sx > 0 ? 0.05 : 0), (i + 1) * h + 0.05, zf, '#a9a59b')); }
+    for (let i = 0; i <= steps; i += 3) { const zf = L / 2 - i * run - run / 2; parts.push(box(sx * (W / 2 - 0.04) - 0.012, (i + 1) * h, zf - 0.012, sx * (W / 2 - 0.04) + 0.012, (i + 1) * h + 0.9, zf + 0.012, STEEL)); }
+  }
+  return { parts, size: [W + 0.1, rise, L] };
+}
+
+// Wall clock: a round white face in a dark rim, facing out from the wall; wall-mounted at 2.1 m.
+function wallClock(): Generated {
+  const c = 0.17, z0 = -0.029;
+  return {
+    parts: [
+      cyl(0, c, z0, 0.17, 0.05, BLACK, { segments: 24, axis: 'z' }),
+      cyl(0, c, z0 + 0.05, 0.15, 0.004, '#f7f6f1', { segments: 24, axis: 'z' }),
+      box(-0.006, c - 0.005, z0 + 0.054, 0.006, c + 0.11, z0 + 0.058, BLACK),
+      box(-0.005, c - 0.005, z0 + 0.054, 0.08, c + 0.005, z0 + 0.058, BLACK),
+    ],
+    size: [0.34, 0.34, 0.058],
+  };
+}
+
+export const PARAMETRIC: Record<string, ParametricDef> = {
+  'conference-table': {
+    category: 'table', themes: ['modern-office'], aliases: ['meeting table', 'boardroom table', 'long table'], tags: ['table', 'conference', 'parametric'],
+    solid: true, surface: true, params: { seats: { min: 2, max: 24, default: 8 } }, build: conferenceTable,
+  },
+  'office-chair': {
+    category: 'seating', themes: ['modern-office', 'school'], aliases: ['desk chair', 'swivel chair', 'task chair', 'meeting chair'], tags: ['seat', 'office'],
+    solid: true, surface: false, params: {}, build: officeChair,
+  },
+  credenza: {
+    category: 'storage', themes: ['modern-office'], aliases: ['sideboard', 'media unit', 'low cabinet', 'buffet'], tags: ['storage', 'low'],
+    solid: true, surface: true, params: { size: { min: [0.8, 0.35], max: [3, 0.6], default: [1.8, 0.45] } }, build: credenza,
+  },
+  'wall-screen': {
+    category: 'fixture', themes: ['modern-office', 'school'], aliases: ['tv', 'television', 'display', 'monitor wall', 'presentation screen'], tags: ['screen', 'wall-mounted'],
+    solid: false, surface: false, mount: 1.0, params: { size: { min: [0.8, 0.45], max: [4, 2.2], default: [1.9, 1.07] } }, build: wallScreen,
+  },
+  whiteboard: {
+    category: 'fixture', themes: ['modern-office', 'school'], aliases: ['white board', 'marker board', 'dry-erase board'], tags: ['board', 'wall-mounted'],
+    solid: false, surface: false, mount: 0.9, params: { size: { min: [0.6, 0.5], max: [4, 1.5], default: [1.8, 1.2] } }, build: whiteboard,
+  },
+  'glass-partition': {
+    category: 'fixture', themes: ['modern-office'], aliases: ['glass wall', 'screen wall', 'divider'], tags: ['partition', 'glass'],
+    solid: true, surface: false, params: { size: { min: [1, 2], max: [12, 3.5], default: [3, 2.4] } }, build: glassPartition,
+  },
+  carpet: {
+    category: 'rug', themes: ['generic'], aliases: ['area rug', 'floor covering', 'carpet tile area'], tags: ['rug', 'floor'],
+    solid: false, surface: false, params: { size: { min: [1, 1], max: [12, 12], default: [3, 2] } }, build: carpet,
+  },
+  'student-desk': {
+    category: 'table', themes: ['school'], aliases: ['school desk', 'pupil desk', 'desk and chair', 'classroom desk'], tags: ['desk', 'school', 'grid'],
+    solid: true, surface: true, params: {}, build: studentDesk,
+  },
+  blackboard: {
+    category: 'fixture', themes: ['school'], aliases: ['chalkboard', 'greenboard', 'board'], tags: ['board', 'wall-mounted', 'school'],
+    solid: false, surface: false, mount: 0.85, params: { size: { min: [1, 0.8], max: [6, 1.5], default: [3.6, 1.2] } }, build: blackboard,
+  },
+  lockers: {
+    category: 'storage', themes: ['school'], aliases: ['locker', 'locker bank', 'school lockers'], tags: ['storage', 'school', 'tall'],
+    solid: true, surface: false, params: { size: { min: [0.3, 0.3], max: [6, 0.6], default: [1.8, 0.45] } }, build: lockers,
+  },
+  cubbies: {
+    category: 'storage', themes: ['school'], aliases: ['cubby holes', 'pigeonholes', 'bag shelf', 'cubby shelf'], tags: ['storage', 'school', 'low'],
+    solid: true, surface: true, params: { size: { min: [0.8, 0.3], max: [4, 0.6], default: [1.6, 0.4] } }, build: cubbies,
+  },
+  staircase: {
+    category: 'fixture', themes: ['school', 'modern-office', 'generic'], aliases: ['stairs', 'stairway', 'flight of stairs'], tags: ['stairs', 'tall'],
+    solid: true, surface: false, params: { size: { min: [0.9, 2.5], max: [3, 8], default: [1.4, 4.2] } }, build: staircase,
+  },
+  'wall-clock': {
+    category: 'decor', themes: ['school', 'modern-office', 'generic'], aliases: ['clock', 'school clock'], tags: ['clock', 'wall-mounted'],
+    solid: false, surface: false, mount: 2.1, params: {}, build: wallClock,
+  },
+  'ceiling-panel': {
+    category: 'lighting', themes: ['modern-office', 'school'], aliases: ['light panel', 'office light', 'led panel'], tags: ['lamp', 'ceiling'],
+    solid: false, surface: false, params: {}, build: ceilingPanel,
+  },
+};
+
+// Resolve a parametric model with the scene's parameters (defaults filled in, values clamped).
+export function buildParametric(name: string, p: { seats?: number; size?: [number, number] } = {}): Generated {
+  const def = PARAMETRIC[name];
+  if (!def) throw new Error(`no parametric model "${name}"`);
+  const seats = def.params.seats ? Math.min(def.params.seats.max, Math.max(def.params.seats.min, p.seats ?? def.params.seats.default)) : undefined;
+  const size = def.params.size
+    ? (p.size ?? def.params.size.default).map((v, i) => Math.min(def.params.size!.max[i], Math.max(def.params.size!.min[i], v))) as [number, number]
+    : undefined;
+  return def.build({ seats, size });
+}
+
+// ---------------- fixed generated models (.glb, written once by assets:pull) ----------------
 
 type Box = { min: [number, number, number]; max: [number, number, number]; color: string };
 
@@ -12,8 +335,10 @@ const hexToLinear = (hex: string): [number, number, number, number] => {
   return [r, g, b, 1];
 };
 
-// One GLB from coloured boxes: one primitive per colour, flat-shaded.
+// One GLB from coloured boxes: one primitive per colour, flat-shaded. @gltf-transform is loaded only here, so
+// the service (which imports PARAMETRIC) never needs it.
 async function boxesToGlb(name: string, boxes: Box[]): Promise<Uint8Array> {
+  const { Document, NodeIO } = await import('@gltf-transform/core');
   const doc = new Document();
   const buffer = doc.createBuffer();
   const mesh = doc.createMesh(name);
@@ -48,43 +373,43 @@ async function boxesToGlb(name: string, boxes: Box[]): Promise<Uint8Array> {
   return await new NodeIO().writeBinary(doc);
 }
 
-const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: string): Box =>
+const gbox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: string): Box =>
   ({ min: [x0, y0, z0], max: [x1, y1, z1], color });
 
-// Victorian chimneypiece: stone surround with an open firebox (0.76 m wide, 0.72 m tall) for a fire to sit in.
+// Chimneypiece: stone surround with an open firebox (0.76 m wide, 0.72 m tall) for a fire to sit in.
 function fireplaceBoxes(): Box[] {
   const stone = '#cfc5b2', shelf = '#6a2e28', soot = '#2b221e', hearth = '#8c8174', iron = '#26221f';
   const W = 1.5, D = 0.42, open = 0.76, openH = 0.72, H = 1.2;
   const side = (W - open) / 2;
   return [
-    box(-W / 2 - 0.1, 0, -D / 2, W / 2 + 0.1, 0.04, D / 2 + 0.38, hearth),                   // hearth slab
-    box(-W / 2, 0.04, -D / 2, -W / 2 + side, H - 0.08, D / 2, stone),                       // left jamb
-    box(W / 2 - side, 0.04, -D / 2, W / 2, H - 0.08, D / 2, stone),                         // right jamb
-    box(-W / 2 + side, 0.04 + openH, -D / 2, W / 2 - side, H - 0.08, D / 2, stone),         // lintel
-    box(-W / 2 - 0.06, H - 0.08, -D / 2, W / 2 + 0.06, H, D / 2 + 0.08, shelf),             // mantel shelf
-    box(-open / 2, 0.04, -D / 2, open / 2, 0.04 + openH, -D / 2 + 0.06, soot),              // firebox back
-    box(-open / 2 + 0.08, 0.04, -D / 2 + 0.1, open / 2 - 0.08, 0.1, D / 2 - 0.08, iron),     // grate
+    gbox(-W / 2 - 0.1, 0, -D / 2, W / 2 + 0.1, 0.04, D / 2 + 0.38, hearth),
+    gbox(-W / 2, 0.04, -D / 2, -W / 2 + side, H - 0.08, D / 2, stone),
+    gbox(W / 2 - side, 0.04, -D / 2, W / 2, H - 0.08, D / 2, stone),
+    gbox(-W / 2 + side, 0.04 + openH, -D / 2, W / 2 - side, H - 0.08, D / 2, stone),
+    gbox(-W / 2 - 0.06, H - 0.08, -D / 2, W / 2 + 0.06, H, D / 2 + 0.08, shelf),
+    gbox(-open / 2, 0.04, -D / 2, open / 2, 0.04 + openH, -D / 2 + 0.06, soot),
+    gbox(-open / 2 + 0.08, 0.04, -D / 2 + 0.1, open / 2 - 0.08, 0.1, D / 2 - 0.08, iron),
   ];
 }
 
 function paperSheetBoxes(): Box[] {
-  return [box(-0.105, 0, -0.1485, 0.105, 0.004, 0.1485, '#f1ead8')]; // A4-ish, cream; tint per scene
+  return [gbox(-0.105, 0, -0.1485, 0.105, 0.004, 0.1485, '#f1ead8')];
 }
 
 function mantelClockBoxes(): Box[] {
   const wood = '#5a2a22', face = '#f2ead6', brass = '#b8923a';
   return [
-    box(-0.15, 0, -0.06, 0.15, 0.03, 0.06, wood),          // plinth
-    box(-0.12, 0.03, -0.05, 0.12, 0.22, 0.05, wood),       // case
-    box(-0.07, 0.07, 0.05, 0.07, 0.19, 0.06, face),        // dial
-    box(-0.075, 0.065, 0.055, 0.075, 0.07, 0.065, brass),  // bezel bottom
-    box(-0.06, 0.22, -0.04, 0.06, 0.27, 0.04, wood),       // top
+    gbox(-0.15, 0, -0.06, 0.15, 0.03, 0.06, wood),
+    gbox(-0.12, 0.03, -0.05, 0.12, 0.22, 0.05, wood),
+    gbox(-0.07, 0.07, 0.05, 0.07, 0.19, 0.06, face),
+    gbox(-0.075, 0.065, 0.055, 0.075, 0.07, 0.065, brass),
+    gbox(-0.06, 0.22, -0.04, 0.06, 0.27, 0.04, wood),
   ];
 }
 
 // `anchors` are in the raw model's frame; assets:pull converts them to the normalised frame.
 export const GENERATORS: Record<string, { boxes: () => Box[]; anchors?: Record<string, [number, number, number]> }> = {
-  fireplace: { boxes: fireplaceBoxes, anchors: { fire: [0, 0.1, 0] } },   // centre of the firebox floor
+  fireplace: { boxes: fireplaceBoxes, anchors: { fire: [0, 0.1, 0] } },
   'paper-sheet': { boxes: paperSheetBoxes },
   'mantel-clock': { boxes: mantelClockBoxes },
 };

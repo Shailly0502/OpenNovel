@@ -1,0 +1,232 @@
+{
+  "layout": {
+    "table": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "chair-1": {
+      "position": [
+        -1.5,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-2": {
+      "position": [
+        -0.75,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-3": {
+      "position": [
+        0,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-4": {
+      "position": [
+        0.75,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-5": {
+      "position": [
+        1.5,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-6": {
+      "position": [
+        -1.5,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-7": {
+      "position": [
+        -0.75,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-8": {
+      "position": [
+        0,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-9": {
+      "position": [
+        0.75,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-10": {
+      "position": [
+        1.5,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-11": {
+      "position": [
+        -2.515,
+        0,
+        0
+      ],
+      "rotationY": 1.5708
+    },
+    "chair-12": {
+      "position": [
+        2.515,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "screen": {
+      "position": [
+        4.955,
+        1,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "whiteboard": {
+      "position": [
+        4.935,
+        0.9,
+        -1.95
+      ],
+      "rotationY": -1.5708
+    },
+    "credenza": {
+      "position": [
+        4.755,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "plant-1": {
+      "position": [
+        -4.7584,
+        0,
+        1.6946
+      ],
+      "rotationY": 1.5708
+    },
+    "plant-2": {
+      "position": [
+        -4.7584,
+        0,
+        -1.6946
+      ],
+      "rotationY": 1.5708
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        2.7
+      ],
+      "target": [
+        -1.8478,
+        1.4,
+        1.9346
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        -4.375,
+        1.75,
+        0
+      ],
+      "target": [
+        4.955,
+        1.642,
+        0
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        4.75,
+        2.7,
+        3.25
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        -4.75,
+        2.7,
+        -3.25
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        1.782
+      ],
+      "target": [
+        4.955,
+        1.642,
+        0
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "brief.table": true,
+    "briefCounts": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "noErrors": true
+  }
+}

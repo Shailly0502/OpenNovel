@@ -3,10 +3,11 @@
 // Builds packages/assets/models/*.glb and catalog.json.
 //  1. If R2 is configured (R2_* env) and --from-sources isn't given, download the mirror at assets/v1/ and stop.
 //  2. Otherwise build from the original CC0 sources:
-//     - KayKit Adventurers bodies (GitHub)
+//     - Quaternius animal packs (OpenGameArt; FBX converted with fbx2gltf)
 //     - Quaternius Furniture Pack (OpenGameArt; OBJ only, coloured from palettes/quaternius.json, converted with obj2gltf)
 //     - Kenney Furniture Kit (zip downloaded by hand into vendor-downloads/; skipped with a message if missing)
 //     - fireplace / paper-sheet / mantel-clock from generate.ts when no pack has one
+//     - our parametric models (generate.ts PARAMETRIC): catalogue entries only, built per scene by the compiler
 //  3. Every model is checked: it has materials and colours (inspect.ts), and it's normalised to real size with
 //     its pivot at the bottom centre. A failing model fails the pull.
 //  4. --push uploads models and catalog.json to the mirror so workers and Docker builds never redo this.
@@ -20,9 +21,10 @@ import JSZip from 'jszip';
 import { NodeIO, Logger } from '@gltf-transform/core';
 import { inspectGlb, assertColours, restPoints } from './inspect.ts';
 import type { InspectReport } from './inspect.ts';
-import { generate, GENERATORS, srgbToLinear } from './generate.ts';
+import { generate, GENERATORS, srgbToLinear, PARAMETRIC, buildParametric } from './generate.ts';
 import { r2ConfigFromEnv, createR2 } from '../storage/r2.ts';
-import type { Catalog, CatalogAsset, CatalogBody, Category } from './search.ts';
+import type { Catalog, CatalogAsset, CatalogAnimal, Category } from './search.ts';
+import type { Theme } from '../schema/brief.ts';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -33,14 +35,6 @@ const CATALOG = join(HERE, 'catalog.json');
 const MIRROR_PREFIX = 'assets/v1/';
 
 // ---------- sources ----------
-
-const KAYKIT = {
-  id: 'kaykit-adventurers',
-  author: 'Kay Lousberg',
-  url: 'https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0',
-  raw: 'https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/Characters/gltf/',
-  bodies: { knight: 'Knight.glb', mage: 'Mage.glb', barbarian: 'Barbarian.glb', rogue: 'Rogue.glb', 'rogue-hooded': 'Rogue_Hooded.glb' } as Record<string, string>,
-};
 
 const QUATERNIUS = {
   id: 'quaternius-furniture',
@@ -57,47 +51,6 @@ const KENNEY = {
 };
 
 const PROCEDURAL = { id: 'opennovel-generated', author: 'OpenNovel', url: 'packages/assets/generate.ts' };
-
-// Bodies in metres. KayKit rigs are chibis: at 1.75 m the frozen Idle pose measures 1.06 m across the arms
-// and 0.82 m deep at the head. Characters are slimmed 0.85 on width and depth (height kept), so the footprint
-// is the measured size × 0.85. Scenes may multiply all of it by their own "scale".
-const BODY_SIZE = { height: 1.75, slim: [0.85, 1, 0.85] as [number, number, number], footprint: [0.9, 0.7] as [number, number] };
-
-// KayKit rigs: which meshes each tint key recolours, and the "adult" bone-scale preset against the chibi look
-// (head ~1/2 of height raw). Bone keys are canonical names from runtime/characters.js's bone lookup; in each
-// bone's own frame y runs along the bone, so "length" scales y and "width" scales x and z.
-const KAYKIT_SPEC = {
-  species: 'human' as const,
-  // dark clothes go flat black under gaslight; keep body tints and coats/cloaks at least this light (HSL)
-  tintFloor: 0.25,
-  parts: { body: { meshes: '_Body$' }, head: { meshes: '_Head$' }, arms: { meshes: '_Arm(Left|Right)$' }, legs: { meshes: '_Leg(Left|Right)$' } },
-  proportions: ADULT_PROPORTIONS(),
-  // heights before a scene's "scale"; children use a lighter preset (a child's head is relatively bigger)
-  ageGroups: {
-    child: { height: 1.25, proportions: CHILD_PROPORTIONS() },
-    teen: { height: 1.6, proportions: ADULT_PROPORTIONS() },
-    adult: { height: 1.75, proportions: ADULT_PROPORTIONS() },
-  },
-};
-function ADULT_PROPORTIONS() {
-  return {
-    Head: { uniform: 0.6 },
-    Spine: { length: 1.2 },
-    Spine2: { length: 1.2, width: 0.9 },
-    LeftArm: { width: 0.9 }, RightArm: { width: 0.9 },
-    LeftUpLeg: { length: 1.2 }, RightUpLeg: { length: 1.2 },
-    LeftLeg: { length: 1.2 }, RightLeg: { length: 1.2 },
-  };
-}
-function CHILD_PROPORTIONS() {
-  return {
-    Head: { uniform: 0.75 },  // ~0.8: enough for the Mage body's bigger head to stay under the 0.42 child guard
-    Spine: { length: 1.1 },
-    Spine2: { length: 1.1, width: 0.95 },
-    LeftUpLeg: { length: 1.1 }, RightUpLeg: { length: 1.1 },
-    LeftLeg: { length: 1.1 }, RightLeg: { length: 1.1 },
-  };
-}
 
 const QUATERNIUS_PALETTE = (JSON.parse(readFileSync(join(HERE, 'palettes', 'quaternius.json'), 'utf8')) as { colours: Record<string, string> }).colours;
 const ANIMAL_PALETTE = (JSON.parse(readFileSync(join(HERE, 'palettes', 'quaternius-animals.json'), 'utf8')) as { colours: Record<string, string> }).colours;
@@ -139,7 +92,8 @@ const ANIMALS: AnimalPick[] = [
 // ---------- curated catalogue ----------
 // Our names are what scene.json uses. `height` (or `width` for flat things) sets the real size in metres;
 // both together scale height and width separately. `front` is the raw model's facing axis; every model is
-// normalised to face +z. `aliases` are the words a book might use, for search_assets and list_assets.
+// normalised to face +z. `aliases` are other words people use, for search_assets and list_assets.
+// `themes` says which theme palettes offer the model (default 'generic': every theme).
 
 type Front = '+z' | '-z' | '+x' | '-x';
 interface Pick {
@@ -152,6 +106,7 @@ interface Pick {
   width?: number;
   front?: Front;
   tags: string[];
+  themes?: Theme[];             // default ['generic']
   solid?: boolean;              // default true
   surface?: boolean;            // other things can stand `on` it
 }
@@ -196,6 +151,19 @@ const PICKS: Pick[] = [
   { name: 'books', source: 'kenney', file: 'books', category: 'decor', height: 0.15, aliases: ['book pile', 'volumes', 'books'], tags: ['clutter', 'books'], solid: false },
   { name: 'table-lamp', source: 'kenney', file: 'lampRoundTable', category: 'lighting', height: 0.45, aliases: ['reading lamp', 'shaded lamp'], tags: ['lamp', 'small'], solid: false },
   { name: 'pillow', source: 'kenney', file: 'pillow', category: 'decor', width: 0.45, aliases: ['cushion', 'bolster'], tags: ['clutter', 'cushion'], solid: false },
+  // Kenney modern pieces for the modern-office theme (chairDesk and cabinetTelevision look toy-like; generate.ts
+  // has office-chair and credenza instead)
+  { name: 'chair-modern', source: 'kenney', file: 'chairModernCushion', category: 'seating', height: 0.85, aliases: ['meeting chair', 'side chair', 'visitor chair'], tags: ['seat', 'modern'], themes: ['modern-office', 'school'] },
+  { name: 'chair-modern-frame', source: 'kenney', file: 'chairModernFrameCushion', category: 'seating', height: 0.85, aliases: ['cantilever chair', 'guest chair'], tags: ['seat', 'modern'], themes: ['modern-office'] },
+  { name: 'lounge-chair', source: 'kenney', file: 'loungeChair', category: 'seating', height: 0.8, aliases: ['easy chair', 'reception chair'], tags: ['seat', 'upholstered', 'modern'], themes: ['modern-office'] },
+  { name: 'sofa-modern', source: 'kenney', file: 'loungeSofa', category: 'seating', height: 0.8, aliases: ['reception sofa', 'couch', 'settee'], tags: ['seat', 'upholstered', 'modern'], themes: ['modern-office'] },
+  { name: 'coffee-table-glass', source: 'kenney', file: 'tableCoffeeGlass', category: 'table', height: 0.42, aliases: ['glass coffee table', 'low table'], tags: ['table', 'low', 'glass'], surface: true, themes: ['modern-office'] },
+  { name: 'plant-tall', source: 'kenney', file: 'pottedPlant', category: 'decor', height: 1.2, aliases: ['tall plant', 'potted plant', 'office plant', 'floor plant'], tags: ['plant'], themes: ['modern-office', 'school', 'generic'] },
+  { name: 'plant-small', source: 'kenney', file: 'plantSmall1', category: 'decor', height: 0.3, aliases: ['desk plant', 'succulent', 'small plant'], tags: ['clutter', 'plant'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'floor-lamp-modern', source: 'kenney', file: 'lampSquareFloor', category: 'lighting', height: 1.5, aliases: ['standing lamp', 'floor lamp'], tags: ['lamp', 'modern'], themes: ['modern-office'] },
+  { name: 'laptop', source: 'kenney', file: 'laptop', category: 'decor', width: 0.34, aliases: ['notebook computer', 'computer'], tags: ['clutter', 'office'], solid: false, themes: ['modern-office', 'school'] },
+  { name: 'monitor', source: 'kenney', file: 'computerScreen', category: 'decor', height: 0.45, aliases: ['computer screen', 'display', 'desktop monitor'], tags: ['clutter', 'office'], solid: false, themes: ['modern-office', 'school'] },
+  { name: 'trash-can', source: 'kenney', file: 'trashcan', category: 'decor', height: 0.4, aliases: ['bin', 'waste basket', 'wastepaper bin'], tags: ['clutter'], solid: false, themes: ['modern-office', 'school', 'generic'] },
 
   // Generated when neither pack has one
   { name: 'fireplace', source: 'procedural', file: 'fireplace', category: 'fireplace', aliases: ['hearth', 'chimneypiece', 'grate', 'mantelpiece'], tags: ['fireplace', 'hearth', 'mantel'], surface: true },
@@ -280,7 +248,7 @@ async function kenneyFiles(): Promise<Map<string, () => Promise<Uint8Array>> | n
       '  ! Kenney Furniture Kit not found.',
       `    Download it from ${KENNEY.url} (free, CC0) and save the zip as`,
       `    ${join(KENNEY.dir, 'kenney_furniture-kit.zip')}`,
-      '    then run `npm run assets:pull` again. Continuing with KayKit + Quaternius.',
+      '    then run `npm run assets:pull` again. Continuing with Quaternius only.',
       '',
     ].join('\n'));
     return null;
@@ -327,13 +295,13 @@ async function animalFront(bytes: Uint8Array): Promise<Front> {
   return (axis === 0 ? (head > mid ? '+x' : '-x') : (head > mid ? '+z' : '-z')) as Front;
 }
 
-async function animalBodies(failures: string[], gate: (label: string, bytes: Uint8Array) => Promise<InspectReport>): Promise<CatalogBody[]> {
+async function animalBodies(failures: string[], gate: (label: string, bytes: Uint8Array) => Promise<InspectReport>): Promise<CatalogAnimal[]> {
   const convert = require('fbx2gltf') as (src: string, dest: string, opts?: string[]) => Promise<string>;
   const work = join(tmpdir(), 'opennovel-animals');
   await rm(work, { recursive: true, force: true });
   await mkdir(work, { recursive: true });
   const zips: Partial<Record<keyof typeof ANIMAL_PACKS, JSZip>> = {};
-  const bodies: CatalogBody[] = [];
+  const bodies: CatalogAnimal[] = [];
   for (const pick of ANIMALS) {
     const pack = ANIMAL_PACKS[pick.pack];
     let zip = zips[pick.pack];
@@ -370,8 +338,7 @@ async function animalBodies(failures: string[], gate: (label: string, bytes: Uin
       clips: report.animations.map(a => a.name),
       meshes: report.meshes.map(m => m.name),
       triangles: report.triangleCount,
-      height: pick.height, size, slim: [1, 1, 1], footprint: [size[0], size[2]], rotationY: +rot.toFixed(4),
-      species: 'animal', parts: { body: { materials: '.*' } },
+      height: pick.height, size, footprint: [size[0], size[2]], rotationY: +rot.toFixed(4),
       tintFloor: 0.2,               // a black dog should read as dark fur, not a hole
     });
   }
@@ -444,7 +411,7 @@ async function fromMirror(): Promise<boolean> {
   }
   const catalog = JSON.parse(new TextDecoder().decode(catalogBytes)) as Catalog;
   await mkdir(MODELS, { recursive: true });
-  const files = [...catalog.assets.map(a => a.file), ...catalog.bodies.map(b => b.file)];
+  const files = [...catalog.assets.map(a => a.file), ...catalog.animals.map(b => b.file)];
   for (const file of files) {
     const bytes = await r2.get(`${MIRROR_PREFIX}${file}`);
     if (!bytes) throw new Error(`mirror is missing ${file}; re-run with --from-sources --push`);
@@ -468,26 +435,8 @@ async function fromSources(): Promise<Catalog> {
     return report;
   };
 
-  // Bodies
-  console.log('KayKit Adventurers bodies');
-  const bodies: CatalogBody[] = [];
-  for (const [name, file] of Object.entries(KAYKIT.bodies)) {
-    const bytes = await download(KAYKIT.raw + file, join(CACHE, 'kaykit', file));
-    const report = await gate(`body ${name}`, bytes);
-    const out = `models/body-${name}.glb`;
-    await writeFile(join(HERE, out), bytes);
-    bodies.push({
-      name, file: out, category: 'character', source: KAYKIT.id, sourceFile: file, sourceUrl: KAYKIT.url, author: KAYKIT.author, licence: 'CC0-1.0',
-      clips: report.animations.map(a => a.name),
-      meshes: report.meshes.map(m => m.name),
-      triangles: report.triangleCount,
-      ...BODY_SIZE,
-      ...KAYKIT_SPEC,
-    });
-  }
-
   console.log('Quaternius animals (FBX -> GLB with fbx2gltf)');
-  bodies.push(...await animalBodies(failures, gate));
+  const animals = await animalBodies(failures, gate);
 
   console.log('Quaternius Furniture Pack');
   const quat = await quaterniusFiles();
@@ -548,6 +497,7 @@ async function fromSources(): Promise<Catalog> {
     assets.push({
       name: pick.name,
       category: pick.category,
+      themes: pick.themes ?? ['generic'],
       aliases: pick.aliases,
       file,
       source: sourceId,
@@ -555,6 +505,7 @@ async function fromSources(): Promise<Catalog> {
       sourceUrl,
       author,
       licence: 'CC0-1.0',
+      licenceEvidence: pick.source === 'procedural' ? 'generated by packages/assets/generate.ts (ours, CC0)' : pick.source === 'kenney' ? 'License.txt in the Kenney zip' : 'CC0 declared on the OpenGameArt page',
       tags: pick.tags,
       solid: pick.solid ?? true,
       surface: pick.surface ?? false,
@@ -566,15 +517,29 @@ async function fromSources(): Promise<Catalog> {
     });
   }
 
+  // Parametric models: catalogue entries only (their real size here is the default parameters' size).
+  for (const [name, def] of Object.entries(PARAMETRIC)) {
+    const g = buildParametric(name);
+    assets.push({
+      name, category: def.category, themes: def.themes, aliases: def.aliases, file: '',
+      source: PROCEDURAL.id, sourceFile: `parametric:${name}`, sourceUrl: PROCEDURAL.url, author: PROCEDURAL.author,
+      licence: 'CC0-1.0', licenceEvidence: 'generated by packages/assets/generate.ts (ours, CC0)',
+      tags: def.tags, solid: def.solid, surface: def.surface, triangles: g.parts.length * 12, materials: [],
+      model: { scale: [1, 1, 1], rotationY: 0, offset: [0, 0, 0] }, size: g.size,
+      generator: name, params: Object.keys(def.params) as ('seats' | 'size')[],
+      ...(def.mount !== undefined ? { mount: def.mount } : {}),
+    });
+  }
+
   for (const note of notes) console.log(`  note: ${note}`);
   if (failures.length) {
     console.error(`\nassets:pull FAILED. ${failures.length} problem(s):\n  - ${failures.join('\n  - ')}\n`);
     process.exit(1);
   }
 
-  const catalog: Catalog = { version: 1, generatedAt: new Date().toISOString(), kenney: kenney !== null, assets, bodies };
+  const catalog: Catalog = { version: 2, generatedAt: new Date().toISOString(), kenney: kenney !== null, assets, animals };
   await writeFile(CATALOG, JSON.stringify(catalog, null, 2) + '\n');
-  console.log(`\ncatalog.json: ${assets.length} models + ${bodies.length} bodies${kenney ? '' : ' (no Kenney kit)'}; every model passed the colour and real-size checks`);
+  console.log(`\ncatalog.json: ${assets.length} models + ${animals.length} animals${kenney ? '' : ' (no Kenney kit)'}; every model passed the colour and real-size checks`);
   return catalog;
 }
 
@@ -582,7 +547,7 @@ async function push(catalog: Catalog) {
   const config = r2ConfigFromEnv();
   if (!config) throw new Error('--push needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET');
   const r2 = createR2(config);
-  const files = [...catalog.assets.map(a => a.file), ...catalog.bodies.map(b => b.file)];
+  const files = [...catalog.assets.map(a => a.file), ...catalog.animals.map(b => b.file)];
   for (const file of files) await r2.put(`${MIRROR_PREFIX}${file}`, new Uint8Array(await readFile(join(HERE, file))));
   await r2.put(`${MIRROR_PREFIX}catalog.json`, JSON.stringify(catalog, null, 2) + '\n');
   console.log(`pushed ${files.length} models + catalog.json to ${config.bucket}/${MIRROR_PREFIX}`);

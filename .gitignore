@@ -8,5 +8,5 @@ packages/assets/.cache/
 out/
 *.log
 .env
-# Copyrighted test scenes for private local tests only; never published (docs/ARCHITECTURE.md, Licences)
-private-examples/
+# OpenGame clone, read as a reference only (docs/ARCHITECTURE.md, "OpenGame as a reference")
+reference/

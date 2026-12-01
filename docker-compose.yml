@@ -1,7 +1,7 @@
-# Local Postgres 16 with pgvector for M2: `docker compose up -d`, then `npm run db:migrate`.
+# Local Postgres 16: `docker compose up -d`, then `npm run db:migrate`.
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: postgres:16
     environment:
       POSTGRES_USER: opennovel
       POSTGRES_PASSWORD: opennovel

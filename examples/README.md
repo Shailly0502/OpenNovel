@@ -1,26 +1,18 @@
 # Example scenes
 
-Hand-made public-domain scenes (`scene.json` + `canon.json` each), built and tested by `npm run gallery`.
+Gallery scenes (`brief.json` + `scene.json` each), built and tested by `npm run gallery` into
+`gallery/index.html`: hero shot, orbit view, the brief checklist to tick by eye, test results, missing assets,
+and a flag when a scene's layout or results changed since the last run.
 
-| Folder | Book (Gutenberg) | Scene |
-| --- | --- | --- |
-| `221b-masked-visitor` | The Adventures of Sherlock Holmes (1661) | The King of Bohemia walks into 221B |
-| `great-expectations-havisham` | Great Expectations (1400) | Miss Havisham's dressing-room |
-| `christmas-carol-marley` | A Christmas Carol (46) | Marley's ghost in Scrooge's chambers |
-| `dracula-harker-supper` | Dracula (345) | Harker's supper with the Count |
-| `pride-prejudice-bennets` | Pride and Prejudice (1342) | The Bennets' drawing-room |
-| `jane-eyre-red-room` | Jane Eyre (1260) | The red-room (Jane is a child) |
-| `peter-pan-nursery` | Peter Pan (16) | Bedtime in the Darling nursery, with Nana the dog |
-
-Paragraph IDs in these canons show the format only; M2's Gutenberg ingest assigns the real ones.
-Stand-ins, placeholders and omissions are recorded in each canon as `inferred` facts ("shown with…",
-"not shown"), and the gallery lists them under "Missing assets".
+Empty after the pivot to worlds from a brief; each phase adds its gallery scenes (docs/ARCHITECTURE.md,
+"Build plan"). Phase 1: "conference room for 12, city view, daytime" and "small meeting room for 4, no
+windows, evening".
 
 ```sh
-npm run build:world -- examples/221b-masked-visitor       # -> out/221b-masked-visitor/
-npm run test:world -- out/221b-masked-visitor             # must pass
-npm run gallery                                           # every scene -> gallery/index.html
-# M1 fault checks (the world on disk is untouched; reports go to qa-inject/)
-npm run test:world -- out/221b-masked-visitor --inject float:lamp:14 --expect-fail grounded
-npm run test:world -- out/221b-masked-visitor --inject remove:letter --expect-fail canon.props.letter
+npm run build:world -- examples/<name>          # -> out/<name>/
+npm run test:world -- out/<name>                # must pass
+npm run gallery                                 # every scene -> gallery/index.html
+# fault checks (the world on disk is untouched; reports go to qa-inject/)
+npm run test:world -- out/<name> --inject float:<objectId>:14 --expect-fail grounded
+npm run test:world -- out/<name> --inject remove:<objectId> --expect-fail brief.<item>
 ```

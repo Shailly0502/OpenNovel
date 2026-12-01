@@ -1,0 +1,32 @@
+{
+  "building": {
+    "height": 3.0, "walls": "plain", "floor": "wood",
+    "rooms": [
+      { "id": "class-a", "type": "classroom", "capacity": 24, "briefRef": "classroom-a", "openings": [ { "wall": "north", "kind": "window", "count": 3 } ] },
+      { "id": "class-b", "type": "classroom", "capacity": 24, "briefRef": "classroom-b", "openings": [ { "wall": "north", "kind": "window", "count": 3 } ] },
+      { "id": "corridor", "type": "corridor", "size": [20, 2.8], "floor": "tile", "briefRef": "corridor", "openings": [ { "wall": "west", "kind": "door" }, { "wall": "south", "kind": "window", "count": 4 } ] },
+      { "id": "stairwell", "type": "stairwell", "floor": "tile" }
+    ],
+    "connections": [
+      { "from": "class-a", "to": "corridor", "via": "door" },
+      { "from": "class-b", "to": "corridor", "via": "door" },
+      { "from": "corridor", "to": "stairwell", "via": "opening" }
+    ]
+  },
+  "objects": [
+    { "id": "board-a", "room": "class-a", "asset": "blackboard", "against": "east", "briefRef": "blackboards" },
+    { "id": "clock-a", "room": "class-a", "asset": "wall-clock", "against": "east" },
+    { "id": "teacher-a", "room": "class-a", "asset": "desk", "rightOf": "board-a" },
+    { "id": "desk-a", "room": "class-a", "asset": "student-desk", "grid": {}, "facing": "board-a", "briefRef": "desk-sets" },
+    { "id": "cubbies-a", "room": "class-a", "asset": "cubbies", "against": "west" },
+    { "id": "board-b", "room": "class-b", "asset": "blackboard", "against": "east", "briefRef": "blackboards" },
+    { "id": "clock-b", "room": "class-b", "asset": "wall-clock", "against": "east" },
+    { "id": "teacher-b", "room": "class-b", "asset": "desk", "rightOf": "board-b" },
+    { "id": "desk-b", "room": "class-b", "asset": "student-desk", "grid": {}, "facing": "board-b", "briefRef": "desk-sets" },
+    { "id": "cubbies-b", "room": "class-b", "asset": "cubbies", "against": "west" },
+    { "id": "lockers", "room": "corridor", "asset": "lockers", "row": "north", "count": 4, "spacing": 0.05, "briefRef": "lockers" },
+    { "id": "stairs", "room": "stairwell", "asset": "staircase", "against": "north", "briefRef": "staircase" }
+  ],
+  "lights": { "preset": "noon", "sources": [ { "kind": "ceiling-panels" } ] },
+  "hero": { "room": "class-a", "from": "cubbies-a", "lookAt": "board-a" }
+}

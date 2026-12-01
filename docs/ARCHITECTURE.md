@@ -1,410 +1,319 @@
-# OpenNovel — Architecture
+# 3D World Generator — Architecture
 
-Nov 29, 2026 · @Ayush
+Dec 1, 2026 · @Ayush
 
 ## Overview
 
-OpenNovel is a hosted Claude connector that turns one moment from a book into a small 3D room you can walk through, frozen in time. The user adds our connector URL to Claude once, then asks in plain words: "Show me the moment the King of Bohemia walks into Baker Street." Their Claude does the thinking; our service supplies the book, the building blocks and the tests, and hosts the finished world at a link anyone can open.
+A hosted Claude connector that builds empty, walkable 3D worlds from a description. The user adds our connector to Claude once and asks in plain words: "Make a conference room for 12 with a city view." Their Claude asks a couple of questions if needed, plans the world through our tools, and our service builds it, tests it and hosts it at a link anyone can open. The working name is still OpenNovel; a new name comes before launch.
 
-There's no LLM in our code and no API key to an AI provider. Our service is tools plus hosting.
+There's no LLM in our code: the user's Claude does the thinking, our service supplies building blocks, layout maths, tests and hosting. This document is the source of truth; it lives in the repo as `docs/ARCHITECTURE.md` and coding agents read it before any phase.
 
-This document is the source of truth for scope, tools and acceptance checks. It lives in the repo as `docs/ARCHITECTURE.md`; coding agents read it before starting any milestone.
+**What changed from the novel version.** Books, retrieval and the scene canon are gone; the user's request (the brief) replaces them. Human characters are gone. Animals stay. The connector, `scene.json`, layout maths, build/test/publish pipeline, self-tests, gallery and limited outdoor worlds carry over. The novel-era code is archived on the branch `archive/opennovel-books`.
 
-**v1 scope**
+**Scope**
 
-| In v1 | Not in v1 (see the later list at the end) |
+| In scope | Not now |
 | --- | --- |
-| A remote MCP connector for Claude (claude.ai, desktop, mobile) | ChatGPT app directory, a REST API for other front ends |
-| The user's Claude does all reasoning | Our own AI loop |
-| Public-domain books from Project Gutenberg | Uploads, PDFs, photos of pages |
-| One indoor room per scene, 19th-century interiors | Outdoor scenes, other eras |
-| The user picks the passage and can correct the canon in the chat | — |
-| KayKit rigs frozen in a pose, CC0 low-poly props, one look | Cutouts, AI-generated models, style packs |
-| Headless self-tests before a world is published | Trailer video, social image sizes |
-| Worlds hosted on our CDN at a shareable link | Custom domains, embeds |
-| Hybrid RAG: Claude only sees ranked snippets from the book, within hard size limits | Sending whole chapters or books to the model (never) |
+| Worlds from any description, delivered in four phases of increasing difficulty: conference room, school, Japanese temple, Japanese village | Open-ended huge worlds; worlds bigger than the scene needs |
+| Empty worlds: architecture, furniture, props, nature, and animals if asked | Humans or any characters |
+| Interiors, connected multi-room buildings, and limited outdoor areas with a visible but unreachable backdrop | Walking anywhere you can see |
+| One look: clean stylized, like an architect's model | Photorealistic look, style packs |
+| Free CC0 assets plus our own procedural generators | AI-generated 3D models |
+| Headless self-tests before publishing; worlds hosted at a shareable link | Trailer video, multiplayer, editing worlds by hand |
 
 **Rules**
 
-- Every object comes from a passage or is marked `inferred`.
+- Everything the user explicitly asked for must be in the world and visible, or the build fails.
+- Real-world scale for everything.
 - A world is published only after `test_world` passes.
-- Every tool returns fast and tells Claude exactly what to do next, because our instructions live in the tools, not in a skill file.
-- Each user has a daily build quota, since builds use our servers.
+- Every tool returns fast and ends with a hint telling Claude what to do next.
 
 ## System overview
 
-&#91;embedded content: v1 overview · Claude connector, no LLM in our code\]
+&#91;embedded content: system overview · Claude connector, no LLM in our code\]
 
-Claude calls our tools over the connector; slow work (indexing, building, testing) goes through the queue to a worker. The finished world lives on the CDN at a link the user opens and shares.
+Claude calls our tools over the connector; slow work (building and testing) goes through the queue to a worker. The finished world lives on the CDN at a link the user opens and shares.
 
 ## The connector
 
 One remote MCP server at `https://mcp.<domain>/mcp` (Streamable HTTP over HTTPS on port 443; Claude connects from Anthropic's servers, so it must be public). The user adds it in Claude under Customize → Connectors → Add custom connector.
 
-**Tools**
+**Tools (8)**
 
 | Tool | Input | Returns | Typical time |
 | --- | --- | --- | --- |
-| `get_guide` | `{ topic: 'workflow' \| 'canon' \| 'room-layout' \| 'fixing-tests' }` | The handbook text for that step | instant |
-| `find_book` | `{ query }` | Gutenberg matches: id, title, author | < 2 s |
-| `open_book` | `{ gutenbergId }` | `ready`, or `indexing` with `retryAfterSeconds` the first time a book is requested | < 2 s (indexing runs in the background) |
-| `find_passage` | `{ bookId, description }` | Up to 5 candidate passages with span, position and excerpt | < 2 s |
-| `search_book` | `{ bookId, query, before?, after?, limit? }` | Up to 5 ranked snippets from hybrid search, with paragraph IDs | < 1 s |
-| `research_scene` | `{ bookId, span, characters?, mode? }` | One compact fact sheet: the room, lights, props, and each character's appearance and clothing, already filtered by the story-position rules, deduplicated, with paragraph IDs, at most 2,500 tokens. Replaces 8–10 separate searches | < 3 s |
-| `save_canon` | `{ bookId, canon }` | `sceneId`, the live link, or schema errors | < 1 s |
-| `list_assets` | `{ category? }` | The whole catalogue, one compact line per model (name, category, real size, main aliases). No images. Claude plans the room from this menu in one call | < 1 s |
-| `search_assets` | `{ query }` | Matching models by name, alias or tag (typo-tolerant); a preview image only when asked | < 1 s |
-| `build_world` | `{ sceneId, scene }` | Layout warnings plus fast geometry checks (floating, overlapping, blocked paths) as text, so most problems get fixed before a test | 2–10 s |
-| `test_world` | `{ sceneId, views? }` | Pass/fail report plus one hero screenshot (768 px wide) Claude can see; orbit views only when asked with views | 20–60 s (see timing below) |
+| `get_guide` | `{ topic: 'workflow' \| 'brief' \| 'interior-layout' \| 'multi-room-layout' \| 'exterior-layout' \| 'style' \| 'fixing-tests' }` | The handbook for that step | instant |
+| `save_brief` | `{ brief }` | `sceneId`, the live link, or schema errors | < 1 s |
+| `list_assets` | `{ theme?, category? }` | The catalogue filtered by theme, one compact line per model (name, category, real size, main aliases). No images | < 1 s |
+| `search_assets` | `{ query, theme? }` | Matching models by name, alias or tag (typo-tolerant); a preview image only when asked | < 1 s |
+| `build_world` | `{ sceneId, scene }` | Layout warnings plus fast geometry checks (floating, overlapping, blocked paths, unreachable rooms) as text | 2–20 s |
+| `test_world` | `{ sceneId, views? }` | Pass/fail report plus one hero screenshot (768 px wide); extra views only when asked | 20–60 s |
 | `publish_world` | `{ sceneId }` | `worldUrl` and `heroImageUrl`; refused unless the last test passed | < 5 s |
-| `get_scene` | `{ sceneId }` | Where a scene stands: canon, last scene.json, last test report, and the next step. Lets a user resume in a new chat | < 1 s |
+| `get_scene` | `{ sceneId }` | Brief, last `scene.json`, last test report and the next step, so a user can resume in a new chat | < 1 s |
 
-Times are targets to verify in M2, not measurements.
+Times are targets to verify, not measurements. Slow tools wait at most 45 s, then return `status: running` with `retryAfterSeconds`; calling again returns the result.
 
-**Instructions live in the connector.** Without a skill file, guidance reaches Claude four ways:
+**Instructions live in the connector**: the server's `instructions` field (workflow and rules), tool descriptions, `get_guide` handbooks, and a `next` hint at the end of every result ("Test failed: chair-07 overlaps the table by 6 cm. Increase table length or use `seats: 10`, then call `build_world`").
 
-1. The server's `instructions` field: a short summary of the workflow and the rules.
-2. Tool descriptions: when to call each tool and what good input looks like.
-3. `get_guide`: the full handbooks, fetched when Claude reaches that step.
-4. Every result ends with a `next` hint, for example: "Test failed: lamp-02 floats 14 cm above table-01. Move it `on: table-01` and call `build_world` again."
-
-**Sign-in.** v1 is invite-only: each user gets a personal key, added in the connector's request headers (`Authorization: Bearer <key>`). The key sets their daily build quota. Public sign-in with OAuth comes later.
+**Sign-in.** Invite-only keys in the connector's request headers (`Authorization: Bearer <key>`), each with a daily build quota. Read-only tools carry `readOnlyHint` so users can allow them once.
 
 ## How a build runs in the chat
 
-1. **Find the book.** `find_book` → `open_book`. A new book indexes in the background; Claude waits `retryAfterSeconds` and calls again. Popular books are already indexed.
-2. **Pick the moment.** `find_passage` returns candidates; Claude shows them and **the user picks**. This is better than the fully automatic version: a wrong passage gets caught before anything is built.
-3. **Research and write the canon.** `get_guide('canon')`, one `research_scene` call for a compact fact sheet, `search_book` only for gaps, then `save_canon`. Claude shows a short summary ("from the book: mask, blue cloak, pink letter; inferred: fire, wallpaper colour") and the user can correct it.
-4. **Build.** `get_guide('room-layout')`, `list_assets`, then Claude writes `scene.json` and calls `build_world`.
+1. **Understand the request.** If it's vague ("make a school"), Claude asks at most 1–3 short questions: size or capacity, must-haves, time of day, indoor or outdoor. Clear requests skip this.
+2. **Save the brief.** `get_guide('brief')`, then `save_brief`. Claude shows a one-line summary ("Conference room for 12, wall screen, whiteboard, plants, city view, daytime") and the user can correct it.
+3. **Plan.** `get_guide` for the right layout handbook, `list_assets` for the theme, then Claude writes `scene.json`.
+4. **Build.** `build_world` returns layout warnings and geometry problems as text; Claude fixes most of them before testing.
 5. **Test and fix.** `test_world` returns the report and the hero screenshot. On failure Claude follows the `next` hint, edits `scene.json` and rebuilds, up to 3 rounds.
-6. **Publish.** `publish_world` returns the world link and hero image, and Claude replies with both.
+6. **Publish.** `publish_world` returns the world link and hero image.
 
-A typical build should take roughly 10–20 tool calls; M2 measures the real number. The design keeps that low so builds fit inside a Claude Free plan's usage: research and basic geometry checks run in our code, and only one small screenshot goes back per test.
+Target: 8–15 tool calls per world, small enough for a Claude Free plan; measured in each phase.
 
-**The live link.** `save_canon` already returns the scene's link. Until the world is published, that page shows progress (canon saved, building, testing, round 2 of 3); after publishing, the same link is the walkable world. The user can open it on their phone while Claude works.
+**Live link.** `save_brief` returns the scene's link right away. It shows progress until publishing, then becomes the world.
 
-**Long steps.** `test_world` waits up to 45 s. If the test is still running it returns `status: running` with `retryAfterSeconds`; calling it again with the same `sceneId` returns the finished result. No tool call ever blocks longer than that.
+**Resuming.** Everything about a scene is stored on our side; "continue scene scn\_8f3k2" in a new chat makes Claude call `get_scene` and pick up at the next step.
 
-**Resuming.** Everything about a scene is stored on our side. If a user runs out of usage mid-build or closes the chat, they can say "continue scene scn\_8f3k2" in a new chat; Claude calls `get_scene` and picks up at the next step.
+## The brief
 
-**Permissions.** Claude may ask the user to approve each tool the first time. The connector marks the read-only tools (`find_*`, `search_*`, `get_guide`, `open_book`) as read-only so users can allow them once.
-
-## Where the code and assets come from
-
-All OpenNovel code is our own. We don't copy any OpenGame files; OpenGame was only a reference for a few ideas, which we implement ourselves.
-
-| What | Source | Licence |
-| --- | --- | --- |
-| Our code: MCP server, tools, retrieval, canon, layout, world builder, 3D runtime, tests, guides | Written by us | Ours |
-| `three.module.min.js`, `GLTFLoader.js`, `SkeletonUtils.js` | three.js r183 release | MIT |
-| Rig bone lookup (Head, Spine, hands) | Our own small name-matching function for KayKit and Quaternius rigs | Ours |
-| Model inspection for the catalogue | `@gltf-transform/core` (setup only) | MIT |
-| Characters, furniture, props, animals | KayKit, Kenney, Quaternius | CC0 |
-| Fireplace, paper sheet, mantel clock | Generated by our setup script | Ours (CC0) |
-
-**Ideas borrowed from OpenGame** (no code): a test hook on `window` that a headless browser reads; a scripted playtest with screenshots; "ready only after tests pass"; `phase: 'loading'` and a disabled `#start` until models load.
-
-## Book brain (hybrid RAG)
-
-The whole book lives only on our server. Claude never receives the book or whole chapters, only ranked snippets that tools return, each with its paragraph ID. Retrieval is hybrid: keyword search finds exact names and objects, meaning-based search finds paraphrases ("a mess" finds "untidy, papers strewn everywhere"). No AI API is involved.
-
-**Ingest** (first request for a book; later requests reuse it)
-
-1. Gutendex: resolve the `gutenbergId` or title; download the EPUB once and keep the original in storage.
-2. Parse with `jszip` + `fast-xml-parser`; strip Gutenberg's header and footer.
-3. Paragraph IDs (`ch03.p0127`) and `position` (0.0 first paragraph → 1.0 last); \~400-token chunks of whole paragraphs.
-4. Embed every chunk locally in the worker with `@huggingface/transformers` running `Xenova/bge-small-en-v1.5` (384-dim). Store text, full-text vector and embedding in Postgres.
-
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE TABLE books (id BIGINT PRIMARY KEY, title TEXT, author TEXT, indexed_at TIMESTAMPTZ);
-CREATE TABLE paragraphs (book_id BIGINT REFERENCES books, id TEXT, chapter TEXT, position REAL, text TEXT,
-                         PRIMARY KEY (book_id, id));
-CREATE TABLE chunks (
-  book_id BIGINT REFERENCES books, id TEXT, first_par TEXT, last_par TEXT, position REAL, text TEXT,
-  tsv TSVECTOR GENERATED ALWAYS AS (to_tsvector('english', text)) STORED,
-  embedding VECTOR(384),
-  PRIMARY KEY (book_id, id)
-);
-CREATE INDEX chunks_tsv ON chunks USING GIN (tsv);
-CREATE INDEX chunks_emb ON chunks USING hnsw (embedding vector_cosine_ops);
-CREATE INDEX chunks_pos ON chunks (book_id, position);
-```
-
-**Search** (`find_passage`, `search_book`, `research_scene`)
-
-1. Embed the query with the same local model.
-2. Run full-text (`websearch_to_tsquery` + `ts_rank_cd`) and vector similarity in parallel.
-3. Merge with reciprocal rank fusion; apply story-position filters; remove overlapping chunks.
-
-**Story-position rules** (in `research_scene` and the canon guide): search inside the scene first, then before it for appearance and the room; after it only for things that don't change (marked `fromLater`); never use later facts for things that change.
-
-**Hard size limits** (enforced in code, not by prompts)
-
-| Tool | Limit |
-| --- | --- |
-| `search_book` | Max 5 snippets, \~400 tokens each |
-| `find_passage` | Max 5 candidates, excerpt ≤ 120 words each |
-| `research_scene` | Total ≤ 2,500 tokens; facts first, each with its paragraph ID; lowest-ranked snippets trimmed to fit |
-| Any tool | Never more than one chapter-equivalent of text |
-
-**Retrieval test.** 20 hand-written questions about books 1661 and 1400 ("what does the King wear", "what's on Miss Havisham's table"); the right paragraph must be in the top 5. Scored for keyword-only and hybrid, recorded in the M2 results.
-
-## Scene canon
-
-The canon lists everything the room must contain, each fact with its source paragraphs. `save_canon` validates it with Zod and rejects any fact that has neither `sources` nor `inferred: true`.
-
-**Workflow**
-
-1. `find_passage` returns candidate passages; Claude shows them and the user picks one.
-2. Claude searches (rules above) for: who is present, the room, time of day, light sources, key props, and each character's appearance, clothing and pose.
-3. Gaps are filled from period knowledge and marked `inferred` with a reason.
-4. `save_canon` validates and stores it; Claude shows the user a short summary and applies any corrections before building.
-
-**Schema**
+The brief is the user's request turned into a checklist, validated by `save_brief` (Zod). Items the user explicitly asked for are `mustShow` and become self-tests; items Claude chose are marked `inferred` with a reason.
 
 ```json
 {
-  "scene":   { "book": "gutenberg-1661", "title": "The masked visitor",
-               "span": ["ch01.p0021", "ch01.p0058"], "position": 0.012 },
-  "room":    { "name": "221B Baker Street, sitting room", "timeOfDay": "night",
-               "facts": [{ "fact": "windows look onto the street", "sources": ["ch01.p0011"] }] },
-  "lights":  [{ "kind": "gaslight", "sources": ["ch01.p0011"] },
-              { "kind": "fire", "inferred": true, "why": "March night, sitting room" }],
-  "characters": [{
-    "id": "king", "name": "The King of Bohemia",
-    "facts": [{ "fact": "very tall", "sources": ["ch01.p0040"] },
-              { "fact": "blue cloak lined with flame-coloured silk", "sources": ["ch01.p0040"] },
-              { "fact": "black vizard mask", "sources": ["ch01.p0041"] }],
-    "pose": "standing just inside the door",
-    "ageGroup": "adult",
-    "mustShow": ["mask", "cloak"]
-  }],
-  "props":   [{ "id": "letter", "name": "letter on thick pink paper", "sources": ["ch01.p0024"], "key": true }],
-  "heroShot": { "from": "behind Watson's chair", "looking": "at the door" }
+  "title": "Conference room for 12",
+  "space": "interior",
+  "theme": "modern-office",
+  "place": { "type": "conference-room", "capacity": 12 },
+  "timeOfDay": "day",
+  "outside": "city",
+  "items": [
+    { "id": "table",      "what": "conference table seating 12", "source": "user", "mustShow": true },
+    { "id": "screen",     "what": "large wall screen",          "source": "user", "mustShow": true },
+    { "id": "whiteboard", "what": "whiteboard",                 "source": "user", "mustShow": true },
+    { "id": "plants",     "what": "two tall plants",            "source": "inferred", "why": "modern office feel" }
+  ],
+  "counts": { "chairs": 12 },
+  "mood": "bright, clean",
+  "heroShot": { "looking": "down the table toward the screen" }
 }
 ```
 
-Paragraph IDs show the format only. Every `key` prop and every `mustShow` item becomes a self-test in the world.
+`counts` are checked exactly (12 chairs means 12 chairs). Anything the catalogue can't provide is still listed, with a stand-in or placeholder, and logged as a missing asset.
 
-**Age groups.** Every canon character has an `ageGroup`: `child`, `teen` or `adult` (default). The same field goes on the character in `scene.json`; `build_world` warns if the two disagree and checks the height (see Characters).
+## Scene graph and layout
 
-**Fact sources.** Every fact has one of three origins: `sources` (paragraph IDs from an indexed book), `inferred: true` with a reason, or `source: "reader"` for facts the user supplies from memory or corrects in the chat. Stand-in models are recorded as inferred, for example "harpsichord shown with piano model".
+Claude writes `scene.json` with relations ("chairs around the table"); our layout code turns them into exact positions. Claude never does geometry. Layout is deterministic: the same `scene.json` always gives the same world, including seeded scattering.
+
+**Three kinds of space**
+
+| Kind | What it is | Phase |
+| --- | --- | --- |
+| `room` | One interior: `type` (conference-room, classroom, office, hall, kitchen, bedroom, library, temple-hall…) with default size and ceiling height, `shape` (rectangle, long, L, double-height), optional columns and stairs | 1 |
+| `building` | Several rooms connected by corridors and doors, laid out as a floor plan (a room graph) | 2 |
+| `exterior` | A limited walkable outdoor area with natural edges and a backdrop beyond; can contain buildings and plots | 3–4 |
+
+**Room graph (buildings)**
+
+```json
+"building": {
+  "rooms": [
+    { "id": "class-a", "type": "classroom", "size": [9, 7] },
+    { "id": "class-b", "type": "classroom", "size": [9, 7] },
+    { "id": "hall",    "type": "corridor",  "size": [24, 3] },
+    { "id": "stairs",  "type": "stairwell", "size": [4, 6] }
+  ],
+  "connections": [
+    { "from": "class-a", "to": "hall", "via": "door" },
+    { "from": "class-b", "to": "hall", "via": "door" },
+    { "from": "hall", "to": "stairs", "via": "opening" }
+  ]
+}
+```
+
+The floor-plan solver places rooms on a grid so connected rooms share a wall, cuts doors where they connect, and rejects overlaps.
+
+**Exteriors: limited worlds**
+
+- `walkable`: shape and size, only as big as the scene needs (e.g. 30 × 30 m temple courtyard).
+- `edge`: what visibly stops the reader (garden wall, hedge, fence, water, rocks, tree line, buildings). Everything outside is blocked in the collision grid; the edge always runs along the whole boundary, so there are no invisible walls.
+- `vista`: what's seen beyond (mountains, countryside, town, forest, sea).
+- Three rings: walkable area in full detail with collision; near view in low detail without collision (instanced); far backdrop of sky dome, distant silhouettes and light fog covering all 360°.
+- Villages (phase 4) add `plots` along a `path` or street, each holding a generated building, plus terrain height, a river and fields.
+
+**Relations**
+
+| Relation | Meaning |
+| --- | --- |
+| `against` | Back flush with a wall or the edge |
+| `leftOf` / `rightOf` | Beside another object, same facing |
+| `near` | First free spot around another object |
+| `on` | On another object's top surface |
+| `facing` | Turned toward an object or zone |
+| `at` | At a named zone (door, window, centre, entrance) |
+| `around` | N items evenly around an object (chairs around a table) |
+| `row` | N items evenly in a line (lockers along a wall) |
+| `grid` | Items in rows and columns (classroom desks) |
+| `along` | Following a path, wall or river (lanterns along a path) |
+| `under` | Beneath something (bench under a tree) |
+| `scatter` | Seeded random placement in an area (flowers, rocks, trees) |
+
+**Parametric sizing.** Some items size themselves from the brief: `seats: 12` sets a table's length; `capacity: 30` sets a classroom's size and desk grid. Overlap resolution, the walking-path clearance (1.0 m) and the floor-space limit (35% for rooms) apply everywhere.
 
 ## World compiler and runtime
 
-The agent writes `scene.json`; `build_world` resolves it into a self-contained world folder. The runtime is a fixed set of ES modules copied into every world, so worlds differ only in data. No bundler, no CDN.
+`build_world` validates `scene.json`, resolves the layout, computes cameras, and writes a self-contained world folder: our runtime modules, three.js, the resolved positions, the brief, and only the models the world uses. The visitor's browser assembles and draws the world when the link opens. No bundler, no CDN for code.
 
-**Scene graph** (`scene.json`)
+**Steps** (`packages/compiler/`)
 
-```json
-{
-  "room": { "size": [8, 3.4, 6.5], "walls": "wallpaper-dark-green", "floor": "boards",
-            "openings": [{ "wall": "north", "kind": "window", "count": 2 }, { "wall": "south", "kind": "door" }] },
-  "objects": [
-    { "id": "fireplace", "asset": "fireplace", "against": "east" },
-    { "id": "armchair-holmes", "asset": "armchair", "leftOf": "fireplace", "facing": "center" },
-    { "id": "table", "asset": "side-table", "near": "armchair-holmes" },
-    { "id": "letter", "asset": "paper-sheet", "tint": "#f2c4c9", "on": "table", "canonRef": "props.letter" }
-  ],
-  "characters": [{ "id": "king", "body": "knight", "clip": "Idle", "t": 0.4, "scale": 1.12,
-                   "tints": { "cloak": "#1f2a5a" }, "accessories": ["mask", "cloak"],
-                   "at": "door", "facing": "armchair-holmes", "canonRef": "characters.king" },
-                 { "id": "nana", "body": "dog", "clip": "Idle", "scale": 1.4, "tints": { "body": "#1e1c1a" },
-                   "at": "center", "facing": "door", "canonRef": "characters.nana" }],
-  "lights": { "preset": "gaslit-night", "sources": [{ "kind": "gas-lamp", "against": "west" }, { "kind": "fire", "in": "fireplace" }] },
-  "hero": { "behind": "armchair-watson", "lookAt": "door", "fov": 50 }
-}
-```
+1. Validate `scene.json` (Zod); unknown asset names fail with the closest catalogue matches.
+2. `floorplan.ts` (buildings): place rooms from the room graph, cut doors.
+3. `layout.ts`: resolve relations into positions, nudge overlaps apart, keep walking paths clear, seeded scatter.
+4. `terrain.ts` (exteriors): ground mesh with gentle height, paths, water; collision grid with the walkable boundary.
+5. `cameras.ts`: spawn, hero (several candidates scored for showing the brief's mustShow items with nothing large in the foreground), two orbit views, one walk view.
+6. Write the world folder; built on the worker, uploaded to `worlds/<sceneId>/` and served from the CDN.
 
-**`build_world` steps** (`packages/compiler/`)
-
-1. Validate `scene.json` (Zod). Unknown asset names fail with the closest catalogue matches.
-2. `layout.ts`: resolve `against`, `leftOf`/`rightOf`, `near`, `on`, `facing` into positions from each asset's bounding box; nudge overlaps apart. Deterministic, so the same input always gives the same room.
-3. `cameras.ts`: compute the spawn, hero, two orbit views and one walk view. The hero camera is chosen from candidate spots at eye height (1.6 m): spots with anything within 1.5 m, or a character in the near third of the view, are dropped; the rest are scored on the brief (`behind` an object or `from` a landmark), on characters in frame facing the camera (a back costs more the nearer it is), and on canon key items being in frame. A spot where a character's back is the closest thing in view is rejected.
-4. Write the world folder: runtime modules, `scene.resolved.json`, `canon.json`, and copies of the models it uses.
-
-**World folder** (built on the worker's disk, then uploaded to object storage as `worlds/<sceneId>/` and served from the CDN)
+**World folder**
 
 ```text
 index.html            canvas, #start (disabled while loading), caption
 world.js              entry: loads scene.resolved.json, boots the runtime
-scene.resolved.json   canon.json
+scene.resolved.json   brief.json
 runtime/
-  boot.js             renderer, frame loop, tick counter, phase 'loading' -> 'explore'
-  room.js             procedural walls, floor, ceiling, windows, door
-  props.js            places catalogue models from resolved transforms
-  characters.js       freezes rigs, applies tints, attaches accessories
-  lighting.js         presets: gaslit-night, candlelit, overcast-day; each adds a soft fill from the hero
-                      camera's side and a gentle light in front of every character's face
+  boot.js             renderer, frame loop, tick, phase 'loading' -> 'explore'
+  rooms.js            procedural walls, floors, ceilings, windows, doors, stairs
+  terrain.js          ground, paths, water, near-view ring, sky dome, backdrop, fog
+  props.js            places catalogue and generated models
+  animals.js          freezes animal rigs, applies tints
+  lighting.js         presets: day (morning, noon, overcast, golden-hour), evening, night
+  style.js            palette materials, ambient occlusion, soft shadows, optional outlines
   controls.js         pointer-lock WASD + mouse look; touch joystick + drag look
-  collision.js        2D occupancy grid from object footprints; slide along walls
+  collision.js        2D occupancy grid; walkable boundary for exteriors
   views.js            named cameras for screenshots
-  hotspots.js         look-at outline (a thin warm rim on the thing itself) + citation card for objects with canonRef
+  hotspots.js         look-at highlight (subtle outline) + label card for brief items
   selftests.js        checks listed under Verification
   hook.js             window.__world
-vendor/               three.module.min.js, GLTFLoader.js, SkeletonUtils.js
-models/               only the .glb files this scene uses
-verification.md       written from the latest playtest report
+vendor/               three.module.min.js, GLTFLoader.js, SkeletonUtils.js, postprocessing addons
+models/               only the .glb files this world uses
+verification.md       written from the latest test report
 ```
 
-**Test hook**
+**Test hook**: `window.__world` exposes `getState()` (phase, tick, player position, view), `getStats()` (fps, draw calls, triangles), `setView(name)`, `start()` and `runSelfTests()`, for the headless test.
 
-```js
-window.__world = Object.freeze({
-  getState: () => ({ phase: world.phase, tick: world.tick,
-                     player: { x: cam.position.x, z: cam.position.z }, view: world.view }),
-  getStats: () => ({ fps: world.fps, drawCalls: renderer.info.render.calls,
-                     triangles: renderer.info.render.triangles }),
-  setView: (name) => views.set(name),      // 'hero' | 'orbit-1' | 'orbit-2' | 'walk' | 'spawn'
-  start: () => world.start(),
-  runSelfTests: () => selfTests.run(world), // { checkName: { pass, detail } }
-});
-```
+## Style: clean stylized
 
-**Asset catalogue** (`packages/assets/catalog.json`). About 40 furniture and prop models for 19th-century interiors, plus characters and animals. Each entry has name, category, aliases, tags, real-world size in metres, licence and source URL. Example: `desk` has aliases "writing desk, worktable, workbench, drafting table, bureau".
+The look is an architect's model: simple shapes, a calm consistent palette, soft light and shadow. It's reliable with free assets and avoids the toy or Minecraft feel because everything is treated the same way.
 
-`npm run assets:pull` builds it once; the results are stored in our own asset storage so it never has to run on workers or in Docker builds:
+- **Palettes per theme** (`palettes/<theme>.json`): every model's materials are replaced with palette-matched, mostly flat materials with soft roughness, so pieces from different packs look like one set. Accent colours are allowed per scene through `tints`.
+- **Lighting**: soft shadows, ambient occlusion, gentle tone mapping. Day presets bring sunlight through windows plus sky fill; every preset has a soft fill so nothing important is near-black.
+- **Sky**: a smooth gradient sky dome with optional soft clouds, no photographic sky images. Window views and outdoor backdrops use simple silhouettes (city skyline, hills, mountains, trees).
+- **Outlines**: optional thin edge lines for a drawn look, off by default.
+- **Proportions**: real-world scale everywhere; no chunky, oversized or rounded toy proportions. Models that look toy-like even after palette treatment are tagged `stylized-toy` and not offered.
+- **Themes**: `modern-office`, `school`, `japanese-traditional`, `nature`, `generic`. Each theme has its own palette and asset filter.
 
-| Source | How it's pulled |
-| --- | --- |
-| Kenney Furniture Kit (CC0) | Downloaded manually once into `vendor-downloads/` (gitignored), because the site's link can't be scripted; `assets:pull` unpacks it and prints the kenney.nl link if the zip is missing |
-| Quaternius furniture (CC0) | OBJ converted to GLB with `obj2gltf` (setup only). The pack ships grey, so colours come from `packages/assets/palettes/quaternius.json`, mapped by material name; unknown material names fail the pull |
-| KayKit Adventurers (CC0) | Rigged character bodies, downloaded directly |
-| Quaternius animated animals (CC0) | Three OpenGameArt packs: Farm Animals (ships `License.txt`), Animal Pack Vol.2 and the 5-animal pack (CC0 declared on their OpenGameArt pages, recorded as the licence evidence). FBX only, so converted with `fbx2gltf` (setup only); animals without colours get them from `packages/assets/palettes/quaternius-animals.json`. Dog, pug, cat, wolf, fox, bird, eagle, horse, cow, pig, sheep |
-| Generated by us | Fireplace (with an opening for the fire), paper sheet, mantel clock, written with `@gltf-transform/core` (setup only) |
+## Assets
 
-Every model is checked after the pull: it has materials and colours (no "everything is the same grey"), and it's normalised to real size with its pivot at the bottom centre. Material names are kept so `tints` in `scene.json` can recolour them per scene.
+**Catalogue** (`packages/assets/catalog.json`). Every model has name, category, theme tags, aliases, real-world size in metres (pivot at bottom centre), source URL, licence and licence evidence. `npm run assets:pull` builds it once; results live in our own asset storage, never pulled on workers.
 
-**Real-world scale.** Characters 1.70–1.80 m tall before any scene scale; armchair \~0.9 m, sofa \~0.85 × 2.0 m, fireplace \~1.2 m, side table \~0.6 m. Default sitting room 8 × 6.5 m with a 3.4 m ceiling; layout keeps 1.0 m clear around the walking path and 0.6 m between pieces, and warns if furniture covers more than 35% of the floor.
+**Two kinds of asset**
 
-**When an asset is missing**
+1. **Catalogue models** from CC0 packs, recoloured by the theme palette.
+2. **Procedural generators** (`generate.ts`) for things that must fit exact sizes or that free packs don't cover well. These are our own code and CC0.
 
-1. Unknown name in `scene.json`: `build_world` refuses and suggests the closest names. Nothing is guessed.
-2. Object not in the catalogue: Claude uses a stand-in from the same category, a simple placeholder shape for small important props, or leaves minor items out. Stand-ins and omissions are recorded in the canon as inferred.
-3. A `key` or `mustShow` item can't be silently dropped: the canon self-test fails until it's shown or the user agrees.
-4. Every stand-in, placeholder and omission is logged to a `missing_assets` table, so the catalogue grows where readers ask.
+**Per phase**
 
-## Characters and animals
+| Phase | Catalogue (CC0) | Generated by us |
+| --- | --- | --- |
+| 1 Conference room | Office chairs, plants, credenza, lamps, small props (Kenney, Quaternius) | Conference table sized by `seats`, wall screen, whiteboard, glass partition, ceiling light panels, carpet |
+| 2 School | Bookshelves, teacher's desk, chairs, clocks, plants | Student desk + chair sets for `grid`, blackboard, lockers, cubbies, staircase, corridor elements |
+| 3 Japanese temple | Pine and maple trees, rocks, shrubs (Quaternius and Kenney nature packs) | Temple architecture (raised floor, posts, curved hip-and-gable roof with deep eaves, engawa veranda, shoji), torii gate, stone lanterns, water basin, gravel courtyard, stepping stones |
+| 4 Japanese village | More trees, bamboo, crops, fences | Village houses with varied parameters (size, roof, veranda, fence), small shrine, wooden bridge, rice-field terraces, river banks |
 
-Every character and animal is a rigged model, sampled at one frame of one animation clip and never updated again. People aren't individual models: a few generic bodies are dressed per character with colours, height and accessories, so any human in any book can be made.
+**Licence rule.** A model is used only with evidence: a licence file in the download, or the author's CC0 declaration on the download page saved as text in `licenses/<source>/<pack>.txt` with URL and date checked. `assets:pull` refuses anything without it.
 
-```js
-import * as THREE from '../vendor/three.module.min.js';
-import { clone } from '../vendor/SkeletonUtils.js';
+**Setup-only tools**: `obj2gltf`, `fbx2gltf`, `@gltf-transform/core` (write, inspect and normalise GLB). Never shipped in the service.
 
-export function freezeRig(gltf, { clip = 'Idle', t = 0.4 }) {
-  const body = clone(gltf.scene);                     // own skeleton per character
-  const mixer = new THREE.AnimationMixer(body);
-  const anim = THREE.AnimationClip.findByName(gltf.animations, clip);
-  mixer.clipAction(anim).play();
-  mixer.setTime(t * anim.duration);                   // sample one frame
-  body.updateMatrixWorld(true);                       // never update the mixer again
-  return body;
-}
-```
+**Missing assets.** Unknown names in `scene.json` are refused with suggestions. Things the catalogue can't provide get a stand-in from the same category or a placeholder shape, and are recorded in the brief as inferred. A `mustShow` item can't be silently dropped. Every stand-in is logged to `missing_assets`, so the catalogue grows where users ask.
 
-**Adult proportions.** KayKit bodies are chibi-style (head about a third of body height), which reads as babies. Two options were compared in M1 on the same 221B hero shot:
+## Animals
 
-1. **KayKit with bone scaling (chosen):** after posing, Head bone scaled to 0.6; spine and leg bones lengthened 1.2; shoulders and upper arms 0.9; then re-normalised to 1.70–1.80 m. Values live in a per-body `proportions` preset in `catalog.json`. Head ratio ≈ 0.32, so the `headRatio` self-test is a guard at 0.36 rather than an adult target.
-2. A CC0 pack with adult proportions (the Quaternius Universal Animation Library mannequin, ≈ 0.16): rejected because the faceless mannequins look like droids.
-
-Either way, characters are scaled non-uniformly for a slimmer build (width and depth 0.85, height 1.0), and `scale` in `scene.json` is an extra multiplier ("very tall" = 1.08).
-
-**Children and teens.** `ageGroup` picks the base height and proportions from the body's catalogue entry: adult 1.75 m with the adult preset, teen 1.6 m with the adult preset, child 1.25 m with a lighter child preset (head 0.75, about 0.8; spine and legs ×1.1, since a child's head is relatively bigger). Heights in the world must stay inside the group: child 1.00–1.45 m, teen 1.45–1.75 m, adult 1.55–1.95 m; `build_world` refuses a `scale` that leaves the range and says which range works.
-
-**Readable in dim rooms.** Dark tints (clothes, coats, cloaks, a black dog) are lifted to a minimum perceptual lightness (`tintFloor` in the body's catalogue entry: 0.25 for people, 0.2 for animals); a mask the canon calls black stays black.
-
-**Matching the canon**
-
-- **Body:** chosen by build from the available bodies.
-- **Pose:** a clip and a time (`Idle`, `Cheer`, `Block` held mid-motion give standing, arms-up and gesturing poses).
-- **Colours:** named materials tinted to the canon's clothing.
-- **Accessories:** procedural meshes attached to bones (mask, hat, cloak, coat, cane, book, letter, glasses), found with our own bone-name lookup. The frock `coat` adds the flared skirt from waist to knees; the tinted body and arms are its bodice and sleeves.
-- **Clothing from the canon must show:** `build_world` warns when a character's canon mentions clothing (coat, cloak, mask, hat, glasses, cane) that isn't on the figure, ignoring things carried ("carries a hat in his hand").
-- **Unusual characters:** a giant is a bigger body; a ghost is a pale, semi-transparent one (`"ghost": true` on the character). Anything else is noted as not shown.
-
-**Animals.** Quaternius animals use the same `freezeRig`, `scale` and `tints`, so one dog model can be a small terrier or a huge black hound. They go in the `characters` list of `scene.json` with `"body": "dog"` and the same relations (`at`, `near`, `facing`); a clip can be named short (`"Idle"` finds `"DogArmature|Idle"`). The catalogue's `animal` category has aliases (dog: hound, terrier, mastiff, spaniel; horse: mare, stallion, pony, cab horse; bird: crow, raven, parrot) and each animal's real size. `scale` stays within 0.7–1.3 of that size unless a canon fact for the animal says it's big or small ("a very large dog"), which `animalSize` then allows.
+The only living things in v1. Rigged CC0 animal models (Quaternius farm and wildlife packs, converted with `fbx2gltf`) are frozen at one frame of one clip and never updated, using `freezeRig`. `scale` and `tints` let one model cover several breeds (a dog model as a small terrier or a large mountain dog). Animals sit in a scene's `animals` list with the usual relations (`at`, `near`, `facing`, `scatter` for a flock or koi). They're added only when the brief asks for them or the place obviously has them (koi in a temple pond). `animalSize` checks each stays within ±30% of its catalogue size unless the brief says otherwise.
 
 ## Verification
 
-`test_world` is our own headless playtest (`packages/qa/playtest.ts`, Playwright + Chromium with SwiftShader). It returns one pass/fail report; the agent fixes `scene.json` and rebuilds on failure, up to 3 rounds, then tells the user what still fails.
-
-**What `test_world` does**
-
-1. Serves the world folder on a local port and opens it at 1280×720.
-2. Waits until `phase` leaves `'loading'` (20 s timeout), clicks `#start`.
-3. Records console errors, page errors and failed requests.
-4. Calls `setView` for `hero`, `orbit-1`, `orbit-2` and saves a screenshot of each.
-5. From `spawn`, holds W for 1.5 s, checks the player moved more than 0.5 m, saves `walk.png`.
-6. Runs `runSelfTests()` and reads `getStats()`.
-7. Writes `qa/report.json` and `verification.md`; sets the hero screenshot as `hero.png`.
+`test_world` is our headless playtest (`packages/qa/playtest.ts`, Playwright + Chromium). It serves the world, waits for loading, presses start, takes hero, orbit and walk screenshots, walks from spawn, runs the self-tests and writes `qa/report.json` and `verification.md`. A world fails if any required self-test fails or didn't run. Claude gets the report and the hero screenshot; on failure it fixes `scene.json`, up to 3 rounds.
 
 **Self-tests**
 
-| Check | How | Fails when |
+| Check | Applies to | Fails when |
 | --- | --- | --- |
-| `canon.<item>` | Each `key` prop and `mustShow` accessory exists and a raycast from the hero camera hits it | Something the book requires is missing or hidden |
-| `grounded` | A ray down from each object's base finds a surface within 2 cm | Anything floats or sinks |
-| `noOverlap` | Solid objects' boxes overlap less than 2 cm; nothing pokes through walls | Furniture clips into furniture or walls |
-| `walkable` | Flood fill on the collision grid from spawn reaches the door and every character | The reader is boxed in |
-| `floorSpace` | Furniture footprint ≤ 35% of floor area | The room feels cramped |
-| `characterHeight` | Every person inside their age group's range in the world: child 1.00–1.45 m, teen 1.45–1.75 m, adult 1.55–1.95 m | Characters are giants or toys |
-| `headRatio` | Head height (vertices the Head bone drives) ÷ total height ≤ 0.36 for teens and adults, ≤ 0.42 for children: a guard against toddler proportions (raw KayKit ≈ 0.48; adult preset ≈ 0.32; child preset ≈ 0.38–0.42) | Characters look like babies |
-| `animalSize` | Each animal within ±30% of its catalogue size, unless the canon says otherwise | A dog the size of a horse by accident |
-| `heroClearance` | No character or furniture within 1.5 m of the hero camera; FOV 60 | The hero shot is the back of someone's head |
-| `heroFacing` | Of the characters and furniture in the hero shot, the closest is not a character's back | The reader sees a back instead of a face |
-| `heroBrightness` | The hero shot as rendered: mean luminance 0.08–0.80, and each character's silhouette (masked) at least 0.10 | The scene is too dark to read, or a character is a black shape |
-| `budgets` | Draw calls < 100, triangles < 300k | Too heavy for phones |
-| `noErrors` | No console or page errors, no failed model loads | Anything broken |
+| `brief.<item>` | all | A mustShow item is missing or not visible from the hero camera |
+| `briefCounts` | all | A count in the brief doesn't match (11 chairs instead of 12) |
+| `grounded` | all | Anything floats or sinks (> 2 cm) |
+| `noOverlap` | all | Solid objects overlap or poke through walls (> 2 cm) |
+| `walkable` | all | From spawn, the reader can't reach every room, door or area that matters |
+| `floorSpace` | rooms | Furniture covers more than 35% of the floor |
+| `heroBrightness` | all | The hero shot is too dark or blown out, or a mustShow item is near-black |
+| `heroClearance` | all | Something large fills the near third of the hero shot |
+| `roomsConnected` | buildings | A room can't be reached through doors, a door doesn't line up with an opening, or rooms overlap |
+| `containment` | exteriors | The reader can leave the walkable area |
+| `edgeVisible` | exteriors | A stretch of boundary has no visible edge object (an invisible wall) |
+| `noVoid` | exteriors, windows | Any view shows empty space instead of sky or scenery |
+| `animalSize` | animals | An animal is far from its real size without the brief asking |
+| `budgets` | all | Draw calls or triangles over the phone budget (rooms 100 / 300k; exteriors 200 / 600k) |
+| `noErrors` | all | Any script error or failed model load |
 
-The agent also looks at the three screenshots against the canon (is it the right room, is it too empty, is the lighting right) before calling the world done. Real phone performance and whether a reader feels the scene is right stay unverified, and `verification.md` says so.
+Claude also looks at the hero screenshot against the brief (right place, right mood, not empty) before publishing.
 
-**Test gallery.** `npm run gallery` builds and tests every scene in `examples/`, then writes `gallery/index.html`: each scene's hero screenshot, pass/fail for every self-test, and the missing-assets list. Each passing scene's resolved layout is saved as a snapshot, and the gallery flags any scene whose layout or results changed since the last run. Starting set: 221B, Miss Havisham's room (Great Expectations), Scrooge's chambers with Marley's ghost (A Christmas Carol), Harker's dinner with the Count (Dracula), the Bennets' drawing room (Pride and Prejudice), the red-room (Jane Eyre), and the Darling nursery with Nana the dog (Peter Pan).
+**Gallery.** `npm run gallery` builds and tests every scene in `examples/` into `gallery/index.html`: hero shot, orbit view, the brief checklist to tick by eye, test results, missing assets, and a flag when a scene's layout or results changed since the last run.
+
+## OpenGame as a reference
+
+All code is written by us. [OpenGame](https://github.com/nexu-io/opengame) (commit `7dd267f`) is our reference and example: read its code to see how it solves a problem, then write our own version. Keep a local copy in `reference/opengame` (gitignored); don't import from it or paste its files in. If a sizeable piece is ever copied, keep its Apache-2.0 notice and list it in `NOTICE`.
+
+| When building | Look at in OpenGame |
+| --- | --- |
+| The `window.__world` hook and loading phase | `shared/game-contract.ts`, `templates/game-kits/coop-3d/client.js` |
+| `test_world`: start, scripted inputs, screenshots, self-tests | `game-projects.ts` (playtest, `startGameBrowserPage`, `waitForGameReady`) |
+| Reading model sizes, bones and clips | `scripts/game-glb-inspect.mjs` |
+| Shrinking and optimising GLB files | `gateway/glb-optimize.ts` |
+| Tool descriptions and guides written for an agent | `shared/game-tools.ts`, `skills/openmotion-game/` |
+| 3D textures and stylisation advice | `skills/openmotion-game/references/game-textures.md`, `game-stylization.md` |
 
 ## Infrastructure, repo and stack
 
-Three moving parts: one Postgres (data and job queue), one storage bucket behind a CDN, and one Docker image that runs as either the MCP server or a worker. No AI provider.
+Three moving parts: one Postgres (data and job queue), one storage bucket behind a CDN, and one Docker image that runs as the MCP server or a worker. No AI provider. Slow tools (`build_world`, `test_world`) queue a job for a worker and wait within their time limit.
 
-**Deployment**
-
-| Piece | What it runs | v1 size |
+| Piece | What it runs | Size to start |
 | --- | --- | --- |
-| MCP server | Hono on Node: the `/mcp` endpoint, key checks, quotas, the live progress pages | 1 small instance |
-| Worker | Same image with Chromium; runs book indexing, `build_world` and `test_world` jobs from the queue | 1–2 instances, 4 vCPU / 8 GB each (headless 3D rendering is CPU-heavy) |
-| Postgres 16 (managed) | Books, chunks, scenes, keys, usage, and the job queue (`pg-boss`) | Smallest managed tier |
-| Object storage + CDN | Cloudflare R2, public at `worlds.<domain>` | Pay per GB stored |
-
-Slow tools (`open_book` on a new book, `build_world`, `test_world`) put a job on the queue and wait for it within their time limit, so the MCP server stays responsive while workers do the heavy lifting.
+| MCP server | Hono on Node: `/mcp`, keys, quotas, live progress pages | 1 small instance |
+| Worker | Same image with Chromium: builds and tests | 1–2 instances, 4 vCPU / 8 GB |
+| Postgres 16 | Scenes, briefs, keys, usage, missing assets, job queue (`pg-boss`) | Smallest managed tier |
+| Object storage + CDN | Cloudflare R2, public at `worlds.<domain>` | Pay per GB |
 
 **Repo**
 
 ```text
-opennovel/
+worldgen/   (repo name follows the product rename)
 ├─ apps/
 │  ├─ mcp/        server.ts, tools/*.ts, instructions.md, auth.ts, quota.ts, live-page.ts
-│  └─ worker/     main.ts, jobs/index-book.ts, jobs/build.ts, jobs/test.ts
+│  └─ worker/     main.ts, jobs/build.ts, jobs/test.ts
 ├─ packages/
-│  ├─ schema/     canon.ts, scene.ts (Zod)
-│  ├─ library/    gutendex.ts, epub.ts, normalize.ts, embed.ts, search.ts (hybrid, Postgres)
+│  ├─ schema/     brief.ts, scene.ts (Zod)
 │  ├─ assets/     catalog.json, palettes/, pull.ts, generate.ts, inspect.ts, search.ts
-│  ├─ compiler/   layout.ts, cameras.ts, build.ts
+│  ├─ compiler/   floorplan.ts, layout.ts, terrain.ts, cameras.ts, build.ts
 │  ├─ runtime/    browser modules + vendor/ (three.js) copied into every world
 │  ├─ qa/         playtest.ts, selftests.ts, gallery.ts
 │  └─ storage/    r2.ts
-├─ guides/        workflow.md, canon.md, room-layout.md, fixing-tests.md (served by get_guide)
-├─ db/migrations/
-├─ examples/      public-domain test scenes (scene.json + canon.json each)
-├─ private-examples/   gitignored; copyrighted test scenes, never published
-├─ vendor-downloads/   gitignored; the manually downloaded Kenney zip
-├─ gallery/       generated test gallery
-├─ docs/          ARCHITECTURE.md (this document), m2-results.md
-├─ docker-compose.yml   local Postgres 16 with pgvector
+├─ guides/        workflow, brief, interior-layout, multi-room-layout, exterior-layout, style, fixing-tests
+├─ examples/      gallery scenes (brief.json + scene.json each)
+├─ licenses/      licence evidence per asset pack
+├─ vendor-downloads/   gitignored; manually downloaded packs
+├─ reference/     gitignored; OpenGame clone for reading
+├─ gallery/       generated
+├─ docs/          ARCHITECTURE.md, phase results
+├─ docker-compose.yml   local Postgres 16
 └─ Dockerfile     FROM mcr.microsoft.com/playwright; CMD mcp | worker
 ```
 
-**Stack** (latest versions on npm, 2026-11-29)
+**Stack**
 
 | Area | Choice | Version |
 | --- | --- | --- |
@@ -412,98 +321,76 @@ opennovel/
 | MCP | `@modelcontextprotocol/server`, Streamable HTTP | 2.4.0 |
 | HTTP | `hono` + `@hono/node-server` | 4.13.23, 2.1.11 |
 | Validation | `zod` | 4.6.7 |
-| Database | PostgreSQL + `pg`, with `pgvector` and `pg_trgm` extensions | 16, 8.23.1 |
-| Embeddings (local, no API) | `@huggingface/transformers` with `Xenova/bge-small-en-v1.5` | 4.3.2 |
-| Job queue | `pg-boss` | 12.40.0 |
+| Database and queue | PostgreSQL + `pg` + `pg_trgm` (asset search), `pg-boss` | 16, 8.23.1, 12.40.0 |
 | Storage | Cloudflare R2 via `@aws-sdk/client-s3` | 3.1179.0 |
-| EPUB | `jszip`, `fast-xml-parser` | 3.10.2, 5.12.1 |
-| 3D runtime | three.js r183 (vendored ES modules) | 0.183.2 |
+| 3D runtime | three.js r183 (vendored ES modules, incl. post-processing addons for AO and outlines) | 0.183.2 |
 | Headless tests | `playwright` + Chromium | 1.65.1 |
 | Logs | `pino` | 10.4.0 |
-| Setup only: OBJ → GLB | `obj2gltf` | latest at setup |
-| Setup only: write and inspect GLB | `@gltf-transform/core` | latest at setup |
-| Setup only: FBX → GLB (animals) | `fbx2gltf` (FBX2glTF, BSD-3) | 0.9.7 |
-| Assets | KayKit, Kenney, Quaternius (incl. animals) | CC0 |
+| Setup only | `obj2gltf`, `fbx2gltf`, `@gltf-transform/core` | latest at setup |
+| Assets | Kenney, Quaternius and other CC0 packs + our generators | CC0 |
 
-## What it costs to run
+Removed with the pivot: Gutendex, EPUB parsing, pgvector, local embeddings.
 
-The AI cost is gone: each user's own Claude plan pays for the thinking. We pay only for machines and storage.
+## Costs and licences
 
-| Paid part | Grows with | Cap in v1 |
-| --- | --- | --- |
-| Worker machines (Chromium builds and tests, book indexing) | Builds per hour | 1–2 workers; jobs queue when busy; daily build quota per user |
-| MCP server instance | Fixed | One small instance |
-| Managed Postgres | Books indexed, scenes stored | Smallest tier |
-| R2 storage for worlds | Worlds kept | A world is a few MB; R2 doesn't charge for downloads |
-| Domain and TLS | Fixed | One domain |
+**Costs.** Each user's Claude plan pays for the thinking; we pay only for machines and storage: workers (the main cost, scaling with builds per hour, capped by queueing and per-user daily quotas), one small MCP instance, smallest managed Postgres, R2 storage (a world is a few MB; R2 doesn't charge for downloads), domain and TLS. Users need a Claude plan with custom connectors; all plans have them (Free allows one). Invite-only and free during the phases while we measure server cost per world.
 
-Still free: Gutendex and Gutenberg downloads (each book fetched once), CC0 assets, three.js and every library.
-
-**What users need:** a Claude plan with custom connectors. All plans have them; Free allows one custom connector. Each build uses some of the user's Claude usage, and the screenshots `test_world` returns count toward it.
-
-**Who pays us in v1:** nobody. Invite-only keys with a daily build quota while we measure server cost per scene.
-
-## Licences and copyright
-
-- All code is ours; the libraries we use are MIT or similar permissive licences.
-- Every model is CC0 (KayKit, Kenney, Quaternius) or generated by us. `catalog.json` records source and licence for each anyway.
-- The service only indexes public-domain books from Project Gutenberg. The repo, examples and published worlds never contain copyrighted text.
-- Copyrighted books (for example Harry Potter) may be used only for private local tests: hand-written scenes in `private-examples/` (gitignored), facts paraphrased from memory with `source: "reader"`, no quoted text, never published, never in demos or marketing.
-- Not legal advice; get a lawyer before anything commercial involving copyrighted books.
+**Licences.** All code is ours; libraries are MIT or similar. Every model is CC0 with recorded evidence, or generated by us. Worlds are original; a user asking for a real copyrighted place or branded design gets a generic version ("a Japanese temple", not a replica of a specific trademarked building's signage or logos). Not legal advice.
 
 ## Build plan
 
-Four milestones, riskiest first. Each ends with checks that must pass.
+One phase at a time, in increasing difficulty. Each phase ends with gallery scenes and a stop for review of hero shots and orbit views; the next phase starts only after approval. No commits without the owner's OK.
 
-**M1 — one hand-made world, locally**
+**Phase 0 — pivot cleanup**
 
-Runtime, compiler and playtest with a hand-written `scene.json` for 221B. No server, no Claude.
+- [ ] Owner approves archiving the current state on `archive/opennovel-books`.
+- [ ] Removed from main: Gutendex, EPUB parsing, embeddings, pgvector, book tools, canon, all human characters (KayKit bodies, proportions, clothing, headRatio, characterHeight, ageGroup, ghosts) and book examples. `freezeRig`, animals and `animalSize` stay.
+- [ ] Brief schema, `save_brief`, the 8 tools, new guides and server instructions.
+- [ ] Style system: theme palettes, material overrides, AO, soft shadows, gradient sky.
+- [ ] Existing self-tests adapted (`brief.<item>`, `briefCounts`); gallery emptied of book scenes.
+- [ ] The connector runs locally and Claude Code can call every tool.
 
-- [ ] `npm run assets:pull` produces the full catalogue: Kenney (manual zip), Quaternius (converted and coloured), KayKit, Quaternius animals, and the generated fireplace, paper sheet and mantel clock. Every model passes the colour and real-size checks.
-- [ ] `build_world` turns `examples/221b-masked-visitor/scene.json` into a world folder that opens from a plain static server and walks on desktop and phone.
-- [ ] `test_world` passes every self-test, including `characterHeight`, `headRatio`, `heroClearance` and `floorSpace`.
-- [ ] Proportions decided: KayKit with bone scaling vs a CC0 adult-proportion pack, chosen from side-by-side hero shots.
-- [ ] A floating lamp makes `grounded` fail; a missing letter makes `canon.props.letter` fail.
-- [ ] `npm run gallery` builds and tests every example scene, including one with an animal.
-- [ ] Five people shown `hero.png` say they'd want to walk in.
+**Phase 1 — office conference room** (one modern interior)
 
-**M2 — the connector, running locally**
+- [ ] Generated: conference table sized by `seats`, wall screen, whiteboard, glass partition, ceiling light panels, carpet. Catalogue: office chairs, plants, credenza, lamps, props, all in the modern-office palette.
+- [ ] Relations `around` and `row`; parametric `seats`.
+- [ ] Day presets and a city window view.
+- [ ] Gallery: "conference room for 12, city view, daytime" and "small meeting room for 4, no windows, evening".
+- [ ] Claude Code builds both from one sentence each with no manual edits; chair counts exact; all self-tests pass; one build completes on a Claude Free account. STOP.
 
-- [ ] Local Postgres 16 with pgvector via `docker compose`; `npm run mcp` and `npm run worker` run as two processes sharing the `pg-boss` queue.
-- [ ] `npm run book:add -- 1661` and `-- 1400` index both books with embeddings. Retrieval test: the right paragraph is in the top 5 for at least 18 of 20 questions with hybrid search (target); keyword-only score recorded for comparison.
-- [ ] All 13 tools served from the local MCP server, with the size limits enforced in code.
-- [ ] Connected to Claude Code at `http://localhost:3001/mcp`, and to claude.ai through a temporary HTTPS tunnel with the key in request headers. Claude builds 221B from "Show me the moment the King of Bohemia arrives at Baker Street" with no help.
-- [ ] Five runs measured in `docs/m2-results.md`: tool calls, time per tool (especially `test_world`), rounds, which canon facts were visible, missing assets.
-- [ ] One full build completes on a Claude Free account without hitting the usage limit; if not, move more work into `research_scene` and `build_world`, shrink the screenshot, retest.
-- [ ] No tool call takes longer than 45 s. Published worlds are served locally at `http://localhost:3000/worlds/<sceneId>/` until R2 arrives in M3.
+**Phase 2 — school** (connected rooms)
 
-**M3 — hosted**
+- [ ] Room graph and floor-plan solver; doors cut where rooms connect; walking across rooms.
+- [ ] Generated: student desk sets, blackboard, lockers, cubbies, staircase; relation `grid`; parametric `capacity`.
+- [ ] `roomsConnected` self-test.
+- [ ] Gallery: "a classroom for 30 with a corridor of lockers" and "two classrooms, a corridor and a staircase, schoolyard visible". STOP.
 
-- [ ] Deployed: MCP server, one worker, Postgres, R2; added in claude.ai as a custom connector with an invite key.
-- [ ] The live link shows progress, then the world; works on a phone.
-- [ ] A user over their quota gets a clear message; a worker restart doesn't lose a build.
+**Phase 3 — Japanese temple** (exterior + one interior)
 
-**M4 — v1 done**
+- [ ] Limited outdoor world: walkable area, edges, near view, far backdrop; `containment`, `edgeVisible`, `noVoid`.
+- [ ] Generated temple architecture, torii, stone lanterns, water basin, gravel and stepping stones; CC0 trees and rocks in the japanese-traditional and nature palettes; relations `along`, `under`, `scatter`.
+- [ ] Gallery: "a small Japanese temple courtyard with a torii, stone lanterns and maple trees, autumn afternoon" and the main hall interior. STOP.
 
-- [ ] Ten scenes from at least two books built by invited users with no help from us.
-- [ ] Ten users tried it; we record what they loved, what confused them and where Claude got stuck.
+**Phase 4 — Japanese village** (several buildings + terrain)
+
+- [ ] Plots along a path, varied generated houses, small shrine, river with a wooden bridge, rice-field terraces, gentle terrain, seeded vegetation.
+- [ ] Instancing and simple levels of detail; exterior budgets pass on a real phone.
+- [ ] Gallery: "a small Japanese village with a river, a wooden bridge and rice fields at sunset" and the same village in morning mist. STOP.
+
+**After phase 4 — hosting and first users**
+
+- [ ] Deployed: MCP server, worker, Postgres, R2; added in claude.ai as a custom connector with an invite key; live link works on phones.
+- [ ] Ten invited users build worlds of their own choosing; we record what they asked for, what failed and the missing-assets log.
 
 **Risks**
 
 | Risk | What we do |
 | --- | --- |
-| Quality depends on the user's Claude model | Strong `next` hints and guides; test with smaller models in M2; refuse to publish without passing tests |
-| Too many tool calls feel slow or eat users' limits | Combine steps where M2 shows waste; the live link gives something to watch |
-| A tool call times out in the chat | Every slow tool waits at most 45 s, then returns `running` and is safe to call again |
-| Rooms look empty or generic | Clutter pass in layout and the room-layout guide |
-| Key sharing or abuse | Invite-only keys, daily quotas, per-key concurrency limit |
+| Free CC0 packs don't cover a theme well | Procedural generators for the key pieces of each phase; missing-assets log decides what to build next |
+| Mixed packs look inconsistent | Palette material overrides per theme; drop models that still look toy-like |
+| Japanese architecture looks wrong | Dedicated generator with proportions taken from reference drawings; owner reviews the phase 3 hero shots before phase 4 |
+| Exteriors too heavy for phones | Limited walkable area, instancing, levels of detail, exterior budgets in self-tests |
+| Too many tool calls for Free plans | Generators and parametric items reduce what Claude has to place one by one; measure in every phase |
+| Quality depends on the user's Claude | Strong guides and `next` hints; refuse to publish without passing tests |
 
-**Later, not v1** (each only if users ask for it)
-
-1. ChatGPT: listing in its app directory, so regular users can add it.
-2. Public sign-in with OAuth instead of invite keys.
-3. A REST API with our own AI loop, for apps without an AI chat.
-4. Uploads of the user's own books.
-5. Better characters (cutouts), outdoor scenes, more eras.
-6. Trailer video, social image sizes, billing.
-7. Pre-built popular scenes (221B, Dracula's castle, the Mad Tea-Party) handed out instantly, using almost none of the user's usage.
+**Later** (only if users ask): animated animals, people (with a better character approach than KayKit), more themes (fantasy, sci-fi, medieval), larger open worlds, editing a published world, ChatGPT app listing, a REST API with our own AI loop, billing.

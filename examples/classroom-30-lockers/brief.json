@@ -1,0 +1,54 @@
+{
+  "title": "Classroom for 30 with a corridor of lockers",
+  "space": "building",
+  "theme": "school",
+  "place": {
+    "type": "classroom",
+    "capacity": 30
+  },
+  "timeOfDay": "day",
+  "outside": "schoolyard",
+  "items": [
+    {
+      "id": "corridor",
+      "what": "corridor outside the classroom",
+      "source": "user"
+    },
+    {
+      "id": "lockers",
+      "what": "lockers along the corridor",
+      "source": "user"
+    },
+    {
+      "id": "blackboard",
+      "what": "blackboard at the front",
+      "source": "inferred",
+      "why": "every classroom has one"
+    },
+    {
+      "id": "teacher-desk",
+      "what": "teacher's desk",
+      "source": "inferred",
+      "why": "front of the class"
+    },
+    {
+      "id": "clock",
+      "what": "wall clock",
+      "source": "inferred",
+      "why": "school feel"
+    },
+    {
+      "id": "cubbies",
+      "what": "cubbies at the back",
+      "source": "inferred",
+      "why": "for bags and books"
+    }
+  ],
+  "counts": {
+    "desk-sets": 30
+  },
+  "mood": "bright, orderly",
+  "heroShot": {
+    "looking": "from the back of the class toward the blackboard"
+  }
+}

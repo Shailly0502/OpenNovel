@@ -1,0 +1,108 @@
+{
+  "building": {
+    "height": 3.0,
+    "walls": "plain",
+    "floor": "wood",
+    "rooms": [
+      {
+        "id": "classroom",
+        "type": "classroom",
+        "capacity": 30,
+        "openings": [
+          {
+            "wall": "east",
+            "kind": "window",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "type": "corridor",
+        "size": [
+          14,
+          2.8
+        ],
+        "floor": "tile",
+        "openings": [
+          {
+            "wall": "west",
+            "kind": "door"
+          }
+        ],
+        "briefRef": "corridor"
+      }
+    ],
+    "connections": [
+      {
+        "from": "classroom",
+        "to": "corridor",
+        "via": "door"
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "blackboard",
+      "room": "classroom",
+      "asset": "blackboard",
+      "against": "north",
+      "briefRef": "blackboard"
+    },
+    {
+      "id": "clock",
+      "room": "classroom",
+      "asset": "wall-clock",
+      "against": "north",
+      "briefRef": "clock"
+    },
+    {
+      "id": "teacher-desk",
+      "room": "classroom",
+      "asset": "desk",
+      "rightOf": "blackboard",
+      "briefRef": "teacher-desk"
+    },
+    {
+      "id": "desk",
+      "room": "classroom",
+      "asset": "student-desk",
+      "grid": {},
+      "facing": "blackboard",
+      "briefRef": "desk-sets"
+    },
+    {
+      "id": "cubbies",
+      "room": "classroom",
+      "asset": "cubbies",
+      "against": "south",
+      "size": [
+        2.4,
+        0.4
+      ],
+      "briefRef": "cubbies"
+    },
+    {
+      "id": "lockers",
+      "room": "corridor",
+      "asset": "lockers",
+      "row": "south",
+      "count": 5,
+      "spacing": 0.05,
+      "briefRef": "lockers"
+    }
+  ],
+  "lights": {
+    "preset": "noon",
+    "sources": [
+      {
+        "kind": "ceiling-panels"
+      }
+    ]
+  },
+  "hero": {
+    "room": "classroom",
+    "from": "cubbies",
+    "lookAt": "blackboard"
+  }
+}
