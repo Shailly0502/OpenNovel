@@ -13,8 +13,17 @@
     "resolveJsonModule": true,
     "allowJs": true,
     "checkJs": false,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["apps/**/*.ts", "packages/**/*.ts"],
-  "exclude": ["node_modules", "packages/runtime/**"]
+  "include": [
+    "apps/**/*.ts",
+    "packages/**/*.ts",
+    "db/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "packages/runtime/**"
+  ]
 }

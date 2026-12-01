@@ -12,17 +12,32 @@
     "build:world": "node packages/compiler/build.ts",
     "test:world": "node packages/qa/playtest.ts",
     "typecheck": "tsc --noEmit",
-    "gallery": "node packages/qa/gallery.ts"
+    "gallery": "node packages/qa/gallery.ts",
+    "db:migrate": "node db/migrate.ts",
+    "book:add": "node apps/worker/jobs/index-book.ts",
+    "key:add": "node apps/mcp/auth.ts",
+    "mcp": "node apps/mcp/server.ts",
+    "worker": "node apps/worker/main.ts",
+    "retrieval:test": "node packages/library/retrieval-test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1179.0",
+    "@hono/node-server": "^2.1.11",
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "fast-xml-parser": "^5.12.1",
+    "hono": "^4.13.23",
     "jszip": "3.10.2",
+    "pg": "^8.23.1",
+    "pg-boss": "^12.40.0",
+    "pino": "^10.4.0",
     "playwright": "1.65.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
     "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "fbx2gltf": "^0.9.7-p1",
     "obj2gltf": "^3.2.0",
     "typescript": "~5.9.0"
