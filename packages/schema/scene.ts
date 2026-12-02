@@ -70,6 +70,8 @@ const Opening = z.strictObject({
   // item ("open windows"); either turns each into a `window` object
   open: z.number().min(0).max(1).optional(),
   briefRef: z.string().regex(/^[a-z0-9][a-z0-9-]*$/).optional(),
+  // windows and outside doors: interactive (the user asked); turns each into a `window` / `door` object
+  interact: z.strictObject({ type: z.enum(['toggle', 'pickup', 'slider']), label: z.string().min(2).max(30).optional() }).optional(),
 });
 export type Opening = z.infer<typeof Opening>;
 // The compiler's own fields on an opening: a window object that draws it (`piece`) and its own size.
@@ -99,9 +101,14 @@ const SceneObject = z.strictObject({
   briefRef: BriefRef.optional(),
   count: z.number().int().min(1).max(40).optional(),    // with around / row (or against, for windows): how many copies (ids become <id>-1 … <id>-n)
   spacing: z.number().min(0).max(10).optional(),         // with row: gap between copies in metres (default 0.1)
-  seats: z.number().int().min(1).max(40).optional(),     // parametric tables: sized to seat this many
+  // parametric tables: sized to seat this many. With on + arrangement "atSeats": which seats (1-based) get one.
+  seats: z.union([z.number().int().min(1).max(40), z.array(z.number().int().min(1).max(40)).min(1).max(40)]).optional(),
+  // with on: how copies (count) sit on the surface: row (default), scatter, atSeats (in front of each chair), cluster
+  arrangement: z.enum(['row', 'scatter', 'atSeats', 'cluster']).optional(),
+  anchor: z.enum(['left-end', 'right-end', 'front-edge', 'back-edge', 'center', 'front-left', 'front-right', 'back-left', 'back-right']).optional(),   // cluster: where
   size: z.tuple([z.number().positive(), z.number().positive()]).optional(), // parametric models that take a size
   params: z.record(z.string(), z.union([z.number(), z.string()])).optional(), // named settings (a window's open, a curtain's state)
+  interact: z.strictObject({ type: z.enum(['toggle', 'pickup', 'slider']), label: z.string().min(2).max(30).optional() }).optional(),   // only when the user asked
 });
 
 const SceneAnimal = z.strictObject({
@@ -201,7 +208,9 @@ export const Scene = z.strictObject({
   scene.animals.forEach((a, i) => add(a.id, ['animals', i, 'id']));
 
   // copies made by around / row / grid (and windows with against + count) are real ids too: <id>-1 … <id>-n
-  const copyCount = new Map(scene.objects.filter(o => o.around || o.row || o.grid || (o.against && o.count)).map(o => [o.id, o.grid ? Infinity : o.count ?? Infinity]));
+  const onCopies = (o: (typeof scene.objects)[number]) => !!o.on && (o.count !== undefined || o.arrangement === 'atSeats');
+  const copyCount = new Map(scene.objects.filter(o => o.around || o.row || o.grid || (o.against && o.count) || onCopies(o))
+    .map(o => [o.id, o.grid ? Infinity : o.count ?? (Array.isArray(o.seats) ? o.seats.length : Infinity)]));
   const isCopy = (id: string) => { const m = /^(.+)-(\d+)$/.exec(id); return !!m && copyCount.has(m[1]) && +m[2] >= 1 && +m[2] <= copyCount.get(m[1])!; };
   const ref = (id: string | undefined, path: (string | number)[], allowLandmark = false) => {
     if (id === undefined) return;
@@ -214,8 +223,13 @@ export const Scene = z.strictObject({
   };
 
   // copies made by around / row are named <id>-1 … <id>-n; nothing may point at the base id
-  const copied = new Set(scene.objects.filter(o => o.around || o.row || o.grid).map(o => o.id));
-  scene.objects.forEach(o => { if (o.count && o.around === undefined && o.row === undefined && o.against === undefined) ctx.addIssue({ code: 'custom', path: ['objects', scene.objects.indexOf(o), 'count'], message: `"${o.id}": count only goes with around or row (or against, for windows)` }); });
+  const copied = new Set(scene.objects.filter(o => o.around || o.row || o.grid || onCopies(o)).map(o => o.id));
+  scene.objects.forEach(o => { if (o.count && o.around === undefined && o.row === undefined && o.against === undefined && o.on === undefined) ctx.addIssue({ code: 'custom', path: ['objects', scene.objects.indexOf(o), 'count'], message: `"${o.id}": count only goes with around, row or on (or against, for windows)` }); });
+  scene.objects.forEach((o, i) => {
+    if (o.arrangement && !o.on) ctx.addIssue({ code: 'custom', path: ['objects', i, 'arrangement'], message: `"${o.id}": arrangement only goes with on` });
+    if (o.anchor && o.arrangement !== 'cluster') ctx.addIssue({ code: 'custom', path: ['objects', i, 'anchor'], message: `"${o.id}": anchor only goes with arrangement "cluster"` });
+    if (Array.isArray(o.seats) && o.arrangement !== 'atSeats') ctx.addIssue({ code: 'custom', path: ['objects', i, 'seats'], message: `"${o.id}": a list of seats only goes with arrangement "atSeats" (a table takes seats: <number>)` });
+  });
   scene.objects.forEach((o, i) => {
     if (o.row !== undefined && !o.count) ctx.addIssue({ code: 'custom', path: ['objects', i, 'count'], message: `"${o.id}": a row needs count` });
     if (o.spacing !== undefined && o.row === undefined) ctx.addIssue({ code: 'custom', path: ['objects', i, 'spacing'], message: `"${o.id}": spacing only goes with row` });
@@ -231,8 +245,9 @@ export const Scene = z.strictObject({
 
   const allOpenings = [...(scene.room?.openings ?? []).map((o, i) => ({ o, path: ['room', 'openings', i] })),
     ...(scene.building?.rooms ?? []).flatMap((r, ri) => r.openings.map((o, i) => ({ o, path: ['building', 'rooms', ri, 'openings', i] })))];
-  for (const { o, path } of allOpenings) if (o.kind !== 'window' && (o.open !== undefined || o.briefRef)) {
-    ctx.addIssue({ code: 'custom', path, message: `open and briefRef only go on windows (this is a ${o.kind})` });
+  for (const { o, path } of allOpenings) {
+    if (o.kind === 'opening' && (o.open !== undefined || o.briefRef || o.interact)) ctx.addIssue({ code: 'custom', path, message: 'open, briefRef and interact go on windows and doors, not on an opening' });
+    if (o.kind === 'door' && o.to) ctx.addIssue({ code: 'custom', path, message: 'only outside doors are in openings' });
   }
   (scene.room?.openings ?? []).forEach((o, i) => {
     if (o.full && o.kind !== 'window') ctx.addIssue({ code: 'custom', path: ['room', 'openings', i, 'full'], message: 'only windows can be full' });
@@ -303,6 +318,9 @@ export interface ResolvedObject {
   room: string;              // the room it's in
   parts?: Part[];            // parametric models: built in the browser from these (no file)
   mounted?: boolean;         // hangs on the wall it's against (position y is its bottom edge)
+  interact?: { type: 'toggle' | 'pickup' | 'slider'; label?: string };   // the user asked for it (runtime/interact.js)
+  generator?: string;        // interactive parametric pieces: rebuilt in the browser as `open` changes
+  params?: Record<string, number | string>;   // with generator: the settings it was built with
 }
 
 export interface ResolvedAnimal {
@@ -381,6 +399,8 @@ export interface ResolvedScene {
   lights: { preset: (typeof LIGHT_PRESETS)[number]; sources: ResolvedLight[] };
   cameras: Record<'spawn' | 'hero' | 'orbit-1' | 'orbit-2' | 'walk', ResolvedCamera>;
   mustShow: Record<string, string[]>;          // brief item id -> ids of the objects/animals that show it
+  // the catalogue things a mustShow item names ("laptops, notepads and pens"): each needs one of these ids
+  mustShowParts?: Record<string, { thing: string; ids: string[] }[]>;
   door: { position: Vec3; wall: Wall; room: string };   // the outside door the visitor comes in by
   eyeHeight: number;
 }

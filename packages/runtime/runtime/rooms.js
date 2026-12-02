@@ -156,7 +156,8 @@ export function buildRooms(THREE, resolved, scene3, style) {
           // A doorway into another room: its floor runs through the wall; doors get a frame but no leaf (open),
           // openings stay plain. The outside door is a closed leaf with a handle.
           if (o.to) push(floorParts, room.floor, at(wallBox(THREE, f, a, b, -0.002, 0, 0, T)));
-          if (o.kind === 'door') {
+          // a door object (generate.ts `door`) brings its own frame and hinged leaf: only the hole is cut
+          if (o.kind === 'door' && !o.piece) {
             parts.trim.push(at(wallBox(THREE, f, a - 0.06, b + 0.06, top, top + 0.06, -0.02, 0)));
             parts.trim.push(at(wallBox(THREE, f, a - 0.06, a, 0, top, -0.02, 0)));
             parts.trim.push(at(wallBox(THREE, f, b, b + 0.06, 0, top, -0.02, 0)));

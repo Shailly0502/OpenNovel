@@ -1,0 +1,668 @@
+{
+  "layout": {
+    "table": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "chair-1": {
+      "position": [
+        -1.5,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-2": {
+      "position": [
+        -0.75,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-3": {
+      "position": [
+        0,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-4": {
+      "position": [
+        0.75,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-5": {
+      "position": [
+        1.5,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-6": {
+      "position": [
+        -1.5,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-7": {
+      "position": [
+        -0.75,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-8": {
+      "position": [
+        0,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-9": {
+      "position": [
+        0.75,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-10": {
+      "position": [
+        1.5,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-11": {
+      "position": [
+        -2.515,
+        0,
+        0
+      ],
+      "rotationY": 1.5708
+    },
+    "chair-12": {
+      "position": [
+        2.515,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "laptop-1": {
+      "position": [
+        -1.621,
+        0.74,
+        -0.4354
+      ],
+      "rotationY": 3.1721
+    },
+    "laptop-2": {
+      "position": [
+        0,
+        0.74,
+        -0.4354
+      ],
+      "rotationY": 3.0439
+    },
+    "laptop-3": {
+      "position": [
+        0.629,
+        0.74,
+        -0.4354
+      ],
+      "rotationY": 3.0326
+    },
+    "laptop-4": {
+      "position": [
+        -1.5,
+        0.74,
+        0.4354
+      ],
+      "rotationY": 6.439
+    },
+    "laptop-5": {
+      "position": [
+        0,
+        0.74,
+        0.4354
+      ],
+      "rotationY": 6.3308
+    },
+    "laptop-6": {
+      "position": [
+        1.621,
+        0.74,
+        0.4354
+      ],
+      "rotationY": 6.1153
+    },
+    "notepad-1": {
+      "position": [
+        -1.336,
+        0.74,
+        -0.485
+      ],
+      "rotationY": 3.3124
+    },
+    "notepad-2": {
+      "position": [
+        -0.776,
+        0.74,
+        -0.485
+      ],
+      "rotationY": 3.2787
+    },
+    "notepad-3": {
+      "position": [
+        0.914,
+        0.74,
+        -0.485
+      ],
+      "rotationY": 3.1699
+    },
+    "notepad-4": {
+      "position": [
+        1.474,
+        0.74,
+        -0.485
+      ],
+      "rotationY": 3.1873
+    },
+    "notepad-5": {
+      "position": [
+        -0.724,
+        0.74,
+        0.485
+      ],
+      "rotationY": 6.3919
+    },
+    "notepad-6": {
+      "position": [
+        0.776,
+        0.74,
+        0.485
+      ],
+      "rotationY": 6.2229
+    },
+    "notepad-7": {
+      "position": [
+        1.336,
+        0.74,
+        0.485
+      ],
+      "rotationY": 6.128
+    },
+    "notepad-8": {
+      "position": [
+        1.96,
+        0.74,
+        -0.026
+      ],
+      "rotationY": 1.416
+    },
+    "pen-1": {
+      "position": [
+        -1.215,
+        0.74,
+        -0.52
+      ],
+      "rotationY": 3.0972
+    },
+    "pen-2": {
+      "position": [
+        -0.655,
+        0.74,
+        -0.52
+      ],
+      "rotationY": 2.9915
+    },
+    "pen-3": {
+      "position": [
+        1.035,
+        0.74,
+        -0.52
+      ],
+      "rotationY": 3.2508
+    },
+    "pen-4": {
+      "position": [
+        1.595,
+        0.74,
+        -0.52
+      ],
+      "rotationY": 3.1437
+    },
+    "pen-5": {
+      "position": [
+        -0.845,
+        0.74,
+        0.52
+      ],
+      "rotationY": 6.2366
+    },
+    "pen-6": {
+      "position": [
+        0.655,
+        0.74,
+        0.52
+      ],
+      "rotationY": 6.3099
+    },
+    "pen-7": {
+      "position": [
+        1.215,
+        0.74,
+        0.52
+      ],
+      "rotationY": 6.2695
+    },
+    "pen-8": {
+      "position": [
+        1.995,
+        0.74,
+        0.095
+      ],
+      "rotationY": 1.54
+    },
+    "papers-1": {
+      "position": [
+        -0.7987,
+        0.74,
+        -0.173
+      ],
+      "rotationY": 3.1396
+    },
+    "papers-2": {
+      "position": [
+        -0.9086,
+        0.74,
+        0.1984
+      ],
+      "rotationY": 3.4341
+    },
+    "tv": {
+      "position": [
+        5.955,
+        1,
+        -1.8
+      ],
+      "rotationY": -1.5708
+    },
+    "credenza": {
+      "position": [
+        5.755,
+        0,
+        -1.95
+      ],
+      "rotationY": -1.5708
+    },
+    "whiteboard": {
+      "position": [
+        5.935,
+        0.9,
+        1.55
+      ],
+      "rotationY": -1.5708
+    },
+    "blinds": {
+      "position": [
+        0,
+        0.08,
+        -3.5
+      ],
+      "rotationY": 0
+    },
+    "plant-1": {
+      "position": [
+        2.1731,
+        0,
+        3.3069
+      ],
+      "rotationY": 3.1416
+    },
+    "plant-2": {
+      "position": [
+        -2.1731,
+        0,
+        3.3069
+      ],
+      "rotationY": 3.1416
+    },
+    "ctable-1": {
+      "position": [
+        10.24,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "ctable-2": {
+      "position": [
+        12.7604,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "cchair-a-1": {
+      "position": [
+        9.865,
+        0,
+        -0.7648
+      ],
+      "rotationY": 0
+    },
+    "cchair-a-2": {
+      "position": [
+        10.615,
+        0,
+        -0.7648
+      ],
+      "rotationY": 0
+    },
+    "cchair-a-3": {
+      "position": [
+        9.865,
+        0,
+        0.7648
+      ],
+      "rotationY": 3.1416
+    },
+    "cchair-a-4": {
+      "position": [
+        10.615,
+        0,
+        0.7648
+      ],
+      "rotationY": 3.1416
+    },
+    "cchair-b-1": {
+      "position": [
+        12.3854,
+        0,
+        -0.7648
+      ],
+      "rotationY": 0
+    },
+    "cchair-b-2": {
+      "position": [
+        13.1354,
+        0,
+        -0.7648
+      ],
+      "rotationY": 0
+    },
+    "cchair-b-3": {
+      "position": [
+        12.3854,
+        0,
+        0.7648
+      ],
+      "rotationY": 3.1416
+    },
+    "cchair-b-4": {
+      "position": [
+        13.1354,
+        0,
+        0.7648
+      ],
+      "rotationY": 3.1416
+    },
+    "cup-1": {
+      "position": [
+        9.5452,
+        0.74,
+        0.2123
+      ],
+      "rotationY": -0.29
+    },
+    "cup-2": {
+      "position": [
+        10.1555,
+        0.74,
+        -0.337
+      ],
+      "rotationY": 3.3299
+    },
+    "cup-3": {
+      "position": [
+        10.4414,
+        0.74,
+        -0.2485
+      ],
+      "rotationY": -0.1344
+    },
+    "mug-1": {
+      "position": [
+        12.1715,
+        0.74,
+        0.0684
+      ],
+      "rotationY": 3.4404
+    },
+    "mug-2": {
+      "position": [
+        12.2991,
+        0.74,
+        0.3897
+      ],
+      "rotationY": -0.021
+    },
+    "counter-1": {
+      "position": [
+        9.3609,
+        0,
+        -2.52
+      ],
+      "rotationY": 0
+    },
+    "counter-2": {
+      "position": [
+        10.29,
+        0,
+        -2.52
+      ],
+      "rotationY": 0
+    },
+    "counter-3": {
+      "position": [
+        11.19,
+        0,
+        -2.52
+      ],
+      "rotationY": 0
+    },
+    "coffee-machine": {
+      "position": [
+        10.29,
+        0.859,
+        -2.52
+      ],
+      "rotationY": 0
+    },
+    "rack": {
+      "position": [
+        9.3609,
+        0.859,
+        -2.52
+      ],
+      "rotationY": 0
+    },
+    "sugar": {
+      "position": [
+        10.8922,
+        0.859,
+        -2.52
+      ],
+      "rotationY": -0.2024
+    },
+    "spoon-1": {
+      "position": [
+        10.8263,
+        0.859,
+        -2.6309
+      ],
+      "rotationY": 0.1353
+    },
+    "spoon-2": {
+      "position": [
+        10.8123,
+        0.859,
+        -2.4161
+      ],
+      "rotationY": 0.1652
+    },
+    "spoon-3": {
+      "position": [
+        10.933,
+        0.859,
+        -2.3939
+      ],
+      "rotationY": 0.2198
+    },
+    "packet-1": {
+      "position": [
+        10.9502,
+        0.859,
+        -2.6073
+      ],
+      "rotationY": -0.237
+    },
+    "packet-2": {
+      "position": [
+        10.9939,
+        0.859,
+        -2.4736
+      ],
+      "rotationY": -0.1077
+    },
+    "packet-3": {
+      "position": [
+        10.9977,
+        0.859,
+        -2.5512
+      ],
+      "rotationY": 0.1663
+    },
+    "fridge": {
+      "position": [
+        12.7524,
+        0,
+        -2.5723
+      ],
+      "rotationY": 0
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        10.24,
+        1.6,
+        2.2
+      ],
+      "target": [
+        8.8258,
+        1.4,
+        0.7858
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        -5.675,
+        1.75,
+        0
+      ],
+      "target": [
+        5.955,
+        1.744,
+        -1.8
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        5.75,
+        2.7,
+        3.25
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        4.12,
+        29.312,
+        0.84
+      ],
+      "target": [
+        4.12,
+        0,
+        0
+      ],
+      "fov": 55,
+      "cutaway": true
+    },
+    "walk": {
+      "position": [
+        10.24,
+        1.6,
+        1.452
+      ],
+      "target": [
+        10.24,
+        1,
+        0
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "brief.conference-room": true,
+    "brief.table": true,
+    "brief.tv": true,
+    "brief.whiteboard": true,
+    "brief.plants": true,
+    "brief.roller-blinds": true,
+    "brief.table-clutter": true,
+    "brief.coffee-room": true,
+    "brief.coffee-tables": true,
+    "brief.coffee-cups": true,
+    "brief.mug-rack": true,
+    "brief.sugar-box": true,
+    "briefCounts": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "noErrors": true
+  }
+}

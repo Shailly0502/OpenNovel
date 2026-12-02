@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { Brief, briefSummary } from '../../../packages/schema/brief.ts';
+import { loadCatalog, namedThings } from '../../../packages/assets/search.ts';
 import { db } from '../../../packages/storage/db.ts';
 import { reply, fail, READ_ONLY, ownScene, worldUrl, SceneId } from './common.ts';
 import type { Register } from './common.ts';
@@ -38,6 +39,14 @@ export const saveBrief: Register = (server, ctx) => server.registerTool('save_br
     return fail(`the brief doesn't validate:\n${errors}`, 'fix these fields and call save_brief again (get_guide("brief") has the format).');
   }
   const b = parsed.data;
+  // A stand-in shows something in place of a missing model; it never leaves an asked-for thing out. And nothing
+  // counts as missing while the catalogue has it.
+  const catalog = loadCatalog();
+  const dropped = b.items.filter(i => i.standIn && /\b(left out|leave (it|them) out|omit|omitted|skip|skipped|dropped|not shown|without)\b/i.test(i.standIn));
+  if (dropped.length) return fail(`a stand-in can't leave something out: ${dropped.map(i => `"${i.id}" (${i.standIn})`).join('; ')}`,
+    'search_assets for each thing (pen, spoon, mug rack…); if one is really missing, say what visible object stands in for it. Then save_brief again.');
+  const checklist = b.items.filter(i => i.mustShow).map(i => ({ i, things: namedThings(catalog, i.what, b.theme) })).filter(x => x.things.length);
+  const inCatalogue = b.items.filter(i => i.standIn).map(i => ({ i, hits: namedThings(catalog, i.what, b.theme).map(t => t.assets[0]) })).filter(x => x.hits.length);
   let id = sceneId;
   if (id) {
     const row = await ownScene(ctx, id);
@@ -55,6 +64,8 @@ export const saveBrief: Register = (server, ctx) => server.registerTool('save_br
   }
   const notYet = b.space === 'exterior' ? `\nNote: outdoor worlds can't be built yet; an exterior will fail at build_world.` : '';
   const inferred = b.items.filter(i => i.source === 'inferred').map(i => `${i.what} (${i.why})`);
-  return reply(`Saved. sceneId: ${id}\nLive link: ${worldUrl(ctx, id)} (shows progress until the world is published, then the world itself).\nSummary: ${briefSummary(b)}\nYour additions: ${inferred.join('; ') || 'none'}${notYet}`,
+  const checks = checklist.length ? `\nChecked for each item (every one needs an object with that briefRef): ${checklist.map(x => `${x.i.id}: ${x.things.map(t => t.assets[0]).join(', ')}`).join('; ')}` : '';
+  const haveIt = inCatalogue.length ? `\nThe catalogue has these, so no stand-in is needed for them: ${inCatalogue.map(x => `${x.i.id}: ${x.hits.join(', ')}`).join('; ')}` : '';
+  return reply(`Saved. sceneId: ${id}\nLive link: ${worldUrl(ctx, id)} (shows progress until the world is published, then the world itself).\nSummary: ${briefSummary(b)}\nYour additions: ${inferred.join('; ') || 'none'}${checks}${haveIt}${notYet}`,
     `show the user the one-line summary and the live link, apply any corrections with save_brief (same sceneId), then get_guide("${b.space === 'building' ? 'multi-room-layout' : 'interior-layout'}") and list_assets with theme "${b.theme}".`);
 });

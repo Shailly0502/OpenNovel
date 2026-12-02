@@ -1,15 +1,11 @@
 // Look-at highlight (a subtle outline around the thing itself) + label card for objects and animals that
 // show a brief item (briefRef).
 // Brief text comes from the agent, so it is only ever set with textContent.
-export function createHotspots(THREE, cam, scene3, brief, roots) {
-  const card = document.getElementById('card');
-  const ray = new THREE.Raycaster();
-  ray.layers.enableAll();               // batched copies keep their own stand-ins on layer 1 (props.js)
-  ray.far = 6;
-  const centre = new THREE.Vector2(0, 0);
-  // Subtle outline: an inverted shell of each mesh, pushed out along its normals and drawn back-face
-  // only, so just a rim shows around the silhouette. Skinned meshes get a skinned shell on the same skeleton.
-  const outlineMat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide, transparent: true, opacity: 0.85, depthWrite: false });
+// Subtle outline: an inverted shell of each mesh, pushed out along its normals and drawn back-face only, so just a
+// rim shows around the silhouette. Shared with interact.js. glow(root, colour) / unglow().
+export function createOutline(THREE, colour = '#ffffff') {
+  // skinned meshes get a skinned shell on the same skeleton
+  const outlineMat = new THREE.MeshBasicMaterial({ color: colour, side: THREE.BackSide, transparent: true, opacity: 0.85, depthWrite: false });
   outlineMat.onBeforeCompile = shader => {
     shader.uniforms.outlineWidth = { value: 1 };
     shader.vertexShader = shader.vertexShader
@@ -41,6 +37,16 @@ export function createHotspots(THREE, cam, scene3, brief, roots) {
     for (const s of shells) { s.removeFromParent(); s.material.dispose(); }
     shells = [];
   };
+  return { glow, unglow };
+}
+
+export function createHotspots(THREE, cam, scene3, brief, roots) {
+  const card = document.getElementById('card');
+  const ray = new THREE.Raycaster();
+  ray.layers.enableAll();               // batched copies keep their own stand-ins on layer 1 (props.js)
+  ray.far = 6;
+  const centre = new THREE.Vector2(0, 0);
+  const { glow, unglow } = createOutline(THREE);
   const targets = roots.filter(r => r.userData.briefRef);
   let current = null;
 

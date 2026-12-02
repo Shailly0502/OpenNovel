@@ -33,7 +33,9 @@ export interface CatalogAsset {
   params?: string[];                  // the scene parameters it takes: 'seats', 'size', or names in `params` (open, state…)
   paramInfo?: string[];               // the named ones with their ranges: "state open|half|closed"
   mount?: number;                     // wall-mounted: height of its bottom edge above the floor
-  wallPiece?: 'window' | 'opening';   // hangs over a window (curtains, blinds) / is a window (cuts its own hole)
+  wallPiece?: 'window' | 'opening';   // hangs over a window (curtains, blinds) / is a window or door (cuts its own hole)
+  openingKind?: 'window' | 'door';    // for wallPiece 'opening': the hole it cuts
+  interactions?: ('toggle' | 'slider' | 'pickup')[];   // what a visitor can do with it when the user asks for it
 }
 
 export interface CatalogAnimal {
@@ -115,6 +117,41 @@ export function offered(a: CatalogAsset, theme?: Theme): boolean {
   return !theme || a.themes.includes(theme) || a.themes.includes('generic');
 }
 
+// The catalogue things a brief item's words name ("laptops, notepads and pens" -> laptop, notepad, pen), so each
+// one can be checked for, not just the item as a whole. A phrase counts when it is a model's full name (dashes as
+// spaces) or one of its full aliases, plural or singular, longest first; single generic words that would match
+// everywhere are left out. Each thing lists the models that satisfy it: those it names, plus any whose name
+// contains its head word ("table" is satisfied by conference-table).
+const GENERIC = new Set(['table', 'chair', 'seat', 'board', 'display', 'computer', 'screen', 'light', 'lamp', 'clock', 'bin', 'bar', 'form', 'press', 'chest', 'settle', 'mat', 'page', 'note', 'letter', 'document', 'cup', 'counter', 'sink', 'shelf', 'shelves', 'cabinet', 'cupboard', 'plant', 'carpet', 'rug', 'stairs', 'bench', 'stool', 'desk', 'window', 'windows', 'sofa', 'couch', 'bed', 'cot', 'library', 'divider', 'glazing', 'coffee', 'sugar', 'box', 'papers', 'documents']);
+export function namedThings(catalog: Catalog, text: string, theme?: Theme): { thing: string; assets: string[] }[] {
+  const sing = (w: string) => w.replace(/(ies)$/, 'y').replace(/(ches|shes|xes|sses)$/, m => m.slice(0, -2)).replace(/([^s])s$/, '$1');
+  const norm = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(sing).join(' ');
+  const phrases = new Map<string, Set<string>>();
+  for (const a of catalog.assets.filter(x => offered(x, theme))) {
+    for (const p of [a.name.replace(/-/g, ' '), ...a.aliases].map(norm)) {
+      if (!p || (!p.includes(' ') && (GENERIC.has(p) || p.length < 2))) continue;
+      if (!phrases.has(p)) phrases.set(p, new Set());
+      phrases.get(p)!.add(a.name);
+    }
+  }
+  // only the things themselves: where they are ("on the conference table", "next to the coffee machine") isn't asked for
+  const what = text.toLowerCase().split(/\b(?:on|in|at|next to|beside|around|near|by|under|over|above|against|inside|outside|overlooking|for|from|along|behind|between|lying|left|placed|scattered|standing)\b/)[0];
+  let words = ` ${norm(what)} `;
+  const out: { thing: string; assets: string[] }[] = [];
+  for (const p of [...phrases.keys()].sort((x, y) => y.length - x.length)) {
+    if (!words.includes(` ${p} `)) continue;
+    words = words.split(` ${p} `).join(' | ');            // each word belongs to one thing
+    const head = p.split(' ').pop()!;
+    const satisfy = new Set(phrases.get(p));
+    for (const a of catalog.assets) {
+      if (a.name.split('-').map(sing).includes(head)) satisfy.add(a.name);
+      if (a.tags.some(t => t === `contains:${p}` || t === `contains:${head}`)) satisfy.add(a.name);   // a sugar caddy holds spoons
+    }
+    out.push({ thing: p, assets: [...satisfy] });
+  }
+  return out;
+}
+
 // search_assets: models matching by name, alias or tag (typo-tolerant).
 export function searchAssets(catalog: Catalog, query: string, opts: { theme?: Theme; limit?: number } = {}) {
   const q = words(query);
@@ -137,7 +174,7 @@ export function listAssets(catalog: Catalog, opts: { theme?: Theme; category?: C
   const fmt = (s: number[]) => s.map(v => +v.toFixed(2)).join('×');
   const notes = (a: CatalogAsset) => [
     a.params?.includes('seats') ? 'seats' : '', a.params?.includes('size') ? 'size' : '', ...(a.paramInfo ?? []),
-    a.wallPiece === 'window' ? 'covers each window of its wall' : a.wallPiece === 'opening' ? 'a window: cuts its own hole' : a.mount !== undefined ? `wall ${a.mount} m` : '',
+    a.wallPiece === 'window' ? 'covers each window of its wall' : a.wallPiece === 'opening' ? `a ${a.openingKind ?? 'window'}: cuts its own hole` : a.mount !== undefined ? `wall ${a.mount} m` : '',
   ].filter(Boolean);
   const assets = catalog.assets.filter(a => offered(a, opts.theme) && (!opts.category || a.category === opts.category));
   const out: string[] = ['name size(w×h×d m) aliases [takes]'];
@@ -148,6 +185,10 @@ export function listAssets(catalog: Catalog, opts: { theme?: Theme; category?: C
       out.push(`${a.name} ${fmt(a.size)} ${a.aliases.slice(0, 2).join(', ')}${n.length ? ` [${n.join('; ')}]` : ''}`);
     }
   }
+  // what visitors can do with things, only used when the user asks for interactivity: one summary, not per line
+  const can = (t: string) => assets.filter(a => a.interactions?.includes(t as 'toggle')).map(a => a.name);
+  const groups = [['toggle, slider', assets.filter(a => a.interactions?.includes('slider')).map(a => a.name)], ['toggle', can('toggle').filter(n => !can('slider').includes(n))], ['pickup', can('pickup')]] as const;
+  if (groups.some(([, list]) => list.length)) out.push('# interactions (only if the user asks)', ...groups.filter(([, list]) => list.length).map(([t, list]) => `${t}: ${list.join(', ')}`));
   if (opts.animals || opts.category === 'animal') {
     out.push('# animal');
     for (const b of catalog.animals) out.push(`${b.name} ${fmt(b.size)} ${b.aliases.slice(0, 2).join(', ')}`);

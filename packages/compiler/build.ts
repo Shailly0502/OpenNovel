@@ -9,6 +9,7 @@
 // CLI: node packages/compiler/build.ts <dir with brief.json and scene.json> [--out out/<name>]
 import { mkdir, readFile, writeFile, copyFile, readdir, rm } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { join, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -16,7 +17,7 @@ import { Scene, defaultRoomSize } from '../schema/scene.ts';
 import type { ResolvedScene, ResolvedRoom, ResolvedObject, ResolvedAnimal, ResolvedLight, ResolvedCamera, Palette, Vec3, Wall, PlanOpening, SceneObject } from '../schema/scene.ts';
 import { Brief } from '../schema/brief.ts';
 import type { Theme } from '../schema/brief.ts';
-import { loadCatalog, closestAssets, offered, ASSETS_DIR } from '../assets/search.ts';
+import { loadCatalog, closestAssets, offered, namedThings, ASSETS_DIR } from '../assets/search.ts';
 import type { Catalog, CatalogAsset } from '../assets/search.ts';
 import { buildParametric, checkParams } from '../assets/generate.ts';
 import type { Part, Seat, ParamValues } from '../assets/generate.ts';
@@ -51,7 +52,9 @@ export function loadPalette(theme: Theme): Palette {
   return raw;
 }
 
-export async function buildWorld(input: { scene: unknown; brief: unknown; outDir: string; catalog?: Catalog }): Promise<BuildResult> {
+// seed: random choices (scattered props, small turns) are seeded by it and each item's id, so a scene always
+// builds the same; the worker passes the sceneId
+export async function buildWorld(input: { scene: unknown; brief: unknown; outDir: string; catalog?: Catalog; seed?: string }): Promise<BuildResult> {
   const catalog = input.catalog ?? loadCatalog();
   const fail = (errors: string[], warnings: string[] = []): BuildResult => ({
     ok: false, errors, warnings, checks: [],
@@ -78,7 +81,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     const a = assetsByName.get(o.asset);
     if (!a) { errors.push(`objects.${o.id}: unknown asset "${o.asset}". Closest: ${closestAssets(catalog, o.asset).join(', ')} (or call search_assets).`); continue; }
     if (!offered(a, brief.theme)) warnings.push(`${o.id}: "${a.name}" isn't in the ${brief.theme} theme's set; it may look out of place.`);
-    if (o.seats !== undefined && !a.params?.includes('seats')) errors.push(`objects.${o.id}: "${a.name}" doesn't take seats (conference-table does).`);
+    if (typeof o.seats === 'number' && !a.params?.includes('seats')) errors.push(`objects.${o.id}: "${a.name}" doesn't take seats (conference-table does).`);
     if (o.size !== undefined && !a.params?.includes('size')) errors.push(`objects.${o.id}: "${a.name}" doesn't take a size.`);
     if (a.mount !== undefined && !o.against) errors.push(`objects.${o.id}: "${a.name}" hangs on a wall; place it with against: <wall>.`);
     if (o.count !== undefined && o.against && !o.row && a.wallPiece !== 'opening') errors.push(`objects.${o.id}: count with against is only for windows; use row: <wall> with count for a line of ${a.name}.`);
@@ -96,12 +99,12 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
 
   // Parametric models: built with the scene's seats / size / params; layout uses their real size, the runtime
   // their parts. Windows, curtains and blinds are built later, once their windows are known.
-  const perObject = new Map<string, CatalogAsset & { seatAnchors?: Seat[]; parts?: Part[] }>();
+  const perObject = new Map<string, CatalogAsset & { seatAnchors?: Seat[]; parts?: Part[]; named?: ParamValues }>();
   for (const o of scene.objects) {
     const a = assetsByName.get(o.asset)!;
     if (!a.generator || a.wallPiece) continue;
-    const g = buildParametric(a.generator, { seats: o.seats, size: o.size, named: named.get(o.id) });
-    perObject.set(o.id, { ...a, size: g.size, seatAnchors: g.seats, parts: g.parts });
+    const g = buildParametric(a.generator, { seats: typeof o.seats === 'number' ? o.seats : undefined, size: o.size, named: named.get(o.id) });
+    perObject.set(o.id, { ...a, size: g.size, seatAnchors: g.seats, parts: g.parts, named: named.get(o.id) });
   }
 
   // 2. the rooms: one, or a building's floor plan
@@ -136,11 +139,22 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   }
   if (errors.length) return fail(errors, warnings);
 
-  // Window openings that open, or that are a brief item ("open windows"), become `window` objects, so they get a
-  // frame, opening leaves, and something the brief check can see.
+  // Window openings that open, or that are a brief item ("open windows"), or interactive, become `window` objects,
+  // so they get a frame, opening leaves, and something the brief check can see. Outside doors that are a brief item
+  // or interactive become `door` objects the same way (a hinged leaf).
   for (const job of jobs) {
     job.openings = job.openings.flatMap(op => {
-      if (op.kind !== 'window' || (op.open === undefined && !op.briefRef)) return [op];
+      if (op.kind === 'door' && !op.to && (op.briefRef || op.interact || op.open !== undefined)) {
+        const id = `${scene.building ? `${job.id}-` : ''}door-${op.wall}`;
+        scene.objects.push({
+          id, asset: 'door', against: op.wall, ...(scene.building ? { room: job.id } : {}),
+          ...(op.briefRef ? { briefRef: op.briefRef } : {}), ...(op.interact ? { interact: op.interact } : {}),
+        } as SceneObject);
+        named.set(id, { ...(op.open !== undefined ? { open: op.open } : {}), ...(op.width ? { width: op.width } : {}) });
+        roomOfObject.set(id, job.id);
+        return [];
+      }
+      if (op.kind !== 'window' || (op.open === undefined && !op.briefRef && !op.interact)) return [op];
       if (op.full) {
         errors.push(`${scene.building ? `rooms.${job.id}` : 'room'}.openings: a full window wall can't open or be a brief item; use "count" windows instead (or the window asset).`);
         return [op];
@@ -150,7 +164,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
         const id = `${scene.building ? `${job.id}-` : ''}window-${op.wall}-${k}`;
         scene.objects.push({
           id, asset: 'window', against: op.wall, ...(scene.building ? { room: job.id } : {}),
-          ...(op.briefRef ? { briefRef: op.briefRef } : {}),
+          ...(op.briefRef ? { briefRef: op.briefRef } : {}), ...(op.interact ? { interact: op.interact } : {}),
         } as SceneObject);
         named.set(id, { ...(op.open !== undefined ? { open: op.open } : {}), ...(op.width ? { width: op.width } : {}) });
         roomOfObject.set(id, job.id);
@@ -168,6 +182,20 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
       const { count: _c, ...rest } = o;
       return Array.from({ length: o.count }, (_, i) => {
         const id = `${o.id}-${i + 1}`;
+        if (named.has(o.id)) named.set(id, named.get(o.id)!);
+        roomOfObject.set(id, o.room ?? 'room');
+        return { ...rest, id };
+      });
+    }
+    if (o.on && (o.count !== undefined || o.arrangement === 'atSeats')) {   // small things on a surface
+      const chairs = scene.objects.filter(x => x.around === o.on).reduce((n, x) => n + (x.count ?? 4), 0);
+      const seatsThere = perObject.get(o.on)?.seatAnchors?.length ?? (chairs || 4);
+      const n = o.count ?? (Array.isArray(o.seats) ? o.seats.length : seatsThere);
+      const { count: _c, ...rest } = o;
+      return Array.from({ length: n }, (_, i) => {
+        const id = `${o.id}-${i + 1}`;
+        copies.set(id, { index: i, of: n, spacing: 0 });
+        if (perObject.has(o.id)) perObject.set(id, perObject.get(o.id)!);
         if (named.has(o.id)) named.set(id, named.get(o.id)!);
         roomOfObject.set(id, o.room ?? 'room');
         return { ...rest, id };
@@ -199,12 +227,23 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   const pieceOf = (o: SceneObject) => assetsByName.get(o.asset)?.wallPiece;
   for (const o of scene.objects.filter(x => pieceOf(x) === 'opening')) {
     const job = jobs.find(j => j.id === (o.room ?? 'room'))!;
-    const p = buildParametric('window', { named: named.get(o.id) }).size;   // defaults filled in
-    const v = { width: 1.2, height: 1.5, sill: 0.9, ...named.get(o.id) } as Record<string, number>;
-    job.openings.push({ wall: o.against!, kind: 'window', count: 1, width: Math.min(p[0] - 0.1, v.width), sill: v.sill, height: v.height, piece: o.id });
+    const a = assetsByName.get(o.asset)!;
+    const filled = buildParametric(a.generator!, { named: named.get(o.id) });
+    if (a.openingKind === 'door') {
+      const v = { width: 0.9, height: 2.1, ...named.get(o.id) } as Record<string, number>;
+      job.openings.push({ wall: o.against!, kind: 'door', count: 1, width: v.width, height: v.height, piece: o.id });
+    } else {
+      const v = { width: 1.2, height: 1.5, sill: 0.9, ...named.get(o.id) } as Record<string, number>;
+      job.openings.push({ wall: o.against!, kind: 'window', count: 1, width: Math.min(filled.size[0] - 0.1, v.width), sill: v.sill, height: v.height, piece: o.id });
+    }
   }
   const windowsOf = new Map<string, ReturnType<typeof resolveOpenings>>();
-  for (const job of jobs) windowsOf.set(job.id, resolveOpenings({ room: { size: job.size, openings: job.openings } } as RoomScene).filter(op => op.kind === 'window'));
+  const piecesOf = new Map<string, ReturnType<typeof resolveOpenings>>();
+  for (const job of jobs) {
+    const all = resolveOpenings({ room: { size: job.size, openings: job.openings } } as RoomScene);
+    windowsOf.set(job.id, all.filter(op => op.kind === 'window'));
+    piecesOf.set(job.id, all.filter(op => op.piece));
+  }
   const renamed = new Map<string, string>();
   scene.objects = scene.objects.flatMap(o => {
     const kind = pieceOf(o);
@@ -215,9 +254,11 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     const roomFixed = fixed.get(job.id) ?? new Map();
     fixed.set(job.id, roomFixed);
     if (kind === 'opening') {
-      const op = all.find(w => w.piece === o.id)!;
-      const g = buildParametric('window', { named: { ...named.get(o.id), width: op.width, height: op.height } });
-      perObject.set(o.id, { ...assetsByName.get(o.asset)!, size: g.size, parts: g.parts });
+      const op = piecesOf.get(job.id)!.find(w => w.piece === o.id)!;
+      const a = assetsByName.get(o.asset)!;
+      const p = { ...named.get(o.id), width: op.width, height: op.height };
+      const g = buildParametric(a.generator!, { named: p });
+      perObject.set(o.id, { ...a, size: g.size, parts: g.parts, named: p });
       roomFixed.set(o.id, { wall: op.wall, center: op.center, y: op.bottom });
       return [o];
     }
@@ -252,7 +293,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
         y = head - drop;
       }
       const g = buildParametric(o.asset, { named: p });
-      perObject.set(ids[i], { ...assetsByName.get(o.asset)!, size: g.size, parts: g.parts });
+      perObject.set(ids[i], { ...assetsByName.get(o.asset)!, size: g.size, parts: g.parts, named: p });
       roomFixed.set(ids[i], { wall, center: w.center, y: Math.max(0, y), covers: true });
       roomOfObject.set(ids[i], job.id);
       return { ...o, id: ids[i], against: wall };
@@ -299,13 +340,35 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
       errors.push(`${t.id}.briefRef: "${t.briefRef}" isn't a brief item or count (items: ${[...itemById.keys()].join(', ')}${countKeys.size ? `; counts: ${[...countKeys].join(', ')}` : ''}).`);
     }
   }
+  // Interactivity only where the user asked for it (a brief item with interact), and only what the piece can do.
+  for (const o of scene.objects.filter(x => x.interact)) {
+    const item = o.briefRef ? itemById.get(o.briefRef) : undefined, a = assetsByName.get(o.asset)!;
+    if (!item?.interact) errors.push(`${o.id}.interact: only things the user asked to be interactive get it; nothing is interactive by default (the brief item "${o.briefRef ?? '?'}" has no interact).`);
+    else if (!a.interactions?.includes(o.interact!.type)) {
+      errors.push(`${o.id}.interact: ${a.name} can't ${o.interact!.type}${a.interactions?.length ? ` (it can: ${a.interactions.join(', ')}); use the nearest one and say so in the brief item's interact.instead` : '; use a piece that can (list_assets shows interactions)'}.`);
+    }
+  }
+  for (const item of brief.items.filter(i => i.interact)) {
+    if (!scene.objects.some(o => o.briefRef === item.id && o.interact)) warnings.push(`the user asked for "${item.id}" to be interactive, but no object with that briefRef has interact.`);
+  }
   if (errors.length) return fail(errors, warnings);
 
   const checks: BuildCheck[] = [];
   const missingItems = brief.items.filter(i => i.mustShow && !things.some(t => t.briefRef === i.id) && !briefRooms.some(r => r.briefRef === i.id));
+  // every catalogue thing a mustShow item names must be there, not just something for the item: "laptops, notepads
+  // and pens" needs a pen among the objects with that briefRef
+  const mustShowParts: Record<string, { thing: string; ids: string[] }[]> = {};
+  const partProblems: string[] = [];
+  for (const item of brief.items.filter(i => i.mustShow)) {
+    const mine = things.filter(t => t.briefRef === item.id);
+    const parts = namedThings(catalog, item.what, brief.theme).map(n => ({ thing: n.thing, ids: mine.filter(t => 'asset' in t && n.assets.includes(t.asset)).map(t => t.id), assets: n.assets }));
+    if (!mine.length) continue;
+    mustShowParts[item.id] = parts.map(({ thing, ids }) => ({ thing, ids }));
+    for (const p of parts.filter(x => !x.ids.length)) partProblems.push(`"${item.id}" asks for ${p.thing}, but nothing with briefRef "${item.id}" is one (use ${p.assets.slice(0, 3).join(' or ')})`);
+  }
   checks.push({
-    name: 'briefItems', pass: missingItems.length === 0,
-    detail: missingItems.length ? missingItems.map(i => `nothing has briefRef "${i.id}" (${i.what})`).join('; ') : 'every mustShow item has an object',
+    name: 'briefItems', pass: missingItems.length === 0 && partProblems.length === 0,
+    detail: missingItems.length || partProblems.length ? [...missingItems.map(i => `nothing has briefRef "${i.id}" (${i.what})`), ...partProblems].join('; ') : 'every mustShow item and everything it names has an object',
   });
   const countProblems = Object.entries(brief.counts).map(([key, want]) => {
     const got = things.filter(t => t.briefRef === key).length;
@@ -325,7 +388,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   const fixes: string[] = [];
   for (const job of jobs) {
     try {
-      const L = layoutScene(subScene(job), catalog, { sizedFromBrief, perObject, copies, roomId: job.id, capacity: job.capacity, fixed: fixed.get(job.id) });
+      const L = layoutScene(subScene(job), catalog, { sizedFromBrief, perObject, copies, roomId: job.id, capacity: job.capacity, fixed: fixed.get(job.id), seed: input.seed ?? brief.title });
       laid.set(job.id, L);
       warnings.push(...L.warnings.map(w => (scene.building ? `${job.id}: ${w}` : w)));
       fixes.push(...L.fixes.map(w => (scene.building ? `${job.id}: ${w}` : w)));
@@ -352,6 +415,16 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     objects.push(...L.objects.map(o => ({ ...o, position: shift(o.position, job) })));
     animals.push(...L.animals.map(a => ({ ...a, position: shift(a.position, job) })));
     lights.push(...L.lights.map(l => ({ ...l, position: shift(l.position, job), ...(l.panels ? { panels: l.panels.map(p => shift(p, job)) } : {}) })));
+  }
+  // interactive things carry what the browser needs: the interaction, and for our parametric pieces the generator
+  // and settings, so runtime/interact.js can rebuild them as they open and close
+  const sceneObject = new Map(scene.objects.map(o => [o.id, o]));
+  for (const ro of objects) {
+    const so = sceneObject.get(ro.id);
+    if (!so?.interact) continue;
+    ro.interact = so.interact;
+    const po = perObject.get(ro.id);
+    if (po?.generator) { ro.generator = po.generator; ro.params = { ...(po.named ?? {}) }; }
   }
   const rooms: ResolvedRoom[] = jobs.map(job => ({
     id: job.id, type: job.type, position: [job.x, 0, job.z], size: job.size,
@@ -403,6 +476,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     lights: { preset: scene.lights.preset, sources: lights },
     cameras,
     mustShow,
+    mustShowParts,
     door: { position: shift(entranceDoor.position, entrance), wall: entranceDoor.wall as Wall, room: entrance.id },
     eyeHeight: EYE_HEIGHT,
   };
@@ -412,6 +486,14 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   await rm(outDir, { recursive: true, force: true });
   await mkdir(join(outDir, 'models'), { recursive: true });
   await copyDir(RUNTIME_DIR, outDir);
+  // interactive pieces are rebuilt in the browser from the same generator code (types stripped, no bundler)
+  if (objects.some(o => o.interact && o.generator)) {
+    const src = await readFile(join(HERE, '..', 'assets', 'generate.ts'), 'utf8');
+    // (node:module's stripper is marked experimental; its one-line warning would only clutter the worker's log)
+    const warn = process.emitWarning;
+    process.emitWarning = () => {};
+    try { await writeFile(join(outDir, 'runtime', 'generate.js'), stripTypeScriptTypes(src)); } finally { process.emitWarning = warn; }
+  }
   await writeFile(join(outDir, 'scene.resolved.json'), JSON.stringify(resolved, null, 2) + '\n');
   await writeFile(join(outDir, 'brief.json'), JSON.stringify(brief, null, 2) + '\n');
   const models = new Set([...resolved.objects.map(o => o.file), ...resolved.animals.map(c => c.file)]);
@@ -456,7 +538,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const outDir = outIdx >= 0 ? args[outIdx + 1] : join('out', basename(resolve(dir)));
   const scene = JSON.parse(await readFile(join(dir, 'scene.json'), 'utf8'));
   const brief = JSON.parse(await readFile(join(dir, 'brief.json'), 'utf8'));
-  const result = await buildWorld({ scene, brief, outDir });
+  const result = await buildWorld({ scene, brief, outDir, seed: basename(resolve(dir)) });
   console.log(result.text);
   if (result.ok) console.log(`\nWorld folder: ${result.outDir}`);
   process.exit(result.ok ? 0 : 1);

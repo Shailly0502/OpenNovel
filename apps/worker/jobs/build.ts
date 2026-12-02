@@ -10,7 +10,7 @@ export async function runBuild({ sceneId, scene }: BuildJob): Promise<BuildResul
   const row = (await db().query('SELECT brief FROM scenes WHERE id = $1', [sceneId])).rows[0];
   if (!row) throw new Error(`no scene ${sceneId}`);
   await db().query("UPDATE scenes SET status = 'building', scene = $2, updated_at = now() WHERE id = $1", [sceneId, JSON.stringify(scene)]);
-  const result = await buildWorld({ scene, brief: row.brief, outDir: join(WORLDS_DIR, sceneId) });
+  const result = await buildWorld({ scene, brief: row.brief, outDir: join(WORLDS_DIR, sceneId), seed: sceneId });
   await db().query(`UPDATE scenes SET status = $2, last_build = $3, last_test_passed = false, updated_at = now() WHERE id = $1`,
     [sceneId, result.ok ? 'built' : 'brief', JSON.stringify({ ok: result.ok, errors: result.errors, warnings: result.warnings, checks: result.checks, text: result.text })]);
   return { ...result, outDir: undefined };

@@ -211,13 +211,13 @@ const PICKS: Pick[] = [
   { name: 'monitor', source: 'kenney', file: 'computerScreen', category: 'decor', height: 0.45, aliases: ['computer screen', 'display', 'desktop monitor'], tags: ['clutter', 'office'], solid: false, themes: ['modern-office', 'school'] },
   { name: 'trash-can', source: 'kenney', file: 'trashcan', category: 'decor', height: 0.4, aliases: ['bin', 'waste basket', 'wastepaper bin'], tags: ['clutter'], solid: false, themes: ['modern-office', 'school', 'generic'] },
   // Kenney kitchen pieces: a coffee point or office kitchen (the coffee machine faces -x in the kit)
-  { name: 'coffee-machine', source: 'kenney', file: 'kitchenCoffeeMachine', category: 'decor', height: 0.4, front: '-x', aliases: ['espresso machine', 'coffee maker', 'coffee station'], tags: ['clutter', 'kitchen', 'appliance', 'coffee'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'coffee-machine', source: 'kenney', file: 'kitchenCoffeeMachine', category: 'decor', height: 0.4, front: '-x', aliases: ['espresso machine', 'coffee maker', 'coffee station'], tags: ['clutter', 'kitchen', 'appliance', 'coffee', 'heavy'], solid: false, themes: ['modern-office', 'school', 'generic'] },
   { name: 'kitchen-counter', source: 'kenney', file: 'kitchenCabinet', category: 'storage', height: 0.92, aliases: ['counter', 'base cabinet', 'kitchen cabinet', 'coffee counter', 'worktop'], tags: ['storage', 'kitchen', 'counter'], surface: true, themes: ['modern-office', 'school', 'generic'] },
   { name: 'kitchen-counter-drawers', source: 'kenney', file: 'kitchenCabinetDrawer', category: 'storage', height: 0.92, aliases: ['counter with drawers', 'drawer unit', 'kitchen drawers'], tags: ['storage', 'kitchen', 'counter', 'drawers'], surface: true, themes: ['modern-office', 'school', 'generic'] },
   { name: 'kitchen-sink', source: 'kenney', file: 'kitchenSink', category: 'storage', height: 0.92, top: 0.859, aliases: ['sink', 'sink unit', 'kitchen sink'], tags: ['storage', 'kitchen', 'counter', 'sink'], surface: true, themes: ['modern-office', 'school', 'generic'] },
   { name: 'bar-counter', source: 'kenney', file: 'kitchenBar', category: 'table', height: 1.05, aliases: ['breakfast bar', 'high counter', 'bar', 'standing counter'], tags: ['table', 'kitchen', 'counter', 'high'], surface: true, themes: ['modern-office', 'generic'] },
   { name: 'fridge', source: 'kenney', file: 'kitchenFridgeLarge', category: 'storage', height: 1.85, aliases: ['refrigerator', 'fridge freezer', 'american fridge'], tags: ['storage', 'kitchen', 'appliance', 'tall'], themes: ['modern-office', 'school', 'generic'] },
-  { name: 'microwave', source: 'kenney', file: 'kitchenMicrowave', category: 'decor', height: 0.3, aliases: ['microwave oven'], tags: ['clutter', 'kitchen', 'appliance'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'microwave', source: 'kenney', file: 'kitchenMicrowave', category: 'decor', height: 0.3, aliases: ['microwave oven'], tags: ['clutter', 'kitchen', 'appliance', 'heavy'], solid: false, themes: ['modern-office', 'school', 'generic'] },
   { name: 'toaster', source: 'kenney', file: 'toaster', category: 'decor', height: 0.2, aliases: ['bread toaster'], tags: ['clutter', 'kitchen', 'appliance'], solid: false, themes: ['modern-office', 'generic'] },
   { name: 'bar-stool', source: 'kenney', file: 'stoolBar', category: 'seating', height: 0.75, aliases: ['high stool', 'counter stool', 'kitchen stool'], tags: ['seat', 'high'], themes: ['modern-office', 'generic'] },
   { name: 'wall-cabinet', source: 'kenney', file: 'kitchenCabinetUpper', category: 'storage', height: 0.7, mount: 1.45, aliases: ['upper cabinet', 'wall cupboard', 'kitchen wall unit'], tags: ['storage', 'kitchen', 'wall-mounted'], solid: false, themes: ['modern-office', 'school', 'generic'] },
@@ -228,7 +228,7 @@ const PICKS: Pick[] = [
   { name: 'plant-fern', source: 'polypizza', file: 'IBLX2Jz90O', category: 'decor', height: 0.5, aliases: ['fern', 'low plant', 'floor plant'], tags: ['plant'], themes: ['modern-office', 'school', 'generic', 'nature'] },
   { name: 'kettle', source: 'polypizza', file: 'XggUrd5f03', category: 'decor', height: 0.22, aliases: ['tea kettle', 'electric kettle'], tags: ['clutter', 'kitchen', 'appliance'], solid: false, themes: ['modern-office', 'school', 'generic'] },
   { name: 'mug', source: 'polypizza', file: 'fis2ugeLbn', category: 'decor', height: 0.1, aliases: ['coffee mug', 'cup', 'coffee cup', 'tea cup'], tags: ['clutter', 'kitchen'], solid: false, themes: ['modern-office', 'school', 'generic'] },
-  { name: 'printer', source: 'polypizza', file: '77K2TCL5Lz', category: 'decor', height: 0.32, aliases: ['office printer', 'laser printer', 'copier'], tags: ['clutter', 'office', 'appliance'], solid: false, themes: ['modern-office', 'school'] },
+  { name: 'printer', source: 'polypizza', file: '77K2TCL5Lz', category: 'decor', height: 0.32, aliases: ['office printer', 'laser printer', 'copier'], tags: ['clutter', 'office', 'appliance', 'heavy'], solid: false, themes: ['modern-office', 'school'] },
 
   // Shapespark (CC0, GitHub): the climbing pothos from the interior plants kit
   { name: 'plant-pothos', source: 'shapespark', pack: 'plants', file: 'Epipremium.001', category: 'decor', height: 1.4, aliases: ['pothos', 'climbing plant', 'tall plant', 'moss pole plant'], tags: ['plant', 'tall'], themes: ['modern-office', 'school', 'generic'] },
@@ -586,6 +586,15 @@ function realSizeProblems(pick: Pick, report: InspectReport, n: ReturnType<typeo
   return out;
 }
 
+// What a visitor can do with a model when the user asks for it: lamps switch on and off; small loose things (under
+// ~60 cm, not fixed to a wall, not heavy appliances) can be picked up and put down elsewhere.
+function interactionsOf(a: { category: string; size: number[]; solid: boolean; mount?: number; tags: string[] }): { interactions?: ('toggle' | 'pickup')[] } {
+  const out: ('toggle' | 'pickup')[] = [];
+  if (a.category === 'lighting' && !a.tags.includes('ceiling')) out.push('toggle');
+  if (!a.solid && a.mount === undefined && Math.max(...a.size) <= 0.6 && !a.tags.includes('heavy') && ['decor', 'lighting'].includes(a.category)) out.push('pickup');
+  return out.length ? { interactions: out } : {};
+}
+
 // ---------- main ----------
 
 async function fromMirror(): Promise<boolean> {
@@ -731,6 +740,7 @@ async function fromSources(): Promise<Catalog> {
       size: n.size,
       ...(anchors ? { anchors } : {}),
       ...(pick.mount !== undefined ? { mount: pick.mount } : {}),
+      ...interactionsOf({ category: pick.category, size: n.size, solid: pick.solid ?? true, mount: pick.mount, tags: pick.tags }),
     });
   }
 
@@ -748,6 +758,8 @@ async function fromSources(): Promise<Catalog> {
       ...(def.params.named ? { paramInfo: describeParams(def.params) } : {}),
       ...(def.mount !== undefined ? { mount: def.mount } : {}),
       ...(def.wallPiece ? { wallPiece: def.wallPiece } : {}),
+      ...(def.openingKind ? { openingKind: def.openingKind } : {}),
+      ...(def.interactions ? { interactions: def.interactions } : interactionsOf({ category: def.category, size: g.size, solid: def.solid, mount: def.mount, tags: def.tags })),
     });
   }
 

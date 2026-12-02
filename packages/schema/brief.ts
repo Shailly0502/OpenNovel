@@ -17,10 +17,20 @@ const Item = z.strictObject({
   mustShow: z.boolean().optional(),                // user items are always mustShow
   why: z.string().min(3).optional(),               // required for inferred items
   standIn: z.string().min(2).optional(),           // what is used because the catalogue has no real one
+  // only when the user asks for it: what the visitor can do with this item. `instead` says what was used when the
+  // piece can't do the asked-for interaction (like a stand-in), so the user is told.
+  interact: z.strictObject({
+    type: z.enum(['toggle', 'pickup', 'slider']),
+    label: z.string().min(2).max(30).optional(),   // e.g. "open/close"
+    instead: z.string().min(2).optional(),
+  }).optional(),
 }).superRefine((item, ctx) => {
   if (item.source === 'inferred' && !item.why) ctx.addIssue({ code: 'custom', path: ['why'], message: 'an inferred item needs a `why`' });
   if (item.source === 'user' && item.mustShow === false) {
     ctx.addIssue({ code: 'custom', path: ['mustShow'], message: 'the user asked for this, so it must be shown; use a stand-in (`standIn`) if the catalogue has no real one' });
+  }
+  if (item.source === 'inferred' && item.interact) {
+    ctx.addIssue({ code: 'custom', path: ['interact'], message: 'only things the user asked to be interactive get interact; nothing is interactive by default' });
   }
   if (item.source === 'inferred' && item.mustShow) {
     ctx.addIssue({ code: 'custom', path: ['mustShow'], message: 'only items the user asked for are mustShow; set source: "user" if they did' });

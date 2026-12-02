@@ -9,5 +9,6 @@ export function installHook({ world, cam, renderer, views, selfTests }) {
     start: () => world.start(),
     setAO: (on) => world.setAO(on),           // ambient occlusion on/off (the playtest's checks run without it)
     runSelfTests: () => selfTests.run(world), // { checkName: { pass, detail } }
+    interact: (id, how) => world.interact?.(id, how) ?? false,   // act on an interactive thing (manual checks, screenshots)
   });
 }

@@ -1,0 +1,20 @@
+{
+  "title": "Interactive meeting room",
+  "space": "interior",
+  "theme": "modern-office",
+  "place": { "type": "conference-room", "capacity": 8 },
+  "timeOfDay": "day",
+  "outside": "city",
+  "items": [
+    { "id": "table", "what": "meeting table for 8", "source": "user" },
+    { "id": "screen", "what": "wall screen", "source": "user" },
+    { "id": "blinds", "what": "roller blinds I can raise and lower", "source": "user", "interact": { "type": "toggle", "label": "raise/lower" } },
+    { "id": "curtains", "what": "curtains I can open and close bit by bit", "source": "user", "interact": { "type": "slider" } },
+    { "id": "door", "what": "a door I can open and close", "source": "user", "interact": { "type": "toggle", "label": "open/close" } },
+    { "id": "mugs", "what": "coffee mugs I can pick up and move", "source": "user", "interact": { "type": "pickup" } },
+    { "id": "laptop", "what": "a laptop I can pick up", "source": "user", "interact": { "type": "pickup" } },
+    { "id": "plants", "what": "a couple of plants", "source": "inferred", "why": "softens the room" }
+  ],
+  "counts": { "chairs": 8 },
+  "heroShot": { "looking": "down the table toward the screen, windows with blinds and curtains on the left" }
+}
