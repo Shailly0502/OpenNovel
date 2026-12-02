@@ -1,4 +1,5 @@
-// Named cameras for screenshots: 'hero' | 'orbit-1' | 'orbit-2' | 'walk' | 'spawn'.
+// Named cameras for screenshots: 'hero' | 'orbit-1' | 'orbit-2' | 'walk' | 'spawn'. A camera marked `cutaway`
+// (a building's overview) hides the ceilings while it's in use.
 
 // Cameras are authored for landscape. On a portrait phone the same vertical fov shows a sliver of the room,
 // so widen it until the horizontal view matches what a square screen would show (capped at 100°).
@@ -13,6 +14,7 @@ export function createViews(resolved, cam, world) {
     baseFov: 65,
     names: Object.keys(resolved.cameras),
     onChange: null,
+    onCutaway: null,       // boot.js hides or shows the ceilings
     set(name) {
       const c = resolved.cameras[name];
       if (!c) throw new Error(`unknown view "${name}"; views are ${Object.keys(resolved.cameras).join(', ')}`);
@@ -24,6 +26,7 @@ export function createViews(resolved, cam, world) {
       cam.lookAt(...c.target);
       cam.updateMatrixWorld(true);
       world.view = name;
+      api.onCutaway?.(!!c.cutaway);
       api.onChange?.(name);
       return name;
     },

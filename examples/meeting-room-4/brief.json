@@ -1,0 +1,16 @@
+{
+  "title": "Small meeting room for 4",
+  "space": "interior",
+  "theme": "modern-office",
+  "place": { "type": "meeting-room", "capacity": 4 },
+  "timeOfDay": "evening",
+  "outside": "none",
+  "items": [
+    { "id": "table", "what": "meeting table seating 4", "source": "user" },
+    { "id": "screen", "what": "wall screen", "source": "inferred", "why": "meeting rooms present on a screen" },
+    { "id": "plant", "what": "a tall plant", "source": "inferred", "why": "softens a room with no windows" }
+  ],
+  "counts": { "chairs": 4 },
+  "mood": "quiet, warm",
+  "heroShot": { "looking": "down the table toward the screen" }
+}

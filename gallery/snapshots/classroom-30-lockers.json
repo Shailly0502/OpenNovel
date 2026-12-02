@@ -1,0 +1,402 @@
+{
+  "layout": {
+    "blackboard": {
+      "position": [
+        -2.45,
+        0.85,
+        -5.18
+      ],
+      "rotationY": 0
+    },
+    "clock": {
+      "position": [
+        -0.85,
+        2.1,
+        -5.201
+      ],
+      "rotationY": 0
+    },
+    "teacher-desk": {
+      "position": [
+        1.4952,
+        0,
+        -4.832
+      ],
+      "rotationY": 0
+    },
+    "desk-1": {
+      "position": [
+        -3.25,
+        0,
+        -2.725
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-2": {
+      "position": [
+        -1.95,
+        0,
+        -2.725
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-3": {
+      "position": [
+        -0.65,
+        0,
+        -2.725
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-4": {
+      "position": [
+        0.65,
+        0,
+        -2.725
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-5": {
+      "position": [
+        1.95,
+        0,
+        -2.725
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-6": {
+      "position": [
+        3.25,
+        0,
+        -2.725
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-7": {
+      "position": [
+        -3.25,
+        0,
+        -1.325
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-8": {
+      "position": [
+        -1.95,
+        0,
+        -1.325
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-9": {
+      "position": [
+        -0.65,
+        0,
+        -1.325
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-10": {
+      "position": [
+        0.65,
+        0,
+        -1.325
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-11": {
+      "position": [
+        1.95,
+        0,
+        -1.325
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-12": {
+      "position": [
+        3.25,
+        0,
+        -1.325
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-13": {
+      "position": [
+        -3.25,
+        0,
+        0.075
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-14": {
+      "position": [
+        -1.95,
+        0,
+        0.075
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-15": {
+      "position": [
+        -0.65,
+        0,
+        0.075
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-16": {
+      "position": [
+        0.65,
+        0,
+        0.075
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-17": {
+      "position": [
+        1.95,
+        0,
+        0.075
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-18": {
+      "position": [
+        3.25,
+        0,
+        0.075
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-19": {
+      "position": [
+        -3.25,
+        0,
+        1.475
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-20": {
+      "position": [
+        -1.95,
+        0,
+        1.475
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-21": {
+      "position": [
+        -0.65,
+        0,
+        1.475
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-22": {
+      "position": [
+        0.65,
+        0,
+        1.475
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-23": {
+      "position": [
+        1.95,
+        0,
+        1.475
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-24": {
+      "position": [
+        3.25,
+        0,
+        1.475
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-25": {
+      "position": [
+        -3.25,
+        0,
+        2.875
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-26": {
+      "position": [
+        -1.95,
+        0,
+        2.875
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-27": {
+      "position": [
+        -0.65,
+        0,
+        2.875
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-28": {
+      "position": [
+        0.65,
+        0,
+        2.875
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-29": {
+      "position": [
+        1.95,
+        0,
+        2.875
+      ],
+      "rotationY": 3.1416
+    },
+    "desk-30": {
+      "position": [
+        3.25,
+        0,
+        2.875
+      ],
+      "rotationY": 3.1416
+    },
+    "cubbies": {
+      "position": [
+        0,
+        0,
+        5.03
+      ],
+      "rotationY": 3.1416
+    },
+    "lockers-1": {
+      "position": [
+        5.475,
+        0,
+        -5.735
+      ],
+      "rotationY": 3.1416
+    },
+    "lockers-2": {
+      "position": [
+        3.625,
+        0,
+        -5.735
+      ],
+      "rotationY": 3.1416
+    },
+    "lockers-3": {
+      "position": [
+        1.775,
+        0,
+        -5.735
+      ],
+      "rotationY": 3.1416
+    },
+    "lockers-4": {
+      "position": [
+        -2.375,
+        0,
+        -5.735
+      ],
+      "rotationY": 3.1416
+    },
+    "lockers-5": {
+      "position": [
+        -4.225,
+        0,
+        -5.735
+      ],
+      "rotationY": 3.1416
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        -6.2,
+        1.6,
+        -6.89
+      ],
+      "target": [
+        -4.2,
+        1.4,
+        -6.89
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        1.8,
+        1.6,
+        4.95
+      ],
+      "target": [
+        -2.45,
+        1.57,
+        -5.18
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        -4.25,
+        2.7,
+        5
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        0,
+        21.2,
+        0.1048
+      ],
+      "target": [
+        0,
+        0,
+        -1.52
+      ],
+      "fov": 55,
+      "cutaway": true
+    },
+    "walk": {
+      "position": [
+        -4.092,
+        1.6,
+        -6.89
+      ],
+      "target": [
+        0,
+        1,
+        -6.89
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "brief.corridor": true,
+    "brief.lockers": true,
+    "briefCounts": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "noErrors": true
+  }
+}

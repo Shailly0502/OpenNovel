@@ -1,0 +1,43 @@
+{
+  "_about": "Theme palette (docs/ARCHITECTURE.md, Style). Every model material snaps to the nearest swatch, so pieces from different packs read as one set. walls/floor give each surface finish a colour; scenes add accents with `tint`.",
+  "theme": "modern-office",
+  "roughness": 0.78,
+  "swatches": {
+    "white": "#efeeea",
+    "light-grey": "#d3d3cf",
+    "mid-grey": "#9c9d9b",
+    "charcoal": "#45484c",
+    "black": "#2b2c2e",
+    "oak": "#c9a479",
+    "walnut": "#7d5b40",
+    "fabric-blue": "#51708f",
+    "fabric-grey": "#80858a",
+    "sage": "#8fa58a",
+    "leaf": "#5d8a52",
+    "glass": "#bcd2da",
+    "steel": "#aab0b5",
+    "terracotta": "#c27a56",
+    "warm-accent": "#d9a24a",
+    "soft-green": "#86c08a",
+    "soft-blue": "#8eaad1",
+    "light-oak": "#dccaa9"
+  },
+  "walls": {
+    "plain": "#ebe9e3",
+    "accent": "#5e7387",
+    "wood": "#b8916a",
+    "concrete": "#bdbbb5"
+  },
+  "floor": {
+    "wood": "#b99470",
+    "carpet": "#8b8e91",
+    "tile": "#d5d3cd",
+    "concrete": "#a9a7a2",
+    "stone": "#9e9a91",
+    "tatami": "#cbbd8d"
+  },
+  "ceiling": "#f5f4f0",
+  "trim": "#e2e0da",
+  "door": "#8e6d4f",
+  "frame": "#3c3f43"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Two classrooms, a corridor and a staircase",
+  "space": "building",
+  "theme": "school",
+  "place": { "type": "school-wing" },
+  "timeOfDay": "day",
+  "outside": "schoolyard",
+  "items": [
+    { "id": "classroom-a", "what": "first classroom", "source": "user" },
+    { "id": "classroom-b", "what": "second classroom", "source": "user" },
+    { "id": "corridor", "what": "corridor joining them", "source": "user" },
+    { "id": "staircase", "what": "staircase", "source": "user" },
+    { "id": "blackboards", "what": "a blackboard in each classroom", "source": "inferred", "why": "every classroom has one" },
+    { "id": "lockers", "what": "lockers in the corridor", "source": "inferred", "why": "school corridor" }
+  ],
+  "counts": { "desk-sets": 48 },
+  "mood": "bright, quiet before class",
+  "heroShot": { "looking": "from the back of a classroom toward the blackboard, schoolyard through the windows" }
+}

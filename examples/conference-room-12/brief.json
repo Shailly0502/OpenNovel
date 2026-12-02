@@ -1,0 +1,17 @@
+{
+  "title": "Conference room for 12",
+  "space": "interior",
+  "theme": "modern-office",
+  "place": { "type": "conference-room", "capacity": 12 },
+  "timeOfDay": "day",
+  "outside": "city",
+  "items": [
+    { "id": "table", "what": "conference table seating 12", "source": "user" },
+    { "id": "screen", "what": "large wall screen", "source": "inferred", "why": "conference rooms present on a screen" },
+    { "id": "whiteboard", "what": "whiteboard", "source": "inferred", "why": "for working sessions" },
+    { "id": "plants", "what": "two tall plants", "source": "inferred", "why": "modern office feel" }
+  ],
+  "counts": { "chairs": 12 },
+  "mood": "bright, clean",
+  "heroShot": { "looking": "down the table toward the screen" }
+}

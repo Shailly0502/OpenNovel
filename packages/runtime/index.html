@@ -3,45 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>OpenNovel</title>
+  <title>World</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b0a; color: #f3ead8;
-      font: 15px/1.45 Georgia, 'Times New Roman', serif; touch-action: none; -webkit-user-select: none; user-select: none; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #e9e7e1; color: #22252a;
+      font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; }
     canvas#view { display: block; width: 100vw; height: 100vh; }
     #overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; padding: 16px; text-align: center; background: radial-gradient(ellipse at center, rgba(13,11,10,.55), rgba(13,11,10,.9)); }
+      gap: 10px; padding: 16px; text-align: center; background: rgba(240, 238, 233, .72); backdrop-filter: blur(6px); }
     #overlay.hidden { display: none; }
-    #overlay h1 { margin: 0; font-weight: normal; font-size: clamp(22px, 5vw, 34px); letter-spacing: .02em; }
-    #overlay .room { margin: 0; opacity: .8; font-style: italic; }
-    #start { margin-top: 8px; font: inherit; font-size: 17px; padding: 10px 28px; border-radius: 999px; border: 1px solid #c9a86a;
-      background: #2a1f17; color: #f3ead8; cursor: pointer; min-width: 180px; }
-    #start:disabled { opacity: .5; cursor: progress; }
-    #overlay .hint { margin: 0; font-size: 13px; opacity: .65; }
-    #caption { position: fixed; left: 16px; right: 16px; bottom: 14px; text-align: center; font-size: 13px; opacity: .75;
-      text-shadow: 0 1px 3px #000; pointer-events: none; }
+    #overlay h1 { margin: 0; font-weight: 600; font-size: clamp(22px, 5vw, 32px); letter-spacing: -.01em; }
+    #overlay .subtitle { margin: 0; color: #5d6168; }
+    #start { margin-top: 10px; font: inherit; font-size: 16px; font-weight: 600; padding: 10px 28px; border-radius: 999px; border: 0;
+      background: #22252a; color: #f4f3ef; cursor: pointer; min-width: 170px; }
+    #start:disabled { opacity: .45; cursor: progress; }
+    #overlay .hint { margin: 0; font-size: 13px; color: #6b6f76; }
+    #caption { position: fixed; left: 16px; right: 16px; bottom: 14px; text-align: center; font-size: 13px; color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,.55); pointer-events: none; }
     #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
-      background: rgba(243,234,216,.7); pointer-events: none; display: none; }
+      background: rgba(255,255,255,.85); box-shadow: 0 0 2px rgba(0,0,0,.5); pointer-events: none; display: none; }
     body.exploring #crosshair { display: block; }
-    #card { position: fixed; right: 16px; top: 16px; max-width: min(340px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 10px;
-      background: rgba(20,15,12,.88); border: 1px solid rgba(201,168,106,.55); font-size: 14px; pointer-events: none; }
+    #card { position: fixed; right: 16px; top: 16px; max-width: min(320px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 10px;
+      background: rgba(250, 249, 246, .94); box-shadow: 0 4px 18px rgba(0,0,0,.15); font-size: 14px; pointer-events: none; }
     #card[hidden] { display: none; }
-    #card h2 { margin: 0 0 6px; font-size: 15px; font-weight: normal; color: #e9cf98; }
-    #card ul { margin: 0; padding-left: 18px; }
-    #card .src { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; opacity: .7; }
-    #card .inferred { font-style: italic; opacity: .75; }
+    #card h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+    #card p { margin: 0; color: #5d6168; }
+    #card p.inferred { font-style: italic; }
     #stick { position: fixed; left: 24px; bottom: 48px; width: 110px; height: 110px; border-radius: 50%;
-      border: 1px solid rgba(243,234,216,.35); display: none; pointer-events: none; }
-    #stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(243,234,216,.35); }
+      border: 1px solid rgba(255,255,255,.6); display: none; pointer-events: none; }
+    #stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,.55); }
     body.touch.exploring #stick { display: block; }
   </style>
 </head>
 <body>
   <canvas id="view"></canvas>
   <div id="overlay">
-    <h1 id="title">Loading the room…</h1>
-    <p class="room" id="room-name"></p>
+    <h1 id="title">Loading the world…</h1>
+    <p class="subtitle" id="subtitle"></p>
     <button id="start" disabled>Loading…</button>
-    <p class="hint" id="hint">Move with W A S D or the arrow keys, look with the mouse. Look at something to see where the book says so.</p>
+    <p class="hint" id="hint">Move with W A S D or the arrow keys, look with the mouse.</p>
   </div>
   <div id="crosshair"></div>
   <div id="card" hidden></div>

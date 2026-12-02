@@ -1,0 +1,42 @@
+{
+  "_about": "Theme palette (docs/ARCHITECTURE.md, Style). Every model material snaps to the nearest swatch, so pieces from different packs read as one set. walls/floor give each surface finish a colour; scenes add accents with `tint`.",
+  "theme": "generic",
+  "roughness": 0.8,
+  "swatches": {
+    "white": "#efede7",
+    "light-grey": "#d2d1cc",
+    "mid-grey": "#9b9b97",
+    "charcoal": "#45474a",
+    "black": "#2b2b2c",
+    "light-wood": "#c9a67c",
+    "mid-wood": "#9a7050",
+    "dark-wood": "#5e4232",
+    "blue": "#5a7896",
+    "red": "#b5503f",
+    "green": "#5f8a55",
+    "mustard": "#d0a54a",
+    "cream": "#e5d9bd",
+    "glass": "#bfd3da",
+    "steel": "#a9aeb2",
+    "soft-green": "#88bf8a",
+    "soft-blue": "#90add3"
+  },
+  "walls": {
+    "plain": "#ebe8e1",
+    "accent": "#6f8496",
+    "wood": "#b38c66",
+    "concrete": "#bcbab4"
+  },
+  "floor": {
+    "wood": "#b28d69",
+    "carpet": "#727679",
+    "tile": "#d2d0ca",
+    "concrete": "#a8a6a1",
+    "stone": "#9d9990",
+    "tatami": "#cbbd8d"
+  },
+  "ceiling": "#f4f3ef",
+  "trim": "#e0ded8",
+  "door": "#8b6b4d",
+  "frame": "#3f4245"
+}

@@ -1,0 +1,7 @@
+Source:   Quaternius, Animal Pack Vol.2 (OpenGameArt)
+Page:     https://opengameart.org/content/animated-animales-low-poly
+Download: https://opengameart.org/sites/default/files/Animal%20Pack%20Vol.2%20by%20%40Quaternius.zip
+Licence:  CC0 1.0
+Checked:  2026-12-02
+
+Evidence: the OpenGameArt page lists the licence as CC0 ("License(s): CC0"). Zip: no licence file in the zip.

@@ -1,14 +1,15 @@
-// Look-at highlight (a thin warm outline around the thing itself) + citation card for objects and characters
-// with a canonRef.
-// Canon text comes from the agent, so it is only ever set with textContent.
-export function createHotspots(THREE, cam, scene3, canon, roots) {
+// Look-at highlight (a subtle outline around the thing itself) + label card for objects and animals that
+// show a brief item (briefRef).
+// Brief text comes from the agent, so it is only ever set with textContent.
+export function createHotspots(THREE, cam, scene3, brief, roots) {
   const card = document.getElementById('card');
   const ray = new THREE.Raycaster();
+  ray.layers.enableAll();               // batched copies keep their own stand-ins on layer 1 (props.js)
   ray.far = 6;
   const centre = new THREE.Vector2(0, 0);
-  // Thin warm outline: an inverted shell of each mesh, pushed out along its normals and drawn back-face
+  // Subtle outline: an inverted shell of each mesh, pushed out along its normals and drawn back-face
   // only, so just a rim shows around the silhouette. Skinned meshes get a skinned shell on the same skeleton.
-  const outlineMat = new THREE.MeshBasicMaterial({ color: '#e9cf98', side: THREE.BackSide, transparent: true, opacity: 0.85, depthWrite: false });
+  const outlineMat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide, transparent: true, opacity: 0.85, depthWrite: false });
   outlineMat.onBeforeCompile = shader => {
     shader.uniforms.outlineWidth = { value: 1 };
     shader.vertexShader = shader.vertexShader
@@ -40,38 +41,28 @@ export function createHotspots(THREE, cam, scene3, canon, roots) {
     for (const s of shells) { s.removeFromParent(); s.material.dispose(); }
     shells = [];
   };
-  const targets = roots.filter(r => r.userData.canonRef);
+  const targets = roots.filter(r => r.userData.briefRef);
   let current = null;
 
-  const canonEntry = ref => {
-    const [kind, id] = ref.split('.');
-    return (kind === 'props' ? canon.props : canon.characters).find(x => x.id === id);
-  };
-
-  const factLine = f => {
-    const li = document.createElement('li');
-    li.append(document.createTextNode(f.fact ?? f.name ?? ''));
-    const src = document.createElement('span');
-    if (f.sources?.length) { src.className = 'src'; src.textContent = `  ${f.sources.join(', ')}`; }
-    else if (f.source === 'reader') { src.className = 'src'; src.textContent = '  from the reader'; }
-    else if (f.inferred) { li.className = 'inferred'; src.className = 'src'; src.textContent = `  inferred: ${f.why ?? ''}`; }
-    li.append(src);
-    return li;
-  };
-
   const show = root => {
-    const entry = canonEntry(root.userData.canonRef);
-    if (!entry) return hide();
+    const ref = root.userData.briefRef;
+    const item = brief.items.find(i => i.id === ref);
+    const count = brief.counts?.[ref];
+    if (!item && count === undefined) return hide();
     card.replaceChildren();
     const h = document.createElement('h2');
-    h.textContent = entry.name;
-    const ul = document.createElement('ul');
-    if (root.userData.kind === 'character') {
-      for (const f of entry.facts) ul.append(factLine(f));
+    const p = document.createElement('p');
+    if (item) {
+      h.textContent = item.what;
+      p.className = item.source === 'user' ? 'asked' : 'inferred';
+      p.textContent = item.source === 'user' ? 'You asked for this.' : `Added: ${item.why ?? ''}`;
+      if (item.standIn) p.textContent += ` Shown with a stand-in: ${item.standIn}.`;
     } else {
-      ul.append(factLine({ fact: entry.name, sources: entry.sources, inferred: entry.inferred, why: entry.why, source: entry.source }));
+      h.textContent = `${ref} (${count})`;
+      p.className = 'asked';
+      p.textContent = `One of ${count} ${ref}, as asked.`;
     }
-    card.append(h, ul);
+    card.append(h, p);
     card.hidden = false;
     unglow();
     glow(root);

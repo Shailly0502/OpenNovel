@@ -1,0 +1,9 @@
+Source:   Shapespark, shapespark-assets (GitHub; used: shapespark-textiles-set, shapespark-interior-plants-kit)
+Page:     https://github.com/shapespark/shapespark-assets
+Download: https://media.githubusercontent.com/media/shapespark/shapespark-assets/main/<pack>/<file>.glb (git-lfs)
+Licence:  CC0 1.0
+Checked:  2026-12-02
+
+Evidence: the repository's LICENSE file is the CC0 1.0 Universal legal code ("Creative Commons Legal Code /
+CC0 1.0 Universal"), and its README says: "All provided content is free to use. License type: CC0 1.0, no
+rights reserved."

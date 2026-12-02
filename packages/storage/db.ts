@@ -1,5 +1,5 @@
 // What the MCP server and the worker share: the Postgres pool, the pg-boss job queue, and where files live.
-// M2 runs both on one machine with local folders; M3 moves worlds and book files to R2.
+// Locally both run on one machine with local folders; when hosted, worlds move to R2.
 import { join, resolve } from 'node:path';
 import pg from 'pg';
 import { PgBoss } from 'pg-boss';
@@ -8,9 +8,8 @@ export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://opennovel:op
 const REPO = resolve(import.meta.dirname, '..', '..');
 export const STORAGE_DIR = resolve(process.env.STORAGE_DIR ?? join(REPO, 'out', 'storage'));
 export const WORLDS_DIR = join(STORAGE_DIR, 'worlds');     // worlds/<sceneId>/, served at /worlds/<sceneId>/
-export const BOOKS_DIR = join(STORAGE_DIR, 'books');       // the original EPUB of every indexed book
 
-export const QUEUES = { indexBook: 'index-book', build: 'build-world', test: 'test-world' } as const;
+export const QUEUES = { build: 'build-world', test: 'test-world' } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 
 let pool: pg.Pool | null = null;

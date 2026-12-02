@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Hosted Claude connector that turns one moment from a book into a small walkable 3D room.",
+  "description": "Hosted Claude connector that builds empty, walkable 3D worlds from a description, tests them and hosts them at a link.",
   "engines": {
     "node": ">=22.18"
   },
@@ -14,18 +14,15 @@
     "typecheck": "tsc --noEmit",
     "gallery": "node packages/qa/gallery.ts",
     "db:migrate": "node db/migrate.ts",
-    "book:add": "node apps/worker/jobs/index-book.ts",
     "key:add": "node apps/mcp/auth.ts",
     "mcp": "node apps/mcp/server.ts",
     "worker": "node apps/worker/main.ts",
-    "retrieval:test": "node packages/library/retrieval-test.ts"
+    "test-deploy": "node scripts/test-deploy.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1179.0",
     "@hono/node-server": "^2.1.11",
-    "@huggingface/transformers": "^4.3.2",
     "@modelcontextprotocol/server": "^2.4.0",
-    "fast-xml-parser": "^5.12.1",
     "hono": "^4.13.23",
     "jszip": "3.10.2",
     "pg": "^8.23.1",
@@ -39,7 +36,9 @@
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
     "fbx2gltf": "^0.9.7-p1",
+    "jpeg-js": "^0.4.4",
     "obj2gltf": "^3.2.0",
+    "pngjs": "^7.0.0",
     "typescript": "~5.9.0"
   }
 }

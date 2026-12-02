@@ -1,0 +1,16 @@
+{
+  "_about": "Theme palette (docs/ARCHITECTURE.md, Style). Every model material snaps to the nearest swatch, so pieces from different packs read as one set. walls/floor give each surface finish a colour; scenes add accents with `tint`.",
+  "theme": "japanese-traditional",
+  "roughness": 0.86,
+  "swatches": {
+    "paper": "#f1ebdc", "plaster": "#e2d8c3", "hinoki": "#d8b98d", "cedar": "#a5774f", "dark-wood": "#5b3f2c",
+    "charcoal": "#3a3734", "stone": "#a29d93", "moss": "#6f8452", "pine": "#3f5e3c", "vermilion": "#c4462f",
+    "tatami": "#c8b886", "bronze": "#7b6a4c", "maple-red": "#b5452f", "black": "#262422"
+  },
+  "walls": { "plain": "#e6ddc9", "accent": "#b7a27c", "wood": "#a97b52", "concrete": "#bdb6a8" },
+  "floor": { "wood": "#9a6e48", "carpet": "#8d7f63", "tile": "#b9b3a6", "concrete": "#a8a299", "stone": "#9c978c", "tatami": "#cdbd8a" },
+  "ceiling": "#d7c3a0",
+  "trim": "#6e4b33",
+  "door": "#efe7d5",
+  "frame": "#4f3727"
+}

@@ -10,7 +10,7 @@ export function createControls(THREE, cam, canvas, collision, resolved) {
   const look = { id: null, x: 0, y: 0 };
   const knob = document.querySelector('#stick i');
   let enabled = false;
-  let inputs = 0;           // bumps on any move or look, so views know the reader took over
+  let inputs = 0;           // bumps on any move or look, so views know the visitor took over
 
   const applyLook = (mx, my) => {
     inputs++;

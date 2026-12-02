@@ -1,68 +1,68 @@
 // Asset catalogue: types, loading, the compact menu (list_assets), search (search_assets) and closest-name
-// suggestions (build_world errors).
+// suggestions (build_world errors). Catalogue models carry theme tags; animals fit every theme.
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export type Category = 'seating' | 'table' | 'storage' | 'bed' | 'lighting' | 'decor' | 'rug' | 'fireplace' | 'character' | 'animal';
+import type { Theme } from '../schema/brief.ts';
+
+export type Category = 'seating' | 'table' | 'storage' | 'bed' | 'lighting' | 'decor' | 'rug' | 'fireplace' | 'fixture' | 'animal';
 
 export interface CatalogAsset {
   name: string;
   category: Category;
-  aliases: string[];                  // words a book might use ("writing desk", "bureau")
+  themes: Theme[];                    // which theme palettes offer it; 'generic' means every theme
+  aliases: string[];                  // other words people use ("writing desk", "bureau")
   file: string;                       // models/<name>.glb, relative to packages/assets
   source: string;
   sourceFile: string;
   sourceUrl: string;
   author: string;
   licence: string;
-  tags: string[];
+  licenceEvidence?: string;           // where the CC0 licence is stated
+  tags: string[];                     // 'stylized-toy' hides a model from list_assets and search_assets
   solid: boolean;
   surface: boolean;
+  surfaceHeight?: number;             // where things `on` it rest, when lower than its top (a counter's raised back lip)
   triangles: number;
-  materials: string[];                // material names, kept so scene tints can recolour them
+  materials: string[];                // material names
   model: { scale: [number, number, number]; rotationY: number; offset: [number, number, number] }; // per-axis scale to metres
   size: [number, number, number];     // metres after normalisation: width x, height y, depth z (front is +z)
   anchors?: Record<string, [number, number, number]>;
+  generator?: string;                 // a parametric model from generate.ts (no file; built per scene)
+  params?: string[];                  // the scene parameters it takes: 'seats', 'size', or names in `params` (open, state…)
+  paramInfo?: string[];               // the named ones with their ranges: "state open|half|closed"
+  mount?: number;                     // wall-mounted: height of its bottom edge above the floor
+  wallPiece?: 'window' | 'opening';   // hangs over a window (curtains, blinds) / is a window (cuts its own hole)
 }
 
-export interface CatalogBody {
+export interface CatalogAnimal {
   name: string;
-  category: 'character' | 'animal';
+  category: 'animal';
   file: string;
   source: string;
   sourceFile: string;
   sourceUrl: string;
   author: string;
   licence: string;
+  licenceEvidence?: string;
+  aliases: string[];                  // breeds and other words (dog: hound, terrier, mastiff…)
   clips: string[];
   meshes: string[];
   triangles: number;
   height: number;                     // metres, before a scene's "scale"
-  slim: [number, number, number];     // non-uniform scale applied to the frozen body (thinner, same height)
-  footprint: [number, number];        // width, depth in metres after slimming
-  species: 'human' | 'animal';
-  aliases?: string[];                 // animals: words a book might use (dog: hound, terrier, mastiff…)
-  size?: [number, number, number];    // animals: real width, height, length in metres (front is +z)
-  rotationY?: number;                 // animals: turns the raw model to face +z (humans are turned by their arms)
-  licenceEvidence?: string;           // where the CC0 licence is stated
-  ageGroups?: Partial<Record<AgeGroup, { height: number; proportions?: Proportions }>>; // humans: per age group
-  parts: BodyParts;                   // what each tint key (body, head, arms, legs) recolours
-  bones?: Record<string, string>;     // canonical bone name -> this rig's bone name, when they differ
-  proportions?: Proportions;          // bone scaling applied after the pose is frozen
-  tintFloor?: number;                 // minimum HSL lightness for tints (faceless one-colour figures)
+  size: [number, number, number];     // real width, height, length in metres (front is +z)
+  footprint: [number, number];        // width, depth in metres
+  rotationY: number;                  // turns the raw model to face +z
+  tintFloor?: number;                 // minimum HSL lightness for tints
 }
 
-export type AgeGroup = 'child' | 'teen' | 'adult';
-export type BodyParts =Partial<Record<'body' | 'head' | 'arms' | 'legs', { meshes?: string; materials?: string }>>;
-export type Proportions = Record<string, { uniform?: number; length?: number; width?: number }>;
-
 export interface Catalog {
-  version: 1;
+  version: 2;
   generatedAt: string;
   kenney: boolean;
   assets: CatalogAsset[];
-  bodies: CatalogBody[];
+  animals: CatalogAnimal[];
 }
 
 export const ASSETS_DIR = dirname(fileURLToPath(import.meta.url));
@@ -109,23 +109,48 @@ export function closestAssets(catalog: Catalog, name: string, limit = 3): string
     .map(x => x.name);
 }
 
+// A model is offered for a theme when it carries that theme or 'generic', and never when it looks toy-like.
+export function offered(a: CatalogAsset, theme?: Theme): boolean {
+  if (a.tags.includes('stylized-toy')) return false;
+  return !theme || a.themes.includes(theme) || a.themes.includes('generic');
+}
+
 // search_assets: models matching by name, alias or tag (typo-tolerant).
-export function searchAssets(catalog: Catalog, query: string, limit = 8) {
+export function searchAssets(catalog: Catalog, query: string, opts: { theme?: Theme; limit?: number } = {}) {
   const q = words(query);
-  return catalog.assets
+  const assets = catalog.assets
+    .filter(a => offered(a, opts.theme))
     .map(a => ({ a, score: q.reduce((s, w) => s + wordScore(w, vocabulary(a)), 0) }))
     .filter(x => x.score > 0)
     .sort((x, y) => y.score - x.score || x.a.name.localeCompare(y.a.name))
-    .slice(0, limit)
-    .map(({ a }) => ({ name: a.name, category: a.category, size: a.size, aliases: a.aliases, surface: a.surface, solid: a.solid, licence: a.licence }));
+    .map(({ a }) => ({ name: a.name, category: a.category as string, size: a.size, aliases: a.aliases, themes: a.themes as string[] }));
+  const animals = catalog.animals
+    .filter(b => q.some(w => wordScore(w, [b.name, ...b.aliases, ...b.aliases.flatMap(words)]) > 0))
+    .map(b => ({ name: b.name, category: 'animal', size: b.size, aliases: b.aliases, themes: ['any'] }));
+  return [...assets, ...animals].slice(0, opts.limit ?? 8);
 }
 
-// list_assets: the whole catalogue as one compact line per model, so Claude can plan a room in one call.
-export function listAssets(catalog: Catalog, category?: Category): string {
-  const line = (name: string, cat: string, size: string, aliases: string[]) => `${name} | ${cat} | ${size} | ${aliases.slice(0, 4).join(', ')}`;
-  const assets = catalog.assets.filter(a => !category || a.category === category)
-    .map(a => line(a.name, a.category, `${a.size.map(v => v.toFixed(2)).join('×')} m`, a.aliases));
-  const bodies = catalog.bodies.filter(b => !category || b.category === category)
-    .map(b => line(b.name, b.category, b.category === 'animal' ? `${b.height.toFixed(2)} m tall` : 'adult 1.75 m, teen 1.6 m, child 1.25 m', b.aliases ?? ['body for any person']));
-  return ['name | category | size (w×h×d) | aliases', ...assets, ...bodies].join('\n');
+// list_assets: the catalogue for a theme as one compact line per model, so Claude can plan in one call. Grouped
+// by category (one header each) to save repeating it; animals only when asked for (category 'animal' or
+// animals: true), since most worlds have none.
+export function listAssets(catalog: Catalog, opts: { theme?: Theme; category?: Category; animals?: boolean } = {}): string {
+  const fmt = (s: number[]) => s.map(v => +v.toFixed(2)).join('×');
+  const notes = (a: CatalogAsset) => [
+    a.params?.includes('seats') ? 'seats' : '', a.params?.includes('size') ? 'size' : '', ...(a.paramInfo ?? []),
+    a.wallPiece === 'window' ? 'covers each window of its wall' : a.wallPiece === 'opening' ? 'a window: cuts its own hole' : a.mount !== undefined ? `wall ${a.mount} m` : '',
+  ].filter(Boolean);
+  const assets = catalog.assets.filter(a => offered(a, opts.theme) && (!opts.category || a.category === opts.category));
+  const out: string[] = ['name size(w×h×d m) aliases [takes]'];
+  for (const cat of [...new Set(assets.map(a => a.category))]) {
+    out.push(`# ${cat}`);
+    for (const a of assets.filter(x => x.category === cat)) {
+      const n = notes(a);
+      out.push(`${a.name} ${fmt(a.size)} ${a.aliases.slice(0, 2).join(', ')}${n.length ? ` [${n.join('; ')}]` : ''}`);
+    }
+  }
+  if (opts.animals || opts.category === 'animal') {
+    out.push('# animal');
+    for (const b of catalog.animals) out.push(`${b.name} ${fmt(b.size)} ${b.aliases.slice(0, 2).join(', ')}`);
+  } else if (!opts.category) out.push(`(${catalog.animals.length} animals: list_assets with animals: true)`);
+  return out.join('\n');
 }

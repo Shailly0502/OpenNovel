@@ -1,0 +1,7 @@
+Source:   Quaternius, Farm Animals (lowpoly animated farm animal pack) (OpenGameArt)
+Page:     https://opengameart.org/content/lowpoly-animated-farm-animal-pack
+Download: https://opengameart.org/sites/default/files/Farm%20Animals%20by%20%40Quaternius.zip
+Licence:  CC0 1.0
+Checked:  2026-12-02
+
+Evidence: the OpenGameArt page lists the licence as CC0 ("License(s): CC0"). Zip: License.txt in the zip says CC0 (assets:pull checks it).

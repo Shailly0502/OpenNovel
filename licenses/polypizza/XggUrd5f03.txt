@@ -1,0 +1,12 @@
+Source:   Poly Pizza (poly.pizza), one model
+Model:    Kettle
+Author:   MilkAndBanana
+Page:     https://poly.pizza/m/XggUrd5f03
+File:     https://static.poly.pizza/c9cae30f-ef4d-4d53-8018-c4aad893fd9b.glb
+Licence:  CC0 1.0 (public domain dedication)
+Checked:  2026-12-02
+
+Evidence: the model page states the licence as "Public Domain (CC0)". Text on the page, as fetched:
+  "Like List Download MilkAndBanana Low Poly Objects #Teapot #Pot #Kettle Sep 23, 2022 • OBJ /GLTF format • Public Domain (CC0)"
+
+Models marked CC-BY on Poly Pizza are never used.

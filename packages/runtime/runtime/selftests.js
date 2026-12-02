@@ -1,30 +1,34 @@
 // Self-tests run inside the world (window.__world.runSelfTests()).
-//   canon.<item>  each key prop and mustShow accessory exists and a ray from the hero camera hits it
-//   grounded      a ray down from each object's base finds a surface within 2 cm
-//   noOverlap     solid objects' boxes overlap less than 2 cm; nothing pokes through walls
-//   walkable      a 1.0 m wide path from spawn reaches the door and every character
-//   characterHeight every person is inside their age group's heights (child 1.00–1.45, teen 1.45–1.75, adult 1.55–1.95 m)
-//   heroClearance no character or furniture within 1.5 m of the hero camera
-//   floorSpace    furniture footprints cover at most 35% of the floor
-//   heroFacing    the closest thing in the hero shot is not a character's back
-//   heroBrightness hero shot mean luminance 0.08–0.80, and no character's silhouette near-black (< 0.10)
-//   headRatio     guard against toddler proportions: head height / character height ≤ 0.36 (children 0.42)
-//                 (head = vertices the Head bone drives); raw KayKit is ~0.48, the adult preset ~0.32
-//   animalSize    each animal within ±30% of its catalogue size, unless the canon says it's big or small
-//   budgets       draw calls < 100, triangles < 300k
-//   noErrors      no console or page errors, no failed model loads
-import { wallFrame } from './room.js';
+//   brief.<item>   each mustShow item exists and a ray from the hero camera hits it (in a building, or from the
+//                  cutaway overview when it's in another room)
+//   briefCounts    every count in the brief matches what's in the world (12 chairs means 12 chairs)
+//   grounded       a ray down from each object's base finds a surface within 2 cm
+//   noOverlap      solid objects' boxes overlap less than 2 cm; nothing pokes through walls
+//   walkable       a 1.0 m wide path from spawn reaches every room, the door and every animal
+//   roomsConnected buildings: rooms don't overlap, every connection's doorway lines up in both rooms, and every
+//                  room can be reached on foot through the doorways
+//   floorSpace     furniture footprints cover at most 35% of the floor
+//   heroClearance  nothing large fills the near third of the hero shot: no solid thing nearer than a third of the
+//                  way to what the camera looks at covers more than 15% of the frame (and none within 0.6 m)
+//   heroBrightness hero shot mean luminance 0.08–0.80, and no mustShow item near-black (< 0.10)
+//   animalSize     each animal within ±30% of its catalogue size, unless the brief item says it's big or small
+//   budgets        draw calls < 100, triangles < 300k (rooms)
+//   noVoid         rooms with windows: the sky dome encloses every camera, and looking down through each window
+//                  meets scenery (ground or skyline) rather than empty space
+//   noErrors       no console or page errors, no failed model loads
+import { wallFrame, roomById } from './rooms.js';
 
 const TOL = 0.02;
 const cm = m => Math.round(m * 100);
 
-export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon, world }) {
+export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief, world }) {
   let parts = null;
   const ray = new THREE.Raycaster();
+  ray.layers.enableAll();               // batched copies keep their own stand-ins on layer 1 (props.js)
 
   const rootOf = obj => {
     let o = obj;
-    while (o && !(o.userData && (o.userData.kind === 'object' || o.userData.kind === 'character'))) o = o.parent;
+    while (o && !(o.userData && (o.userData.kind === 'object' || o.userData.kind === 'animal'))) o = o.parent;
     return o;
   };
   const labelOf = obj => {
@@ -34,11 +38,18 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
     return obj.name?.startsWith('room-') ? 'the room' : obj.name || 'something';
   };
   const castable = h => h.object.visible && !h.object.userData.ignoreRaycast;
+  // what blocks a view: everything solid, not glass
+  const blocksView = h => castable(h) && !h.object.userData.seeThrough;
   const isUnder = (obj, ancestor) => { for (let o = obj; o; o = o.parent) if (o === ancestor) return true; return false; };
+  const allRoots = () => [...parts.props.roots.values(), ...parts.animals.roots.values()];
 
-  const heroCamera = () => {
-    const c = resolved.cameras.hero;
-    const hc = new THREE.PerspectiveCamera(c.fov, 1280 / 720, 0.05, 60);
+  // which room a placed thing is in
+  const roomOfId = new Map([...resolved.objects, ...resolved.animals].map(t => [t.id, roomById(resolved, t.room)]));
+  const roomOf = idOrRoot => roomOfId.get(typeof idOrRoot === 'string' ? idOrRoot : idOrRoot.userData.id) ?? resolved.rooms[0];
+
+  const heroCamera = (name = 'hero') => {
+    const c = resolved.cameras[name];
+    const hc = new THREE.PerspectiveCamera(c.fov, 1280 / 720, 0.05, 160);
     hc.position.set(...c.position);
     hc.lookAt(...c.target);
     hc.updateMatrixWorld(true);
@@ -49,7 +60,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
   // Points on the target's actual surface: up to 48 vertices spread over its meshes, in world space.
   function surfaceSamples(targetObjects) {
     const meshes = [];
-    for (const t of targetObjects) t.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible) meshes.push(o); });
+    for (const t of targetObjects) t.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.visible && !o.userData.ignoreRaycast) meshes.push(o); });
     const out = [];
     const per = Math.max(4, Math.ceil(48 / Math.max(1, meshes.length)));
     for (const m of meshes) {
@@ -57,12 +68,22 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
       const step = Math.max(1, Math.floor(pos.count / per));
       for (let i = 0; i < pos.count; i += step) out.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld));
     }
+    // skinned meshes (animals): their posed bounding box corners and centre
+    for (const t of targetObjects) t.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      o.computeBoundingBox();
+      const b = o.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      out.push(b.getCenter(new THREE.Vector3()));
+      for (let i = 0; i < 8; i++) out.push(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).lerp(b.getCenter(new THREE.Vector3()), 0.3));
+    });
     return out;
   }
 
   // Visible from the hero camera = some point on the target's surface is inside the hero frame and the first
   // thing a ray to it hits belongs to the target.
-  function visibleFromHero(targetObjects, hc) {
+  function visibleFromHero(targetObjects, hc, opts = {}) {
+    const view = opts.cutaway ? h => blocksView(h) && !h.object.userData.ceiling : blocksView;
+    const label = opts.cutaway ? 'the overview' : 'the hero shot';
     const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(hc.projectionMatrix, hc.matrixWorldInverse));
     const samples = surfaceSamples(targetObjects);
     if (!samples.length) return { pass: false, detail: 'has no geometry' };
@@ -74,45 +95,55 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
       const dist = dir.length();
       ray.set(hc.position, dir.normalize());
       ray.far = dist + 0.5;
-      const hit = ray.intersectObjects(scene3.children, true).find(castable);
-      if (hit && targetObjects.some(t => isUnder(hit.object, t))) return { pass: true, detail: 'visible in the hero shot' };
+      const hit = ray.intersectObjects(scene3.children, true).find(view);
+      if (hit && targetObjects.some(t => isUnder(hit.object, t))) return { pass: true, detail: `visible in ${label}` };
       if (hit && !blocker) blocker = labelOf(hit.object);
     }
-    if (!inFrame) return { pass: false, detail: 'is outside the hero shot; move hero or the object' };
-    return { pass: false, detail: `is hidden behind ${blocker ?? 'something'} from the hero camera` };
+    if (!inFrame) return { pass: false, detail: `is outside ${label}; move hero or the object` };
+    return { pass: false, detail: `is hidden behind ${blocker ?? 'something'} from ${opts.cutaway ? 'the overview' : 'the hero camera'}` };
   }
 
-  function canonTests(results) {
+  function briefTests(results) {
     const hc = heroCamera();
-    const roots = [...parts.props.roots.values(), ...parts.characters.roots.values()];
-    for (const p of canon.props.filter(p => p.key)) {
-      const name = `canon.props.${p.id}`;
-      const targets = roots.filter(r => r.userData.canonRef === `props.${p.id}`);
-      if (!targets.length) { results[name] = { pass: false, detail: `${p.name}: missing; no object has canonRef "props.${p.id}"` }; continue; }
-      const v = visibleFromHero(targets, hc);
-      results[name] = { pass: v.pass, detail: `${p.name} ${v.detail}` };
-    }
-    for (const ch of canon.characters) {
-      for (const item of ch.mustShow ?? []) {
-        const name = `canon.characters.${ch.id}.${item}`;
-        const root = roots.find(r => r.userData.canonRef === `characters.${ch.id}`);
-        if (!root) { results[name] = { pass: false, detail: `${ch.name}: missing; no character has canonRef "characters.${ch.id}"` }; continue; }
-        const meshes = [];
-        root.traverse(o => { if (o.isMesh && o.userData.accessory === item) meshes.push(o); });
-        if (!meshes.length) { results[name] = { pass: false, detail: `${ch.name} has no "${item}" accessory` }; continue; }
-        const v = visibleFromHero(meshes, hc);
-        results[name] = { pass: v.pass, detail: `${ch.name}'s ${item} ${v.detail}` };
+    for (const item of brief.items.filter(i => i.mustShow)) {
+      const name = `brief.${item.id}`;
+      const targets = allRoots().filter(r => r.userData.briefRef === item.id);
+      const room = resolved.rooms.find(r => r.briefRef === item.id);
+      if (!targets.length && room) { results[name] = { pass: true, detail: `${item.what}: the ${room.id} room (${room.size[0]} × ${room.size[2]} m), shown in the overview` }; continue; }
+      if (!targets.length) { results[name] = { pass: false, detail: `${item.what}: missing; nothing in the world has briefRef "${item.id}"` }; continue; }
+      let v = visibleFromHero(targets, hc);
+      // in a building, something in another room can't be in the hero shot: the cutaway overview must show it
+      if (!v.pass && resolved.cameras['orbit-2']?.cutaway) {
+        const over = visibleFromHero(targets, heroCamera('orbit-2'), { cutaway: true });
+        if (over.pass) v = over;
       }
+      results[name] = { pass: v.pass, detail: `${item.what} ${v.detail}` };
+    }
+    const counts = Object.entries(brief.counts ?? {});
+    if (counts.length) {
+      const problems = [], ok = [];
+      for (const [key, want] of counts) {
+        const got = allRoots().filter(r => r.userData.briefRef === key).length;
+        if (got !== want) problems.push(`${got} ${key} in the world, the brief says ${want}`);
+        else ok.push(`${got} ${key}`);
+      }
+      results.briefCounts = { pass: problems.length === 0, detail: problems.join('; ') || ok.join(', ') };
     }
   }
 
   function grounded() {
     const problems = [];
     const down = new THREE.Vector3(0, -1, 0);
-    const items = [...parts.props.roots.values(), ...parts.characters.roots.values()];
-    for (const root of items) {
+    for (const root of allRoots()) {
       const box = new THREE.Box3().setFromObject(root);
       if (box.isEmpty()) continue;
+      if (root.userData.mounted) {
+        // hangs on a wall: its back must be flush with a wall of its room
+        const r = roomOf(root), [RW, , RD] = r.size, ox = r.position[0], oz = r.position[2];
+        const gap = Math.min(ox + RW / 2 - box.max.x, box.min.x - (ox - RW / 2), oz + RD / 2 - box.max.z, box.min.z - (oz - RD / 2));
+        if (gap > 0.03) problems.push(`${root.userData.id} hangs ${cm(gap)} cm off the wall`);
+        continue;
+      }
       const base = box.min.y;
       const c = box.getCenter(new THREE.Vector3());
       ray.set(new THREE.Vector3(c.x, box.max.y + 0.05, c.z), down);
@@ -151,7 +182,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
     const wc = lc.clone().applyMatrix4(root.matrixWorld);
     const rot = root.rotation.y;
     return {
-      // local box is in the root's own units; the root may be scaled (characters are slimmed)
+      // local box is in the root's own units; the root may be scaled
       id: root.userData.id, cx: wc.x, cz: wc.z, hw: (local.max.x - local.min.x) / 2 * root.scale.x, hd: (local.max.z - local.min.z) / 2 * root.scale.z, rot,
       y0: wc.y - (local.max.y - local.min.y) / 2, y1: wc.y + (local.max.y - local.min.y) / 2,
     };
@@ -177,17 +208,18 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
   function noOverlap() {
     const problems = [];
     const solids = [...parts.props.roots.values()].filter(r => r.userData.solid).map(footprint);
-    const people = [...parts.characters.roots.values()].map(footprint);
-    const all = [...solids, ...people];
+    const animals = [...parts.animals.roots.values()].map(footprint);
+    const all = [...solids, ...animals];
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
       const a = all[i], b = all[j];
       if (Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) <= TOL) continue;
       const d = penetration(a, b);
       if (d > TOL) problems.push(`${a.id} and ${b.id} overlap by ${cm(d)} cm`);
     }
-    const [W, , D] = resolved.room.size;
     for (const f of all) {
-      for (const [x, z] of corners(f)) {
+      const r = roomOf(f.id), [W, , D] = r.size;
+      for (const [wx, wz] of corners(f)) {
+        const x = wx - r.position[0], z = wz - r.position[2];
         const over = Math.max(Math.abs(x) - W / 2, Math.abs(z) - D / 2);
         if (over > TOL) {
           const wall = Math.abs(x) - W / 2 > Math.abs(z) - D / 2 ? (x > 0 ? 'east' : 'west') : (z > 0 ? 'south' : 'north');
@@ -201,81 +233,81 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
 
   function walkable() {
     // the 1.0 m path starts 0.7 m inside the door (same entry as the compiler's blockedPath check);
-    // the reader's spawn must sit on or right beside it
-    const f = wallFrame(resolved.door.wall, resolved.room.size);
+    // the visitor's spawn must sit on or right beside it
+    const f = wallFrame(resolved.door.wall, [1, 1, 1]);
     const door = resolved.door.position;
     const reach = parts.collision.flood(door[0] + f.n[0] * 0.7, door[2] + f.n[1] * 0.7);
     const problems = [];
     if (!reach.size) problems.push('the doorway is blocked: no 1.0 m path starts at the door');
     const sp = resolved.cameras.spawn.position;
     if (reach.size && ![parts.collision.cell(sp[0], sp[2]), ...parts.collision.ring(sp[0], sp[2], 0.5)].some(k => reach.has(k))) problems.push('the spawn point is cut off from the 1.0 m path');
-    for (const c of resolved.characters) {
+    for (const c of resolved.animals) {
       const ring = parts.collision.ring(c.position[0], c.position[2], Math.max(...c.footprint) / 2 + 0.6);
       if (!ring.some(k => reach.has(k))) problems.push(`can't walk up to ${c.id}`);
     }
-    return { pass: problems.length === 0, detail: problems.join('; ') || 'a 1.0 m path from spawn reaches the door and every character' };
+    const unreached = resolved.rooms.filter(r => ![...reach].some(k => inRoom(parts.collision.centre(k), r)));
+    if (reach.size && resolved.rooms.length > 1) for (const r of unreached) problems.push(`can't walk into ${r.id} on a 1.0 m path`);
+    return { pass: problems.length === 0, detail: problems.join('; ') || (resolved.rooms.length > 1 ? `a 1.0 m path from spawn reaches all ${resolved.rooms.length} rooms, the door and every animal` : 'a 1.0 m path from spawn reaches the door and every animal') };
   }
 
-  const resolvedChar = id => resolved.characters.find(c => c.id === id);
+  const inRoom = ([x, z], r, margin = 0) => Math.abs(x - r.position[0]) <= r.size[0] / 2 - margin && Math.abs(z - r.position[2]) <= r.size[2] / 2 - margin;
+
+  // Buildings: rooms apart, doorways lined up on both sides, every room reachable on foot.
+  function roomsConnected() {
+    if (resolved.rooms.length === 1) return { pass: true, detail: 'one room' };
+    const problems = [];
+    const R = resolved.rooms;
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+      const a = R[i], b = R[j];
+      const ox = Math.min(a.position[0] + a.size[0] / 2, b.position[0] + b.size[0] / 2) - Math.max(a.position[0] - a.size[0] / 2, b.position[0] - b.size[0] / 2);
+      const oz = Math.min(a.position[2] + a.size[2] / 2, b.position[2] + b.size[2] / 2) - Math.max(a.position[2] - a.size[2] / 2, b.position[2] - b.size[2] / 2);
+      if (ox > -0.2 && oz > -0.2) problems.push(`${a.id} and ${b.id} overlap (their walls run into each other)`);
+    }
+    // a doorway's middle as each room sees it, in world coordinates
+    const doorWorld = (room, o) => { const f = wallFrame(o.wall, room.size); return [room.position[0] + f.centre[0] + f.t[0] * o.center - f.n[0] * 0.12, room.position[2] + f.centre[1] + f.t[1] * o.center - f.n[1] * 0.12]; };
+    for (const c of resolved.connections) {
+      const a = roomById(resolved, c.from), b = roomById(resolved, c.to);
+      const oa = a.openings.find(o => o.to === b.id), ob = b.openings.find(o => o.to === a.id);
+      if (!oa || !ob) { problems.push(`${c.from} and ${c.to} are connected but ${!oa ? c.from : c.to} has no doorway to the other`); continue; }
+      const [ax, az] = doorWorld(a, oa), [bx, bz] = doorWorld(b, ob);
+      if (Math.hypot(ax - bx, az - bz) > 0.02 || Math.abs(oa.width - ob.width) > 0.02) problems.push(`the doorway between ${c.from} and ${c.to} doesn't line up (${(Math.hypot(ax - bx, az - bz) * 100).toFixed(0)} cm apart)`);
+    }
+    // on foot, the visitor's own body (not the 1.0 m path): every room is reachable from the spawn point
+    const sp = resolved.cameras.spawn.position;
+    const reach = parts.collision.floodBody(sp[0], sp[2]);
+    for (const r of R) if (![...reach].some(k => inRoom(parts.collision.centre(k), r, 0.3))) problems.push(`${r.id} can't be reached through the doorways`);
+    return { pass: problems.length === 0, detail: problems.join('; ') || `${R.length} rooms, ${resolved.connections.length} doorways lined up, every room reachable` };
+  }
+
+  const resolvedAnimal = id => resolved.animals.find(c => c.id === id);
   const skinnedBox = root => {
     const box = new THREE.Box3();
     root.traverse(o => { if (o.isSkinnedMesh) { o.computeBoundingBox(); box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
     return box;
   };
 
-  // People only, each against their age group's range (carried in scene.resolved.json).
-  function characterHeight() {
-    const problems = [], heights = [];
-    for (const root of parts.characters.roots.values()) {
-      const c = resolvedChar(root.userData.id);
-      if (!c || c.species !== 'human') continue;
-      const box = skinnedBox(root);
-      const h = box.max.y - box.min.y;
-      const [lo, hi] = c.heightRange ?? [1.55, 1.95];
-      heights.push(`${c.id} ${h.toFixed(2)} m (${c.ageGroup ?? 'adult'})`);
-      if (h < lo || h > hi) problems.push(`${c.id} is ${h.toFixed(2)} m tall (a ${c.ageGroup ?? 'adult'} needs ${lo}–${hi} m)`);
-    }
-    return { pass: problems.length === 0, detail: problems.join('; ') || heights.join(', ') || 'no people' };
-  }
-
-  function headRatio() {
-    const problems = [], ratios = [];
-    for (const root of parts.characters.roots.values()) {
-      const c = resolvedChar(root.userData.id);
-      if (!c || c.species !== 'human') continue;
-      const total = skinnedBox(root);
-      const head = root.userData.headBox();
-      if (head.isEmpty()) { problems.push(`${c.id}: no Head bone vertices found`); continue; }
-      const r = (head.max.y - head.min.y) / (total.max.y - total.min.y);
-      const max = c.headRatioMax ?? 0.36;
-      ratios.push(`${c.id} ${r.toFixed(2)}`);
-      if (r > max) problems.push(`${c.id}'s head is ${Math.round(r * 100)}% of its height (limit ${Math.round(max * 100)}% for a ${c.ageGroup ?? 'adult'}; is the body's proportions preset missing?)`);
-    }
-    return { pass: problems.length === 0, detail: problems.join('; ') || ratios.join(', ') || 'no people' };
-  }
-
   // Animals within ±30% of their catalogue size (height and length), times the scene's scale only when the
-  // canon gives a size ("a very large dog").
+  // brief item says it's big or small ("a very large dog").
   function animalSize() {
     const problems = [], sizes = [];
-    for (const root of parts.characters.roots.values()) {
-      const c = resolvedChar(root.userData.id);
-      if (!c || c.species !== 'animal' || !c.catalogSize) continue;
+    for (const root of parts.animals.roots.values()) {
+      const c = resolvedAnimal(root.userData.id);
+      if (!c) continue;
       const box = skinnedBox(root);
       const f = footprint(root);
       const h = box.max.y - box.min.y, len = 2 * Math.max(f.hw, f.hd);
-      const k = c.sizeFromCanon ? c.height / c.catalogSize[1] : 1;
+      const k = c.sizeFromBrief ? c.height / c.catalogSize[1] : 1;
       const wantH = c.catalogSize[1] * k, wantL = Math.max(c.catalogSize[0], c.catalogSize[2]) * k;
       sizes.push(`${c.id} ${h.toFixed(2)} m tall, ${len.toFixed(2)} m long`);
       for (const [what, got, want] of [['tall', h, wantH], ['long', len, wantL]]) {
-        if (Math.abs(got / want - 1) > 0.3) problems.push(`${c.id} is ${got.toFixed(2)} m ${what}, ${Math.round((got / want) * 100)}% of the ${(want).toFixed(2)} m expected${c.sizeFromCanon ? '' : ' (no canon fact says it is big or small)'}`);
+        if (Math.abs(got / want - 1) > 0.3) problems.push(`${c.id} is ${got.toFixed(2)} m ${what}, ${Math.round((got / want) * 100)}% of the ${want.toFixed(2)} m expected${c.sizeFromBrief ? '' : ' (no brief item says it is big or small)'}`);
       }
     }
     return { pass: problems.length === 0, detail: problems.join('; ') || sizes.join(', ') || 'no animals' };
   }
 
-  // Brightness of the hero shot as rendered: mean luminance in a sane range, and no character's silhouette
-  // near-black. Each silhouette is found by rendering just that character, in white, into a mask.
+  // Brightness of the hero shot as rendered: mean luminance in a sane range, and no mustShow item near-black.
+  // Each item's silhouette is found by rendering just its objects, in white, into a mask.
   const LUMA_RANGE = [0.08, 0.8], SILHOUETTE_MIN = 0.1;
   function heroBrightness() {
     const hc = heroCamera();
@@ -295,9 +327,12 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
     const mask = new Uint8Array(w * h * 4);
     const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
     const bg = scene3.background;
+    const prevShadows = renderer.shadowMap.enabled;
+    renderer.shadowMap.enabled = false;
     const problems = [], notes = [];
-    for (const root of parts.characters.roots.values()) {
-      root.traverse(o => o.layers.enable(5));
+    const items = brief.items.filter(i => i.mustShow).map(i => ({ id: i.id, roots: allRoots().filter(r => r.userData.briefRef === i.id) })).filter(x => x.roots.length);
+    for (const { id, roots } of items) {
+      for (const root of roots) root.traverse(o => o.layers.enable(5));
       hc.layers.set(5);
       scene3.overrideMaterial = white;
       scene3.background = null;
@@ -307,62 +342,109 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
       renderer.render(scene3, hc);
       renderer.readRenderTargetPixels(rt, 0, 0, w, h, mask);
       renderer.setRenderTarget(null);
-      root.traverse(o => o.layers.disable(5));
+      for (const root of roots) root.traverse(o => o.layers.disable(5));
       let s = 0, k = 0;
       for (let i = 0; i < mask.length; i += 4) if (mask[i] > 128) { s += lum(i); k++; }
-      if (k < 200) { notes.push(`${root.userData.id} not in the shot`); continue; }
+      if (k < 100) continue;                          // not in the shot: brief.<item> reports that
       const m = s / k;
-      notes.push(`${root.userData.id} ${m.toFixed(2)}`);
-      if (m < SILHOUETTE_MIN) problems.push(`${root.userData.id} is near-black in the hero shot (luminance ${m.toFixed(2)}, needs ≥ ${SILHOUETTE_MIN})`);
+      notes.push(`${id} ${m.toFixed(2)}`);
+      if (m < SILHOUETTE_MIN) problems.push(`${id} is near-black in the hero shot (luminance ${m.toFixed(2)}, needs ≥ ${SILHOUETTE_MIN})`);
     }
     scene3.overrideMaterial = null;
     scene3.background = bg;
+    renderer.shadowMap.enabled = prevShadows;
     renderer.setClearColor(prevClear, prevAlpha);
     rt.dispose(); white.dispose();
     renderer.render(scene3, cam);
     if (mean < LUMA_RANGE[0]) problems.unshift(`the hero shot is too dark (mean luminance ${mean.toFixed(2)}, needs ≥ ${LUMA_RANGE[0]})`);
     if (mean > LUMA_RANGE[1]) problems.unshift(`the hero shot is washed out (mean luminance ${mean.toFixed(2)}, needs ≤ ${LUMA_RANGE[1]})`);
-    return { pass: problems.length === 0, detail: problems.join('; ') || `mean luminance ${mean.toFixed(2)}; ${notes.join(', ') || 'no characters'}` };
+    return { pass: problems.length === 0, detail: problems.join('; ') || `mean luminance ${mean.toFixed(2)}${notes.length ? `; mustShow items ${notes.join(', ')}` : ''}` };
   }
 
-  // The closest thing in the hero shot must not be a character's back.
-  function heroFacing() {
-    const hc = heroCamera();
-    const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(hc.projectionMatrix, hc.matrixWorldInverse));
-    const [cx, , cz] = resolved.cameras.hero.position;
-    const seen = [];
-    const consider = (root, kind) => {
-      const f = footprint(root);
-      if (!frustum.containsPoint(new THREE.Vector3(f.cx, (f.y0 + f.y1) / 2, f.cz))) return;
-      seen.push({ id: root.userData.id, kind, d: distToFootprint(cx, cz, f), root });
-    };
-    for (const root of parts.characters.roots.values()) consider(root, 'character');
-    for (const root of parts.props.roots.values()) if (root.userData.solid) consider(root, 'object');
-    if (!seen.length) return { pass: true, detail: 'nothing in front of the hero camera' };
-    seen.sort((a, b) => a.d - b.d);
-    const near = seen[0];
-    if (near.kind !== 'character') return { pass: true, detail: `closest is ${near.id} at ${near.d.toFixed(2)} m` };
-    const r = near.root.rotation.y;
-    const to = new THREE.Vector2(cx - near.root.position.x, cz - near.root.position.z).normalize();
-    const dot = Math.sin(r) * to.x + Math.cos(r) * to.y;              // 1 = facing the camera
-    if (dot < -0.3) return { pass: false, detail: `the back of ${near.id} is the closest thing to the hero camera (${near.d.toFixed(2)} m)` };
-    return { pass: true, detail: `closest is ${near.id} at ${near.d.toFixed(2)} m, ${dot > 0.3 ? 'facing the camera' : 'side-on'}` };
+  // Windows must look out on something: sky above the horizon (the dome), scenery below it.
+  function noVoid() {
+    const windows = resolved.rooms.flatMap(room => room.openings.filter(o => o.kind === 'window').map(o => ({ ...o, room })));
+    if (!windows.length) return { pass: true, detail: 'no windows' };
+    const sky = scene3.getObjectByName('sky');
+    const problems = [];
+    if (!sky) problems.push('there is no sky dome');
+    else {
+      const r = sky.geometry.parameters.radius;
+      for (const [name, c] of Object.entries(resolved.cameras)) if (Math.hypot(c.position[0] - sky.position.x, c.position[1], c.position[2] - sky.position.z) > r - 1) problems.push(`the ${name} camera is outside the sky dome`);
+      if (cam.far < r) problems.push(`the camera's far plane (${cam.far} m) stops before the sky dome (${r} m)`);
+    }
+    const outside = resolved.outside && resolved.outside !== 'none';
+    let rays = 0, misses = 0;
+    if (outside) {
+      const backdrop = [];
+      scene3.traverse(o => { if (o.isMesh && o.userData.backdrop) backdrop.push(o); });
+      for (const w of windows) {
+        const f = wallFrame(w.wall, w.room.size);
+        const out = new THREE.Vector3(-f.n[0], 0, -f.n[1]);
+        const origin = new THREE.Vector3(w.room.position[0] + f.centre[0] + f.t[0] * w.center, w.bottom + w.height / 2, w.room.position[2] + f.centre[1] + f.t[1] * w.center).addScaledVector(out, 0.25);
+        for (const yaw of [-0.5, 0, 0.5]) for (const pitch of [-0.18, -0.45]) {
+          const dir = out.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+          dir.y = Math.tan(pitch); dir.normalize();
+          ray.set(origin, dir); ray.far = 300;
+          rays++;
+          if (!ray.intersectObjects(backdrop, false).length) misses++;
+        }
+      }
+      if (misses) problems.push(`${misses} of ${rays} downward views through the windows meet empty space instead of scenery`);
+    }
+    return { pass: problems.length === 0, detail: problems.join('; ') || (outside ? `sky above, ${resolved.outside} below: ${rays} views through ${windows.length} window(s) all meet scenery` : 'windows show the sky (nothing outside was asked for)') };
   }
 
+  // Each solid thing in the near third is rendered alone, in white, from the hero camera; the share of the frame it
+  // covers is what the visitor sees filled.
   function heroClearance() {
-    const [cx, , cz] = resolved.cameras.hero.position;
-    const near = [...[...parts.props.roots.values()].filter(r => r.userData.solid), ...parts.characters.roots.values()]
-      .map(r => { const f = footprint(r); return { id: f.id, d: distToFootprint(cx, cz, f) }; })
+    const hero = resolved.cameras.hero;
+    const [cx, , cz] = hero.position;
+    const toTarget = Math.hypot(hero.target[0] - cx, hero.target[2] - cz);
+    const near = [...[...parts.props.roots.values()].filter(r => r.userData.solid), ...parts.animals.roots.values()]
+      .map(r => { const f = footprint(r); return { root: r, id: f.id, d: distToFootprint(cx, cz, f) }; })
       .sort((a, b) => a.d - b.d);
-    const bad = near.filter(n => n.d < 1.5);
-    return { pass: bad.length === 0, detail: bad.length ? bad.map(n => `${n.id} is ${n.d.toFixed(2)} m from the hero camera`).join('; ') + ' (needs 1.5 m)' : `nearest is ${near[0]?.id ?? 'nothing'} at ${near[0]?.d.toFixed(2) ?? '-'} m` };
+    const problems = [];
+    for (const n of near.filter(n => n.d < 0.6)) problems.push(`${n.id} is ${n.d.toFixed(2)} m from the hero camera (needs 0.6 m)`);
+    const hc = heroCamera();
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    const w = Math.max(64, Math.round(size.x / 4)), h = Math.max(36, Math.round(size.y / 4));   // a quarter size is plenty to measure a share
+    const rt = new THREE.WebGLRenderTarget(w, h);
+    const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const mask = new Uint8Array(w * h * 4);
+    const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha(), bg = scene3.background, shadows = renderer.shadowMap.enabled;
+    renderer.shadowMap.enabled = false;
+    let worst = { id: null, share: 0 };
+    for (const n of near.filter(n => n.d < toTarget / 3)) {
+      n.root.traverse(o => o.layers.enable(6));
+      hc.layers.set(6);
+      scene3.overrideMaterial = white; scene3.background = null;
+      renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene3, hc);
+      renderer.readRenderTargetPixels(rt, 0, 0, w, h, mask);
+      renderer.setRenderTarget(null);
+      n.root.traverse(o => o.layers.disable(6));
+      let k = 0;
+      for (let i = 0; i < mask.length; i += 4) if (mask[i] > 128) k++;
+      const share = k / (w * h);
+      if (share > worst.share) worst = { id: n.id, share };
+      if (share > 0.15) problems.push(`${n.id} fills ${Math.round(share * 100)}% of the hero shot from ${n.d.toFixed(1)} m away (limit 15% in the near third)`);
+    }
+    scene3.overrideMaterial = null; scene3.background = bg; renderer.shadowMap.enabled = shadows;
+    renderer.setClearColor(prevClear, prevAlpha);
+    rt.dispose(); white.dispose();
+    renderer.render(scene3, cam);
+    return { pass: problems.length === 0, detail: problems.join('; ') || (worst.id ? `largest thing in the near third is ${worst.id}, ${Math.round(worst.share * 100)}% of the frame` : `nothing in the near third of the shot; nearest is ${near[0]?.id ?? 'nothing'} at ${near[0]?.d.toFixed(2) ?? '-'} m`) };
   }
 
   function floorSpace() {
-    const [W, , D] = resolved.room.size;
-    const area = [...parts.props.roots.values()].filter(r => r.userData.solid).map(footprint).reduce((a, f) => a + 4 * f.hw * f.hd, 0);
-    const cover = area / (W * D);
-    return { pass: cover <= 0.35, detail: `furniture covers ${Math.round(cover * 100)}% of the floor (limit 35%)` };
+    // per room: furniture footprints at most 35% of that room's floor
+    const out = resolved.rooms.map(r => {
+      const area = [...parts.props.roots.values()].filter(x => x.userData.solid && roomOf(x) === r).map(footprint).reduce((a, f) => a + 4 * f.hw * f.hd, 0);
+      return { r, cover: area / (r.size[0] * r.size[2]) };
+    });
+    const bad = out.filter(x => x.cover > 0.35);
+    if (out.length === 1) return { pass: !bad.length, detail: `furniture covers ${Math.round(out[0].cover * 100)}% of the floor (limit 35%)` };
+    return { pass: !bad.length, detail: (bad.length ? bad : out).map(x => `${x.r.id} ${Math.round(x.cover * 100)}%`).join(', ') + ' of the floor covered (limit 35% a room)' };
   }
 
   function distToFootprint(x, z, f) {
@@ -372,8 +454,10 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
     return Math.hypot(Math.max(0, Math.abs(lx) - f.hw), Math.max(0, Math.abs(lz) - f.hd));
   }
 
+  // Phone budget for one frame of the hero view, shadow pass included (AO passes are full-screen quads on top).
   function budgets() {
     const hc = heroCamera();
+    renderer.info.reset();
     renderer.render(scene3, hc);
     const calls = renderer.info.render.calls, tris = renderer.info.render.triangles;
     renderer.render(scene3, cam);
@@ -386,18 +470,17 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, canon,
     run() {
       if (!parts) return { ready: { pass: false, detail: 'the world is still loading' } };
       const results = {};
-      canonTests(results);
+      briefTests(results);
       results.grounded = grounded();
       results.noOverlap = noOverlap();
       results.walkable = walkable();
-      results.characterHeight = characterHeight();
-      results.headRatio = headRatio();
       results.animalSize = animalSize();
       results.heroClearance = heroClearance();
-      results.heroFacing = heroFacing();
       results.floorSpace = floorSpace();
       results.budgets = budgets();
       results.heroBrightness = heroBrightness();
+      results.noVoid = noVoid();
+      results.roomsConnected = roomsConnected();
       results.noErrors = { pass: world.errors.length === 0, detail: world.errors.slice(0, 5).join(' | ') || 'no errors' };
       return results;
     },
