@@ -111,6 +111,10 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
       const room = resolved.rooms.find(r => r.briefRef === item.id);
       if (!targets.length && room) { results[name] = { pass: true, detail: `${item.what}: the ${room.id} room (${room.size[0]} × ${room.size[2]} m), shown in the overview` }; continue; }
       if (!targets.length) { results[name] = { pass: false, detail: `${item.what}: missing; nothing in the world has briefRef "${item.id}"` }; continue; }
+      // every thing the item names must be in the world ("laptops, notepads and pens": a pen too, not just a laptop)
+      const ids = new Set(targets.map(r => r.userData.id));
+      const absent = (resolved.mustShowParts?.[item.id] ?? []).filter(p => !p.ids.some(id => ids.has(id))).map(p => p.thing);
+      if (absent.length) { results[name] = { pass: false, detail: `${item.what}: no ${absent.join(', no ')} in the world (each thing the user asked for needs its own object with briefRef "${item.id}")` }; continue; }
       let v = visibleFromHero(targets, hc);
       // in a building, something in another room can't be in the hero shot: the cutaway overview must show it
       if (!v.pass && resolved.cameras['orbit-2']?.cutaway) {

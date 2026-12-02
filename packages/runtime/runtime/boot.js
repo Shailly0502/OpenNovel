@@ -81,6 +81,11 @@ export async function boot({ scene: resolved, brief, canvas }) {
   const collision = createCollision(resolved);
   const controls = createControls(THREE, cam, canvas, collision, resolved);
   const hotspots = createHotspots(THREE, cam, scene3, brief, [...props.roots.values(), ...animals.roots.values()]);
+  // things the user asked to be interactive (none unless they did): the module loads only then
+  const interactions = resolved.objects.some(o => o.interact)
+    ? await (await import('./interact.js')).createInteractions({ THREE, cam, scene3, resolved, roots: props.roots, style, collision })
+    : null;
+  world.interact = interactions ? (id, how) => interactions.act(id, how) : () => false;
   // named views (hero, orbits) show the world only; the label card comes back once the visitor moves or looks
   let inputsAtView = 0;
   // the building overview looks in from above: ceilings and ceiling fittings hide while it's on
@@ -111,6 +116,7 @@ export async function boot({ scene: resolved, brief, canvas }) {
     fpsFrames++;
     if (now - fpsSince >= 500) { world.fps = Math.round((fpsFrames * 1000) / (now - fpsSince)); fpsFrames = 0; fpsSince = now; }
     if (world.started) controls.update(dt);
+    if (world.started && interactions) interactions.update(dt);
     if (world.started && world.tick % 6 === 0 && controls.inputs !== inputsAtView) hotspots.update();
     renderer.info.reset();
     if (ao) ao.render(); else renderer.render(scene3, cam);

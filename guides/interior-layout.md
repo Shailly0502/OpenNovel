@@ -46,6 +46,11 @@ Each has `id`, `asset` (from `list_assets`) and exactly one anchor:
 | `on: id` | on its top (coffee machine on a counter, laptop on a table) |
 | `at: center / door / window / id` | at that place |
 
+- Small things `on` a surface take `count` and an `arrangement` (positions and small turns are worked out for you, the same on every build):
+  - `"row"` (default): spread along the top.
+  - `"atSeats"`: at the edge in front of each chair, facing it; `seats: [1, 3, 5]` picks seats (default: every seat). Several things for one seat sit side by side: `{ "id": "laptop", "asset": "laptop", "on": "table", "arrangement": "atSeats", "seats": [1, 3, 5] }`, then the same with `notepad` and `pen`.
+  - `"scatter"`: random spots on the top, apart, turned a little: `{ "id": "cup", "asset": "cup-saucer", "on": "ctable-1", "arrangement": "scatter", "count": 3 }`.
+  - `"cluster"`: a tight group at `anchor` left-end / right-end / front-edge / back-edge / center or a corner: `{ "id": "spoon", "asset": "spoon", "on": "counter-3", "arrangement": "cluster", "anchor": "left-end", "count": 3 }`.
 - Copies are `<id>-1` … `<id>-n`; point at those, not the base id. Each copy keeps `briefRef`, so `count: 12` covers `counts.chairs: 12`.
 - `seats` (conference-table): sizes it; give chairs the same `count`. `size`: `[w, d]` (carpet, credenza) or `[w, h]` (screen, boards).
 - `params`: named settings `list_assets` shows in brackets, e.g. curtains `{ "state": "half" }`, blinds `{ "state": "closed", "type": "roller" }`, window `{ "open": 0.6 }`.
@@ -53,7 +58,7 @@ Each has `id`, `asset` (from `list_assets`) and exactly one anchor:
 - `facing`: center, a wall or an id. `tint`: accent colour (`"#51708f"`), 1–2 per room; on curtains it colours the fabric, on chairs the upholstery.
 - `briefRef`: the brief item or count it shows. Every `user` item needs one.
 
-Office: conference-table, office-chair, chair-modern, credenza, wall-screen, whiteboard, glass-partition, carpet, plant-snake, plant-leafy, plant-pothos, plant-tall, laptop, monitor, printer, sofa-modern, lounge-chair. Coffee point: kitchen-counter (row), kitchen-sink, coffee-machine, kettle, mug, microwave, fridge, wall-cabinet, bar-counter, bar-stool.
+Office: conference-table, office-chair, chair-modern, credenza, wall-screen, whiteboard, glass-partition, carpet, plant-snake, plant-leafy, plant-pothos, plant-tall, laptop, monitor, printer, sofa-modern, lounge-chair. Coffee point: kitchen-counter (row), kitchen-sink, coffee-machine, kettle, mug, mug-coffee, cup-saucer, mug-rack, sugar-caddy, sugar-packet, spoon, microwave, fridge, wall-cabinet, bar-counter, bar-stool, cafe-table. Desk things: laptop, notepad, pen, pencil, paper-stack, monitor. Walls: picture-frame, wall-shelf-books.
 
 ## Lights and hero
 

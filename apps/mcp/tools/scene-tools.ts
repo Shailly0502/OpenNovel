@@ -34,7 +34,7 @@ export const searchAssetsTool: Register = server => server.registerTool('search_
   const info = new Map(catalog.assets.map(a => [a.name, a]));
   const text = hits.length ? hits.map(h => {
     const a = info.get(h.name);
-    const takes = [...(a?.params?.includes('seats') ? ['seats'] : []), ...(a?.params?.includes('size') ? ['size'] : []), ...(a?.paramInfo ?? [])];
+    const takes = [...(a?.params?.includes('seats') ? ['seats'] : []), ...(a?.params?.includes('size') ? ['size'] : []), ...(a?.paramInfo ?? []), ...(a?.interactions?.length ? [`interactions: ${a.interactions.join(', ')}`] : [])];
     return `- ${h.name} (${h.category}, ${h.size.map(v => +v.toFixed(2)).join('×')} m): ${h.aliases.slice(0, 3).join(', ')}${takes.length ? ` [${takes.join('; ')}]` : ''}`;
   }).join('\n') : `Nothing matches "${query}"${theme ? ` in the ${theme} theme` : ''}.`;
   return reply(text, hits.length ? 'use the name in scene.json.' : 'try another word, or use a stand-in and record it in the brief (standIn).');

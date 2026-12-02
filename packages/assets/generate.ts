@@ -29,7 +29,7 @@ export interface Generated {
 
 // Named settings a model takes in scene.json's `params` (a window's `open`, a curtain's `state`).
 export type NamedParam =
-  | { kind: 'number'; min: number; max: number; default: number; unit?: string }
+  | { kind: 'number'; min: number; max: number; default: number; unit?: string; optional?: true }   // optional: no default filled in
   | { kind: 'enum'; values: string[]; default: string };
 export type ParamValues = Record<string, number | string>;
 
@@ -50,6 +50,10 @@ export interface ParametricDef {
   // 'window': hangs over a window of the wall it's against (curtains, blinds), one per window, sized to it.
   // 'opening': is a window itself; the compiler cuts its hole in the wall.
   wallPiece?: 'window' | 'opening';
+  openingKind?: 'window' | 'door';  // a wall piece that is an opening: which kind of hole it cuts (default window)
+  // what a visitor can do with it when the user asks for it to be interactive (scene `interact`); toggle and
+  // slider drive the numeric `open` setting (0 shut / covered / off, 1 open / on)
+  interactions?: ('toggle' | 'slider' | 'pickup')[];
   params: ParamSpec;
   build: (p: { seats?: number; size?: [number, number]; named: ParamValues }) => Generated;
 }
@@ -316,6 +320,42 @@ function windowPiece({ named: p }: { named: ParamValues }): Generated {
   return { parts, size: [W + 0.1, H, 0.17] };
 }
 
+// Door: architrave and lining set in the wall, a leaf hinged on one jamb that swings into the room as `open`
+// goes 0 → 1 (0 shut, 1 at 95°), and a lever handle. `swing` is the hinge side seen from inside the room.
+// The origin is the bottom middle of the doorway on the wall's inner face, like a window's.
+function doorPiece({ named: p }: { named: ParamValues }): Generated {
+  const W = num(p.width, 0.9), H = num(p.height, 2.1), open = Math.min(1, Math.max(0, num(p.open, 0)));
+  const s = str(p.swing, 'left') === 'left' ? -1 : 1, T = 0.04, F = 0.07;
+  const parts: Part[] = [
+    // architrave on the room face, lining through the 12 cm wall
+    box(-W / 2 - F, 0, 0, -W / 2, H + F, 0.02, WHITE), box(W / 2, 0, 0, W / 2 + F, H + F, 0.02, WHITE), box(-W / 2 - F, H, 0, W / 2 + F, H + F, 0.02, WHITE),
+    box(-W / 2 - 0.02, 0, -0.12, -W / 2, H, 0, WHITE), box(W / 2, 0, -0.12, W / 2 + 0.02, H, 0, WHITE), box(-W / 2, H, -0.12, W / 2, H + 0.02, 0, WHITE),
+  ];
+  // leaf in hinge space: u from the hinge across the doorway, turned about the hinge (at the jamb, on the room face)
+  const angle = open * Math.PI * (95 / 180), hx = s * W / 2, hz = -0.005;
+  const ux = -s * Math.cos(angle), uz = Math.sin(angle);          // across the leaf, from the hinge
+  const tx = s * Math.sin(angle), tz = Math.cos(angle);           // its face normal (towards the room when shut)
+  const rot = s === -1 ? -angle : angle;
+  const at = (u0: number, u1: number, y0: number, y1: number, t0: number, t1: number, c: string, extra: Partial<Extract<Part, { kind: 'box' }>> = {}) => {
+    const uc = (u0 + u1) / 2, tc = (t0 + t1) / 2;
+    parts.push(cbox(hx + ux * uc + tx * tc, (y0 + y1) / 2, hz + uz * uc + tz * tc, u1 - u0, y1 - y0, t1 - t0, rot, c, extra));
+  };
+  // beyond the door, a short dead-end hallway (floor, walls, ceiling), so an open door shows a corridor, not the
+  // sky; it's outside the room, so the visitor can't walk into it
+  const hall = 1.4, hw = W / 2 + 0.6, hh = H + 0.45, z0 = -0.12, z1 = -0.12 - hall, HALL = '#dcd7cd';
+  parts.push(
+    box(-W / 2, -0.02, z1, W / 2, 0.001, 0, '#a39d93'), box(-hw, -0.02, z1, hw, 0, z0, '#a39d93'),   // floor, through the doorway too
+    box(-hw, hh, z1, hw, hh + 0.04, z0, '#efece6'),
+    box(-hw, 0, z1 - 0.04, hw, hh, z1, HALL),
+    box(-hw - 0.04, 0, z1, -hw, hh, z0, HALL), box(hw, 0, z1, hw + 0.04, hh, z0, HALL),
+  );
+  const lw = W - 0.01;
+  at(0.005, lw, 0.01, H - 0.005, -T, 0, '#e9e4da', { tint: true });               // the leaf
+  at(lw - 0.12, lw - 0.1, 0.98, 1.02, 0, 0.05, STEEL);                              // lever, room side
+  at(lw - 0.2, lw - 0.1, 0.98, 1.02, 0.05, 0.065, STEEL);
+  return { parts, size: [W + 2 * F, H + F, 0.12] };
+}
+
 // Curtains: a rod on wall brackets and two pleated panels. state: closed (meeting in the middle), half, or open
 // (gathered at the sides). `drop` is the fabric's length; the rod sits just above it. The fabric takes `tint`.
 function curtains({ named: p }: { named: ParamValues }): Generated {
@@ -330,7 +370,10 @@ function curtains({ named: p }: { named: ParamValues }): Generated {
     ]),
   ];
   // each panel covers `cover` metres from its side; the fabric is 1.4× fuller than it is wide when closed
-  const half = W / 2, cover = state === 'closed' ? half : state === 'half' ? half / 2 : Math.max(0.16, Math.min(0.32, W * 0.11));
+  // `open` (0–1, the interactive setting) wins over `state`: 0 drawn shut, 1 gathered at the sides
+  const half = W / 2, gathered = Math.max(0.16, Math.min(0.32, W * 0.11));
+  const openness = typeof p.open === 'number' ? p.open : state === 'closed' ? 0 : state === 'half' ? 0.5 : 1;
+  const cover = half + (gathered - half) * openness;
   const fabric = half * 1.4, L = 0.08, n = Math.max(3, Math.round(fabric / L));
   const fw = cover / n, phi = Math.acos(Math.min(1, fw / L)), seg = Math.max(fw, L);
   for (const s of [-1, 1] as const) {
@@ -353,7 +396,8 @@ function blinds({ named: p }: { named: ParamValues }): Generated {
   const top = drop - head;                                         // underside of the headrail
   const parts: Part[] = [box(-W / 2, top, z0, W / 2, drop, z1, WHITE)];
   const full = top - 0.02;
-  const shown = state === 'closed' ? full : state === 'half' ? full / 2 : 0;
+  // `open` (0–1) wins over `state`: 0 lowered all the way, 1 raised
+  const shown = full * (1 - (typeof p.open === 'number' ? p.open : state === 'closed' ? 0 : state === 'half' ? 0.5 : 1));
   let bottom: number;                                              // top of the bottom bar
   if (type === 'roller') {
     bottom = top - shown;
@@ -373,7 +417,109 @@ function blinds({ named: p }: { named: ParamValues }): Generated {
   return { parts, size: [W, drop, z1] };
 }
 
+// ---- small props: desk and coffee-point things, real sizes, lying or standing as they would ----
+const CERAMIC = '#f1eee8', COFFEE = '#3b2416', INK = '#2c3e66', KRAFT = '#b48a5a', PAPER = '#f6f3ea';
+
+// Pen: a slim barrel lying along z, with a darker cap and a clip. 14 cm.
+function pen(): Generated {
+  return { parts: [
+    cyl(0, 0.006, -0.07, 0.0045, 0.105, INK, { axis: 'z', segments: 10, tint: true }),
+    cyl(0, 0.006, 0.035, 0.005, 0.035, '#1f2430', { axis: 'z', segments: 10 }),
+    box(-0.0015, 0.0105, 0.04, 0.0015, 0.0125, 0.068, STEEL),
+  ], size: [0.012, 0.013, 0.14] };
+}
+// Pencil: hexagonal yellow body, sharpened wooden tip, pink eraser. 17.5 cm.
+function pencil(): Generated {
+  return { parts: [
+    cyl(0, 0.0045, -0.0875, 0.0042, 0.012, '#d98f9a', { axis: 'z', segments: 8 }),
+    cyl(0, 0.0045, -0.0755, 0.0045, 0.14, '#e3b23c', { axis: 'z', segments: 6, tint: true }),
+    cyl(0, 0.0045, 0.0645, 0.0045, 0.023, '#d8b88a', { axis: 'z', segments: 6, radiusTop: 0.0007 }),
+  ], size: [0.009, 0.009, 0.175] };
+}
+// Teaspoon: a flat handle and a shallow bowl. 14 cm.
+function spoon(): Generated {
+  return { parts: [
+    box(-0.004, 0, -0.07, 0.004, 0.003, 0.03, STEEL),
+    cyl(0, 0, 0.045, 0.016, 0.005, STEEL, { segments: 14 }),
+  ], size: [0.032, 0.005, 0.14] };
+}
+// Sugar packet: a small paper sachet with a coloured band. 7 × 4 cm.
+function sugarPacket(): Generated {
+  return { parts: [box(-0.035, 0, -0.02, 0.035, 0.005, 0.02, PAPER), box(-0.035, 0.005, -0.006, 0.035, 0.0055, 0.006, KRAFT, { tint: true })], size: [0.07, 0.0055, 0.04] };
+}
+// Sugar caddy: a small open box of sugar packets standing on end, with a cup of teaspoons beside them.
+function sugarCaddy(): Generated {
+  const parts: Part[] = [
+    box(-0.08, 0, -0.045, 0.08, 0.004, 0.045, KRAFT, { tint: true }),                         // floor
+    box(-0.08, 0, -0.045, 0.08, 0.06, -0.041, KRAFT, { tint: true }), box(-0.08, 0, 0.041, 0.08, 0.06, 0.045, KRAFT, { tint: true }),
+    box(-0.08, 0, -0.045, -0.076, 0.06, 0.045, KRAFT, { tint: true }), box(0.076, 0, -0.045, 0.08, 0.06, 0.045, KRAFT, { tint: true }),
+    box(-0.003, 0, -0.045, 0.003, 0.06, 0.045, KRAFT, { tint: true }),                        // divider
+  ];
+  for (let i = 0; i < 9; i++) { const x = -0.072 + i * 0.008; parts.push(box(x, 0.004, -0.035, x + 0.005, 0.072, 0.035, i % 3 ? PAPER : '#e8d7b8')); }   // packets on end
+  parts.push(cyl(0.04, 0.004, 0, 0.026, 0.07, CERAMIC, { segments: 14 }));                     // cup for spoons
+  for (const [dx, dz] of [[-0.008, -0.006], [0.007, 0.004], [0, 0.009]]) parts.push(box(0.04 + dx - 0.003, 0.05, dz - 0.0015, 0.04 + dx + 0.003, 0.125, dz + 0.0015, STEEL));
+  return { parts, size: [0.16, 0.125, 0.09] };
+}
+// A mug with coffee in it: white mug, handle, dark coffee just below the rim.
+function mugCoffee(): Generated {
+  return { parts: [
+    cyl(0, 0, 0, 0.041, 0.095, CERAMIC, { segments: 18, tint: true }),
+    cyl(0, 0.0952, 0, 0.035, 0.0015, COFFEE, { segments: 18 }),
+    box(0.041, 0.022, -0.005, 0.05, 0.03, 0.005, CERAMIC), box(0.041, 0.068, -0.005, 0.05, 0.076, 0.005, CERAMIC), box(0.05, 0.022, -0.005, 0.058, 0.076, 0.005, CERAMIC),
+  ], size: [0.116, 0.097, 0.082] };
+}
+// Coffee cup on a saucer, with coffee in it.
+function cupSaucer(): Generated {
+  return { parts: [
+    cyl(0, 0, 0, 0.072, 0.008, CERAMIC, { segments: 22 }),
+    cyl(0, 0.008, 0, 0.034, 0.058, CERAMIC, { segments: 18, radiusTop: 0.042, tint: true }),
+    cyl(0, 0.0662, 0, 0.038, 0.0015, COFFEE, { segments: 18 }),
+    box(0.04, 0.025, -0.004, 0.056, 0.031, 0.004, CERAMIC), box(0.05, 0.031, -0.004, 0.056, 0.052, 0.004, CERAMIC),
+  ], size: [0.144, 0.068, 0.144] };
+}
+// Mug tree: a wooden base and post with 6 pegs in three tiers, each with a mug hanging on it (`mugs` 0–6).
+function mugRack({ named: p }: { named: ParamValues }): Generated {
+  const mugs = Math.round(num(p.mugs, 6));
+  const parts: Part[] = [cyl(0, 0, 0, 0.08, 0.022, KRAFT, { segments: 18 }), cyl(0, 0.022, 0, 0.011, 0.34, KRAFT, { segments: 10 })];
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2 + (k % 2) * 0.5, y = 0.16 + Math.floor(k / 2) * 0.07;
+    const ux = Math.sin(a), uz = Math.cos(a);
+    parts.push(cbox(ux * 0.045, y, uz * 0.045, 0.07, 0.01, 0.01, a - Math.PI / 2, KRAFT));     // peg pointing out
+    if (k < mugs) parts.push(cyl(ux * 0.11, y - 0.085, uz * 0.11, 0.038, 0.09, CERAMIC, { segments: 14, tint: true }));
+  }
+  return { parts, size: [0.3, 0.362, 0.3] };
+}
+// A stack of A4 papers, each sheet a little askew.
+function paperStack(): Generated {
+  const parts: Part[] = [];
+  const rot = [0, 0.05, -0.03, 0.08, -0.06, 0.02, -0.04];
+  rot.forEach((r, i) => parts.push(cbox(0, 0.0015 + i * 0.003, 0, 0.21, 0.003, 0.297, r, i === rot.length - 1 ? PAPER : '#ece7da')));
+  return { parts, size: [0.24, 0.021, 0.32] };
+}
+// Notepad: a pad of lined paper with a dark binding strip along its top edge.
+function notepad(): Generated {
+  return { parts: [
+    box(-0.075, 0, -0.105, 0.075, 0.01, 0.105, PAPER),
+    box(-0.075, 0, -0.105, 0.075, 0.013, -0.088, '#33363d', { tint: true }),
+    ...[0, 1, 2, 3, 4, 5].map(i => box(-0.06, 0.0101, -0.07 + i * 0.03, 0.06, 0.0103, -0.068 + i * 0.03, '#b9c3cf')),
+  ], size: [0.15, 0.013, 0.21] };
+}
+
+const smallProp = (aliases: string[], tags: string[], build: ParametricDef['build'], themes: ParametricDef['themes'] = ['generic']): ParametricDef =>
+  ({ category: 'decor', themes, aliases, tags: ['clutter', 'small', ...tags], solid: false, surface: false, params: {}, build });
+
 export const PARAMETRIC: Record<string, ParametricDef> = {
+  pen: smallProp(['pens', 'ballpoint', 'biro', 'ballpoint pen'], ['desk', 'stationery'], pen),
+  pencil: smallProp(['pencils', 'lead pencil'], ['desk', 'stationery'], pencil),
+  spoon: smallProp(['spoons', 'teaspoon', 'teaspoons', 'coffee spoon'], ['kitchen', 'cutlery'], spoon),
+  'sugar-packet': smallProp(['sugar packets', 'sugar sachet', 'sugar sachets'], ['kitchen', 'coffee'], sugarPacket),
+  'sugar-caddy': smallProp(['sugar box', 'sugar caddy', 'box with sugar packets', 'sugar and spoons', 'condiment box'], ['kitchen', 'coffee', 'contains:sugar packet', 'contains:spoon'], sugarCaddy),
+  'mug-coffee': smallProp(['mug of coffee', 'coffee mug full', 'cup of coffee', 'filled mug'], ['kitchen', 'coffee'], mugCoffee),
+  'cup-saucer': smallProp(['coffee cup', 'coffee cups', 'cup and saucer', 'espresso cup', 'teacup'], ['kitchen', 'coffee'], cupSaucer),
+  'mug-rack': { ...smallProp(['mug tree', 'mug stand', 'cup rack', 'rack of mugs', 'mug holder'], ['kitchen', 'coffee', 'contains:mug'], mugRack),
+    params: { named: { mugs: { kind: 'number', min: 0, max: 6, default: 6 } } } },
+  'paper-stack': smallProp(['stack of papers', 'papers', 'documents', 'paperwork', 'pile of paper'], ['desk', 'stationery'], paperStack),
+  notepad: smallProp(['notepads', 'notebook', 'note pad', 'writing pad', 'legal pad'], ['desk', 'stationery'], notepad),
   'conference-table': {
     category: 'table', themes: ['modern-office'], aliases: ['meeting table', 'boardroom table', 'long table'], tags: ['table', 'conference', 'parametric'],
     solid: true, surface: true, params: { seats: { min: 2, max: 24, default: 8 } }, build: conferenceTable,
@@ -432,7 +578,7 @@ export const PARAMETRIC: Record<string, ParametricDef> = {
   },
   window: {
     category: 'fixture', themes: ['generic'], aliases: ['open window', 'windows', 'casement window', 'sash window', 'opening window', 'glazing'], tags: ['window', 'wall-mounted', 'opens'],
-    solid: false, surface: false, mount: 0.9, wallPiece: 'opening', build: windowPiece,
+    solid: false, surface: false, mount: 0.9, wallPiece: 'opening', interactions: ['toggle', 'slider'], build: windowPiece,
     params: { named: {
       width: { kind: 'number', min: 0.5, max: 3, default: 1.2, unit: 'm' },
       height: { kind: 'number', min: 0.5, max: 2.6, default: 1.5, unit: 'm' },
@@ -441,22 +587,34 @@ export const PARAMETRIC: Record<string, ParametricDef> = {
       type: { kind: 'enum', values: ['casement', 'sash'], default: 'casement' },
     } },
   },
+  door: {
+    category: 'fixture', themes: ['generic'], aliases: ['doors', 'hinged door', 'interior door', 'opening door'], tags: ['door', 'opens'],
+    solid: false, surface: false, mount: 0, wallPiece: 'opening', openingKind: 'door', interactions: ['toggle', 'slider'], build: doorPiece,
+    params: { named: {
+      width: { kind: 'number', min: 0.7, max: 1.2, default: 0.9, unit: 'm' },
+      height: { kind: 'number', min: 1.9, max: 2.4, default: 2.1, unit: 'm' },
+      open: { kind: 'number', min: 0, max: 1, default: 0 },
+      swing: { kind: 'enum', values: ['left', 'right'], default: 'left' },
+    } },
+  },
   curtains: {
-    category: 'fixture', themes: ['generic'], aliases: ['curtain', 'drapes', 'draperies', 'drape', 'window curtains', 'rollable curtains'], tags: ['curtains', 'textile', 'window covering'],
-    solid: false, surface: false, mount: 0.02, wallPiece: 'window', build: curtains,
+    category: 'fixture', themes: ['generic'], aliases: ['curtain', 'drapes', 'draperies', 'drape', 'window curtains'], tags: ['curtains', 'textile', 'window covering'],
+    solid: false, surface: false, mount: 0.02, wallPiece: 'window', interactions: ['toggle', 'slider'], build: curtains,
     params: { named: {
       width: { kind: 'number', min: 0.6, max: 12, default: 2.2, unit: 'm' },
       drop: { kind: 'number', min: 0.5, max: 4, default: 2.5, unit: 'm' },
       state: { kind: 'enum', values: ['open', 'half', 'closed'], default: 'open' },
+      open: { kind: 'number', min: 0, max: 1, default: 1, optional: true },
     } },
   },
   blinds: {
-    category: 'fixture', themes: ['generic'], aliases: ['blind', 'window blinds', 'venetian blinds', 'roller blind', 'roller blinds', 'shades', 'window shades'], tags: ['blinds', 'window covering'],
-    solid: false, surface: false, mount: 0.8, wallPiece: 'window', build: blinds,
+    category: 'fixture', themes: ['generic'], aliases: ['blind', 'window blinds', 'venetian blinds', 'roller blind', 'roller blinds', 'shades', 'window shades', 'rollable curtains', 'roller curtains'], tags: ['blinds', 'window covering'],
+    solid: false, surface: false, mount: 0.8, wallPiece: 'window', interactions: ['toggle', 'slider'], build: blinds,
     params: { named: {
       width: { kind: 'number', min: 0.4, max: 6, default: 1.3, unit: 'm' },
       drop: { kind: 'number', min: 0.4, max: 3.5, default: 1.6, unit: 'm' },
       state: { kind: 'enum', values: ['open', 'half', 'closed'], default: 'closed' },
+      open: { kind: 'number', min: 0, max: 1, default: 0, optional: true },
       type: { kind: 'enum', values: ['venetian', 'roller'], default: 'venetian' },
     } },
   },
@@ -499,6 +657,7 @@ export function buildParametric(name: string, p: { seats?: number; size?: [numbe
   const named: ParamValues = {};
   for (const [k, spec] of Object.entries(def.params.named ?? {})) {
     const v = p.named?.[k];
+    if (spec.kind === 'number' && spec.optional && typeof v !== 'number') continue;
     named[k] = spec.kind === 'enum' ? (typeof v === 'string' && spec.values.includes(v) ? v : spec.default)
       : typeof v === 'number' ? Math.min(spec.max, Math.max(spec.min, v)) : spec.default;
   }

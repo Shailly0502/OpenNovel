@@ -31,9 +31,10 @@ The user's request as a checklist. `save_brief` validates it. Items the user ask
 | `timeOfDay` | `morning`, `day`, `afternoon`, `golden-hour`, `evening`, `night` |
 | `outside` | what the windows show (`city`, `garden`, `mountains`) or `none` |
 | `items` | everything the world must have: short `id`, the user's words in `what`, `source` `user` or `inferred` (+ `why`) |
-| `standIn` | only when no catalogue model fits (check `search_assets` first): what you'll use instead. Logged so we add the model. Never drop an asked-for item |
+| `standIn` | only when no catalogue model fits (check `search_assets` first): the visible object you use instead. Logged so we add the model. A stand-in never leaves something out; `save_brief` refuses that |
 | `counts` | exact numbers (`"chairs": 12`); a count's name differs from every item id. Objects that count get `briefRef` set to it |
 
+- Every thing named in a `user` item is checked on its own: "laptops, notepads and pens" needs a laptop, a notepad and a pen with that briefRef. `save_brief` lists what each item will be checked for. Search the catalogue (`search_assets`) before calling anything missing; small props exist (pen, spoon, sugar packets, mug rack, cup of coffee…).
 - Don't pad: a few inferred items that make the place read right.
 - A room the user asked for ("a corridor") can be an item: give that room `briefRef`.
 - No people. Animals only if asked or obvious. Real branded places become generic versions.

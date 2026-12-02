@@ -1,0 +1,19 @@
+{
+  "room": { "size": [8, 3.0, 6], "walls": "plain", "floor": "carpet",
+    "openings": [
+      { "wall": "north", "kind": "window", "count": 2 },
+      { "wall": "south", "kind": "door", "briefRef": "door", "interact": { "type": "toggle", "label": "open/close" } }
+    ] },
+  "objects": [
+    { "id": "table", "asset": "conference-table", "at": "center", "seats": 8, "tint": "#efeeea", "briefRef": "table" },
+    { "id": "chair", "asset": "office-chair", "around": "table", "count": 8, "briefRef": "chairs" },
+    { "id": "screen", "asset": "wall-screen", "against": "east", "briefRef": "screen" },
+    { "id": "blinds", "asset": "blinds", "against": "north", "params": { "type": "roller", "state": "closed" }, "briefRef": "blinds", "interact": { "type": "toggle", "label": "raise/lower" } },
+    { "id": "curtains", "asset": "curtains", "against": "north", "params": { "state": "open" }, "tint": "#8a6f5a", "briefRef": "curtains", "interact": { "type": "slider" } },
+    { "id": "mug", "asset": "mug-coffee", "on": "table", "arrangement": "scatter", "count": 3, "briefRef": "mugs", "interact": { "type": "pickup" } },
+    { "id": "laptop", "asset": "laptop", "on": "table", "arrangement": "atSeats", "seats": [2], "briefRef": "laptop", "interact": { "type": "pickup" } },
+    { "id": "plant", "asset": "plant-snake", "row": "west", "count": 2, "spacing": 2, "briefRef": "plants" }
+  ],
+  "lights": { "preset": "noon", "sources": [ { "kind": "ceiling-panels" } ] },
+  "hero": { "along": "table", "lookAt": "screen" }
+}

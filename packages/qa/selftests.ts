@@ -32,6 +32,8 @@ export function withMissingChecks(checks: Record<string, Check>, briefChecks: st
 // The `next` hint for a failed check: what to change and which tool to call.
 export function nextHint(name: string, c: Check): string {
   if (name.startsWith('brief.')) {
+    const absent = /: no (.+) in the world/.exec(c.detail);
+    if (absent) return `Add ${absent[1].split(', no ').join(', ')} with briefRef "${name.slice(6)}" (search_assets finds each by name; on: a table with arrangement scatter or atSeats), then call build_world again.`;
     return /missing/.test(c.detail)
       ? `Add an object with briefRef "${name.slice(6)}" to scene.json (a stand-in if the catalogue has nothing better, recorded in the brief's standIn) and call build_world again.`
       : 'Move the hero camera (hero.lookAt / hero.behind / hero.from) or the object so it is in view, then call build_world again.';

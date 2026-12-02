@@ -6,7 +6,7 @@ import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 // Our parametric models arrive as parts (boxes and cylinders, generate.ts); build them, merged per material.
 // Parts marked `tint` take the object's tint (a chair's upholstery, a curtain's fabric), double-sided so thin
 // fabric reads from both sides.
-function buildParts(THREE, parts, style, tint) {
+export function buildParts(THREE, parts, style, tint) {
   const groups = new Map();
   for (const p of parts) {
     let g;
@@ -87,6 +87,7 @@ export const PROXY_LAYER = 1;
 function batchCopies(THREE, scene3, resolved, roots) {
   const groups = new Map();
   for (const o of resolved.objects) {
+    if (o.interact) continue;                        // moves on its own (interact.js), so it stays its own mesh
     const key = `${o.asset}|${o.tint ?? ''}|${o.size.join(',')}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(o);
@@ -187,7 +188,7 @@ function addContactShadows(THREE, scene3, resolved) {
   const geos = [];
   const add = (x, z, w, d, rot) => geos.push(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).rotateY(rot).translate(x, 0.004, z));
   for (const o of resolved.objects) {
-    if (o.parent || o.mounted || o.size[1] < 0.1) continue;
+    if (o.parent || o.mounted || o.size[1] < 0.1 || o.interact) continue;
     add(o.position[0], o.position[2], o.size[0] * 1.2, o.size[2] * 1.2, o.rotationY);
   }
   for (const a of resolved.animals) add(a.position[0], a.position[2], a.footprint[0] * 1.2, a.footprint[1] * 1.2, a.rotationY);

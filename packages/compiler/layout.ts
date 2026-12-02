@@ -113,7 +113,7 @@ export function resolveOpenings(scene: RoomScene): ResolvedOpening[] {
   const out: ResolvedOpening[] = [];
   // windows drawn by a `window` object carry its own size (sill, height); plain windows use the defaults
   const dims = (o: PlanOpening) => {
-    if (o.kind !== 'window') return { width: o.width ?? DOOR_W, bottom: 0, height: Math.min(o.kind === 'opening' ? 2.4 : DOOR_H, size[1] - 0.3) };
+    if (o.kind !== 'window') return { width: o.width ?? DOOR_W, bottom: 0, height: Math.min(o.kind === 'opening' ? 2.4 : o.height ?? DOOR_H, size[1] - 0.3) };
     const bottom = Math.min(o.sill ?? WIN_BOTTOM, size[1] - 0.8);
     return { width: o.width ?? WIN_W, bottom, height: r4(o.height !== undefined ? Math.min(o.height, size[1] - bottom - 0.15) : Math.min(WIN_H, size[1] - bottom - 0.3)) };
   };
@@ -155,6 +155,7 @@ export interface LayoutOptions {
   // wall pieces the compiler placed at a window: a `window` object at its opening, curtains and blinds over theirs
   // (`center` along the wall, `y` its bottom edge); `covers` marks curtains and blinds, which keep furniture out
   fixed?: Map<string, { wall: Wall; center: number; y: number; covers?: boolean }>;
+  seed?: string;                                                                       // seeds scattered props and small turns (sceneId)
 }
 
 export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOptions = {}): LayoutResult {
@@ -265,12 +266,18 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
   scene.objects.forEach(visit);
 
   const lateFacing = new Map<string, string>();
+  // things `on` a surface in a row (the default arrangement) are spread along it in scene order
+  const arrangementOf = (o: SceneObject) => o.arrangement ?? 'row';
   const childCount = new Map<string, number>();
   const childIndex = new Map<string, number>();
-  for (const o of scene.objects) if (o.on) {
+  for (const o of scene.objects) if (o.on && arrangementOf(o) === 'row') {
     childIndex.set(o.id, childCount.get(o.on) ?? 0);
     childCount.set(o.on, (childCount.get(o.on) ?? 0) + 1);
   }
+  // where each thing on a surface sits, in the surface's own frame (x to its side, z to its front), so it follows
+  // the surface when the nudge or the repair moves it
+  const onLocal = new Map<string, { x: number; z: number; rot: number }>();
+  const onTaken = new Map<string, { x: number; z: number; r: number }[]>();   // per surface: what's already on it
 
   const assetOf = (o: SceneObject): CatalogAsset => {
     const a = opts.perObject?.get(o.id) ?? assets.get(o.asset);
@@ -348,6 +355,87 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
     body.rot = parent.rot + rot;
   };
 
+  // ---- small things on a surface (on + arrangement) ----
+  // Positions are in the surface's frame: x to its side, z to its front; rot relative to it.
+  const take = (surface: string, t: { x: number; z: number; r: number }) => { if (!onTaken.has(surface)) onTaken.set(surface, []); onTaken.get(surface)!.push(t); };
+  const putOn = (b: Body, parent: Body, l: { x: number; z: number; rot: number }) => {
+    const side = sideOf(parent.rot), fwd = frontOf(parent.rot);
+    b.x = parent.x + side.x * l.x + fwd.x * l.z;
+    b.z = parent.z + side.z * l.x + fwd.z * l.z;
+    b.rot = parent.rot + l.rot;
+  };
+  // the places to sit at a surface, in its frame (rot: the way a chair there faces, i.e. into the table): a
+  // parametric table's own seats, else spots round its edge matching the chairs `around` it (or `fallback` spots)
+  const seatCache = new Map<string, Seat[]>();
+  const seatsOf = (surface: string, parent: Body, fallback: number): Seat[] => {
+    if (seatCache.has(surface)) return seatCache.get(surface)!;
+    let seats = opts.perObject?.get(surface)?.seatAnchors;
+    if (!seats?.length) {
+      const m = scene.objects.filter(c => c.around === surface).length || fallback;
+      const W = parent.w, D = parent.d, P = 2 * (W + D);
+      const edges: [number, number, number, number, number][] = [[-W / 2, -D / 2, 1, 0, W], [W / 2, -D / 2, 0, 1, D], [W / 2, D / 2, -1, 0, W], [-W / 2, D / 2, 0, -1, D]];
+      seats = Array.from({ length: m }, (_, i) => {
+        let t = ((i + 0.5) / m) * P, e = edges[0];
+        for (const edge of edges) { e = edge; if (t <= edge[4]) break; t -= edge[4]; }
+        return { x: e[0] + e[2] * t, z: e[1] + e[3] * t, rot: angleOf({ x: -e[3], z: e[2] }) };
+      });
+    }
+    seatCache.set(surface, seats);
+    return seats;
+  };
+  const seatIndex = (o: SceneObject, n: number) => {
+    const info = opts.copies?.get(o.id) ?? { index: 0, of: 1, spacing: 0 };
+    return Array.isArray(o.seats) ? ((o.seats[Math.min(info.index, o.seats.length - 1)] - 1) % n + n) % n : Math.round((info.index * n) / info.of) % n;
+  };
+  const DEG = Math.PI / 180;
+  function placeOnSurface(o: SceneObject, a: CatalogAsset, parent: Body): { x: number; z: number; rot: number } {
+    const W = parent.w, D = parent.d, rand = seeded(`${opts.seed ?? ''}|${o.id}`);
+    const r = Math.hypot(a.size[0], a.size[2]) / 2;
+    const fits = (x: number, z: number, rot: number, inset: number) => { const he = halfExtents({ w: a.size[0], d: a.size[2], rot }); return Math.abs(x) + he.x <= W / 2 - inset && Math.abs(z) + he.z <= D / 2 - inset; };
+    const clear = (x: number, z: number, gap: number) => (onTaken.get(o.on!) ?? []).every(t => Math.hypot(t.x - x, t.z - z) >= (t.r + r) * 0.75 + gap);
+    const arrangement = arrangementOf(o);
+    let spot: { x: number; z: number; rot: number } | null = null;
+    if (arrangement === 'atSeats') {
+      // at the edge in front of the seat, facing whoever sits there; things for the same seat side by side
+      const atSeats = scene.objects.filter(c => c.on === o.on && arrangementOf(c) === 'atSeats');
+      const seats = seatsOf(o.on!, parent, Math.max(4, ...atSeats.map(c => opts.copies?.get(c.id)?.of ?? 1)));
+      const k = seatIndex(o, seats.length), s = seats[k];
+      const group = atSeats.filter(c => seatIndex(c, seats.length) === k);
+      const widths = group.map(c => assetOf(c).size[0]), gap = 0.04;
+      const total = widths.reduce((t, w) => t + w, 0) + gap * (group.length - 1);
+      const j = group.findIndex(c => c.id === o.id);
+      const lateral = -total / 2 + widths.slice(0, j).reduce((t, w) => t + w + gap, 0) + widths[j] / 2;
+      const v = { x: Math.sin(s.rot), z: Math.cos(s.rot) }, u = { x: Math.cos(s.rot), z: -Math.sin(s.rot) };
+      const inward = 0.06 + a.size[2] / 2;
+      spot = { x: s.x + v.x * inward + u.x * lateral, z: s.z + v.z * inward + u.z * lateral, rot: s.rot + Math.PI + (rand() * 2 - 1) * 10 * DEG };
+    } else if (arrangement === 'scatter') {
+      // anywhere on the top at least 5 cm from its edges, apart from what's already there, turned up to ±30°
+      for (let tries = 0; tries < 400 && !spot; tries++) {
+        const rot = (rand() * 2 - 1) * 30 * DEG + (rand() < 0.5 ? 0 : Math.PI);
+        const x = (rand() * 2 - 1) * (W / 2), z = (rand() * 2 - 1) * (D / 2);
+        if (fits(x, z, rot, 0.05) && clear(x, z, 0.02)) spot = { x, z, rot };
+      }
+      if (!spot) warnings.push(`${o.id}: no free spot left on ${o.on}; it shares one.`);
+    } else {
+      // cluster: a tight group at one end or corner, each turned a little
+      const ax = ({ 'left-end': -1, 'right-end': 1, 'front-left': -1, 'front-right': 1, 'back-left': -1, 'back-right': 1 } as Record<string, number>)[o.anchor ?? 'center'] ?? 0;
+      const az = ({ 'front-edge': 1, 'back-edge': -1, 'front-left': 1, 'front-right': 1, 'back-left': -1, 'back-right': -1 } as Record<string, number>)[o.anchor ?? 'center'] ?? 0;
+      const cx = ax * (W / 2 - 0.05 - r), cz = az * (D / 2 - 0.05 - r);
+      search: for (let ring = 0; ring <= 40; ring++) {
+        const steps = ring ? ring * 8 : 1;
+        for (let k = 0; k < steps; k++) {
+          const ang = (k / steps) * Math.PI * 2, x = cx + Math.sin(ang) * ring * 0.02, z = cz + Math.cos(ang) * ring * 0.02;
+          const rot = (rand() * 2 - 1) * 15 * DEG;
+          if (fits(x, z, rot, 0.03) && clear(x, z, 0.005)) { spot = { x, z, rot }; break search; }
+        }
+      }
+      if (!spot) warnings.push(`${o.id}: no room left at the ${o.anchor ?? 'center'} of ${o.on}; it shares a spot.`);
+    }
+    spot ??= { x: 0, z: 0, rot: 0 };
+    take(o.on!, { x: spot.x, z: spot.z, r });
+    return spot;
+  }
+
   // grid: rows and columns facing `facing` (a wall or an object; default the room's longer wall ahead of the
   // main door), with a 2 m front zone (teacher, board) when the room allows. Row 0 is the front row.
   const gridBlocks = new Map<string, { cols: number; rows: number; dir: V2; side: V2; cx: number; cz: number; px: number; pz: number; rot: number }>();
@@ -423,16 +511,22 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
       const parent = bodies.get(o.on)!;
       const pa = assetOf(byId.get(o.on)!);
       if (!pa.surface) warnings.push(`${o.id} is on ${o.on}, which isn't a surface (${pa.name}); it may look odd.`);
-      const k = childCount.get(o.on)!, i = childIndex.get(o.id)!;
-      const usable = parent.w * 0.7;
-      const offset = k > 1 ? -usable / 2 + (usable * (i + 0.5)) / k : 0;
-      const side = sideOf(parent.rot);
       body.parent = o.on;
       body.solid = false;
-      body.x = parent.x + side.x * offset;
-      body.z = parent.z + side.z * offset;
+      if (arrangementOf(o) === 'row') {
+        const k = childCount.get(o.on)!, i = childIndex.get(o.id)!;
+        const usable = parent.w * 0.7;
+        const offset = k > 1 ? -usable / 2 + (usable * (i + 0.5)) / k : 0;
+        const side = sideOf(parent.rot);
+        body.x = parent.x + side.x * offset;
+        body.z = parent.z + side.z * offset;
+        body.rot = facingRot(o.facing, body, parent.rot, lateFacing, o.id);
+        onLocal.set(o.id, { x: offset, z: 0, rot: body.rot - parent.rot });
+        take(o.on, { x: offset, z: 0, r: Math.hypot(a.size[0], a.size[2]) / 2 });
+      } else if (arrangementOf(o) !== 'scatter') onLocal.set(o.id, placeOnSurface(o, a, parent));
+      // scattered things go last, round whatever else is on the surface
+      if (onLocal.has(o.id)) putOn(body, parent, onLocal.get(o.id)!);
       body.y = parent.y + (parent.top ?? parent.h);
-      body.rot = facingRot(o.facing, body, parent.rot, lateFacing, o.id);
       if (a.size[0] > parent.w + 0.01 || a.size[2] > parent.d + 0.01) warnings.push(`${o.id} (${a.size[0].toFixed(2)} × ${a.size[2].toFixed(2)} m) is bigger than the top of ${o.on}.`);
     } else if (o.grid) {
       placeGrid(o, a, body);
@@ -563,6 +657,12 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
     }
     bodies.set(o.id, body);
   }
+  // scattered small things, now that everything else on their surfaces is placed
+  for (const o of order) if (o.on && arrangementOf(o) === 'scatter') {
+    const body = bodies.get(o.id)!, parent = bodies.get(o.on)!;
+    onLocal.set(o.id, placeOnSurface(o, assetOf(o), parent));
+    putOn(body, parent, onLocal.get(o.id)!);
+  }
 
   // ---- animals ----
   for (const c of scene.animals) {
@@ -625,12 +725,7 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
   // children follow their parents after nudging
   for (const o of order) if (o.on) {
     const parent = bodies.get(o.on)!, child = bodies.get(o.id)!;
-    const k = childCount.get(o.on)!, i = childIndex.get(o.id)!;
-    const usable = parent.w * 0.7;
-    const offset = k > 1 ? -usable / 2 + (usable * (i + 0.5)) / k : 0;
-    const side = sideOf(parent.rot);
-    child.x = parent.x + side.x * offset;
-    child.z = parent.z + side.z * offset;
+    putOn(child, parent, onLocal.get(o.id)!);
     child.y = parent.y + (parent.top ?? parent.h);
   }
 
@@ -871,6 +966,18 @@ function landmarkPoint(at: string, bodies: Map<string, Body>, doorInside: V2, wi
   if (at === 'window') return windowInside();
   const b = bodies.get(at);
   return b ? { x: b.x, z: b.z } : { x: 0, z: 0 };
+}
+
+// Seeded random numbers in [0, 1): the same seed (sceneId + item id) always gives the same sequence.
+function seeded(seed: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 // Deterministic spiral search for the nearest free spot.

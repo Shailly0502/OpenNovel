@@ -159,7 +159,7 @@ for (const name of names) {
   const rawBrief = JSON.parse(await readFile(join(EXAMPLES, name, 'brief.json'), 'utf8'));
   const parsed = Brief.safeParse(rawBrief);
   const outDir = join(OUT, name);
-  const built = await buildWorld({ scene, brief: rawBrief, outDir });
+  const built = await buildWorld({ scene, brief: rawBrief, outDir, seed: name });
   const entry: Entry = {
     name, title: parsed.success ? parsed.data.title : name, theme: parsed.success ? parsed.data.theme : '?', pass: false,
     checklist: parsed.success ? checklist(parsed.data) : [],

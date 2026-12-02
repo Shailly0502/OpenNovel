@@ -46,6 +46,8 @@ export function createCollision(resolved) {
   };
   const blocked = new Uint8Array(nx * nz);
   fill(blocked, [...solids, ...animals], PLAYER_RADIUS);
+  const base = blocked.slice();                         // without moving things (door leaves)
+  const moving = new Map();                             // id -> footprint { x, z, w, d, rot }
   const objectsOnly = new Uint8Array(nx * nz);          // the 1.0 m path: furniture only (animals are destinations)
   fill(objectsOnly, solids, PATH_CLEARANCE);
 
@@ -90,6 +92,27 @@ export function createCollision(resolved) {
     },
     // Flood fill over a 1.0 m wide path free of furniture, across rooms and doorways.
     flood(x, z) { return floodOn(objectsOnly, cell(x, z)); },
+    // Something that moves (an opening door's leaf): its footprint blocks the visitor while it's there; null clears.
+    setMoving(id, rect) {
+      if (rect) moving.set(id, rect); else moving.delete(id);
+      blocked.set(base);
+      for (const s of moving.values()) {
+        const reach = Math.hypot(s.w, s.d) / 2 + PLAYER_RADIUS;
+        for (let iz = Math.max(0, Math.floor((s.z - reach - z0) / CELL)); iz <= Math.min(nz - 1, Math.ceil((s.z + reach - z0) / CELL)); iz++) {
+          for (let ix = Math.max(0, Math.floor((s.x - reach - x0) / CELL)); ix <= Math.min(nx - 1, Math.ceil((s.x + reach - x0) / CELL)); ix++) {
+            const dx = x0 + (ix + 0.5) * CELL - s.x, dz = z0 + (iz + 0.5) * CELL - s.z;
+            const lx = dx * Math.cos(s.rot) - dz * Math.sin(s.rot), lz = dx * Math.sin(s.rot) + dz * Math.cos(s.rot);
+            if (Math.abs(lx) <= s.w / 2 + PLAYER_RADIUS && Math.abs(lz) <= s.d / 2 + PLAYER_RADIUS) blocked[iz * nx + ix] = 1;
+          }
+        }
+      }
+    },
+    // Would a footprint cover the visitor standing at (x, z)? (so a door doesn't swing shut on them)
+    covers(rect, x, z) {
+      const dx = x - rect.x, dz = z - rect.z;
+      const lx = dx * Math.cos(rect.rot) - dz * Math.sin(rect.rot), lz = dx * Math.sin(rect.rot) + dz * Math.cos(rect.rot);
+      return Math.abs(lx) <= rect.w / 2 + PLAYER_RADIUS && Math.abs(lz) <= rect.d / 2 + PLAYER_RADIUS;
+    },
     // Flood fill for the visitor's own body (radius 0.25 m), furniture and animals blocking.
     floodBody(x, z) { return floodOn(blocked, cell(x, z)); },
     ring(x, z, radius) {
