@@ -141,7 +141,9 @@ export function buildRooms(THREE, resolved, scene3, style) {
         cursor = b;
 
         const top = o.bottom + o.height;
-        if (o.kind === 'window') {
+        if (o.kind === 'window' && o.piece) {
+          // a window object (generate.ts `window`) brings its own frame, sill and glass: only the hole is cut
+        } else if (o.kind === 'window') {
           parts.glass.push(at(wallBox(THREE, f, a, b, o.bottom, top, T * 0.5, T * 0.5 + 0.01)));
           // slim frame, mullions about every 1.2 m, sill
           parts.frame.push(at(wallBox(THREE, f, a - 0.04, b + 0.04, top, top + 0.04, -0.01, T * 0.55)));

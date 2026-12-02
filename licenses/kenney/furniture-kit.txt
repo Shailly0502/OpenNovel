@@ -1,0 +1,15 @@
+Source:   Kenney, Furniture Kit 2.0
+Page:     https://kenney.nl/assets/furniture-kit
+Download: by hand into vendor-downloads/kenney_furniture-kit.zip
+Licence:  CC0 1.0
+Checked:  2026-12-02
+
+Evidence: License.txt inside the zip (assets:pull also checks it says CC0). Its text:
+
+  Furniture Kit (2.0)
+  Created/distributed by Kenney (www.kenney.nl)
+  Creation date: 20-10-2018 16:21
+  License: (Creative Commons Zero, CC0)
+  http://creativecommons.org/publicdomain/zero/1.0/
+  This content is free to use in personal, educational and commercial projects.
+  Support us by crediting Kenney or www.kenney.nl (this is not mandatory)

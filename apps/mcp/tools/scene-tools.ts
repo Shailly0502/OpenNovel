@@ -17,27 +17,33 @@ const CATEGORIES = ['seating', 'table', 'storage', 'bed', 'lighting', 'decor', '
 
 export const listAssetsTool: Register = server => server.registerTool('list_assets', {
   title: 'List the asset catalogue',
-  description: 'The catalogue for a theme, one compact line per model: name, category, real size in metres (w×h×d), main aliases. Animals fit every theme. No images. Plan the whole world from this menu in one call.',
-  inputSchema: z.object({ theme: z.enum(THEMES).optional().describe('the brief\'s theme'), category: z.enum(CATEGORIES).optional() }),
+  description: 'The catalogue for a theme, one line per model: name, real size in metres (w×h×d), aliases, and in brackets what it takes (seats, size, params). Plan the whole world from it in one call. animals: true adds the animals.',
+  inputSchema: z.object({ theme: z.enum(THEMES).optional().describe('the brief\'s theme'), category: z.enum(CATEGORIES).optional(), animals: z.boolean().optional() }),
   annotations: READ_ONLY,
-}, async ({ theme, category }) => reply(listAssets(loadCatalog(), { theme, category: category as Category | undefined }),
-  'pick assets by name for scene.json; for anything missing use a stand-in from the same category and record it in the brief (standIn, via save_brief). Then call build_world.'));
+}, async ({ theme, category, animals }) => reply(listAssets(loadCatalog(), { theme, category: category as Category | undefined, animals }),
+  'write scene.json with these names, then build_world. Missing something? search_assets first; else a stand-in, recorded in the brief (standIn).'));
 
 export const searchAssetsTool: Register = server => server.registerTool('search_assets', {
   title: 'Search the asset catalogue',
-  description: 'Find models by name, alias or tag (typo-tolerant), e.g. "credenza", "whiteboard", "koi".',
-  inputSchema: z.object({ query: z.string().min(2), theme: z.enum(THEMES).optional(), preview: z.boolean().optional().describe('ask for a preview image (not available yet)') }),
+  description: 'Find models by name, alias or tag (typo-tolerant), e.g. "curtains", "coffee machine", "koi".',
+  inputSchema: z.object({ query: z.string().min(2), theme: z.enum(THEMES).optional() }),
   annotations: READ_ONLY,
-}, async ({ query, theme, preview }) => {
-  const hits = searchAssets(loadCatalog(), query, { theme });
-  const text = hits.length ? hits.map(h => `- ${h.name} (${h.category}, ${h.size.map(v => v.toFixed(2)).join('×')} m): ${h.aliases.slice(0, 4).join(', ')}`).join('\n') : `Nothing matches "${query}"${theme ? ` in the ${theme} theme` : ''}.`;
-  return reply(text + (preview ? '\n(Preview images are not available yet.)' : ''), hits.length ? 'use the name in scene.json.' : 'try another word, list_assets, or use a stand-in and record it in the brief (standIn).');
+}, async ({ query, theme }) => {
+  const catalog = loadCatalog();
+  const hits = searchAssets(catalog, query, { theme });
+  const info = new Map(catalog.assets.map(a => [a.name, a]));
+  const text = hits.length ? hits.map(h => {
+    const a = info.get(h.name);
+    const takes = [...(a?.params?.includes('seats') ? ['seats'] : []), ...(a?.params?.includes('size') ? ['size'] : []), ...(a?.paramInfo ?? [])];
+    return `- ${h.name} (${h.category}, ${h.size.map(v => +v.toFixed(2)).join('×')} m): ${h.aliases.slice(0, 3).join(', ')}${takes.length ? ` [${takes.join('; ')}]` : ''}`;
+  }).join('\n') : `Nothing matches "${query}"${theme ? ` in the ${theme} theme` : ''}.`;
+  return reply(text, hits.length ? 'use the name in scene.json.' : 'try another word, or use a stand-in and record it in the brief (standIn).');
 });
 
 export const buildWorldTool: Register = (server, ctx) => server.registerTool('build_world', {
   title: 'Build the world',
-  description: 'Turn scene.json into the 3D world for a saved scene. Returns layout warnings and fast checks (brief items covered, counts, floating, overlapping, blocked paths, floor space) as text, so most problems get fixed before test_world. Each call uses one build from the daily quota.',
-  inputSchema: z.object({ sceneId: SceneId, scene: z.record(z.string(), z.unknown()).describe('scene.json: room or building, objects, animals, lights, hero (get_guide("interior-layout") or get_guide("multi-room-layout"))') }),
+  description: 'Build scene.json into the world. Clears overlaps and blocked paths among free-standing furniture itself (and says what it moved); returns notes and fast checks. One build from the daily quota.',
+  inputSchema: z.object({ sceneId: SceneId, scene: z.record(z.string(), z.unknown()).describe('scene.json (get_guide("interior-layout") / ("multi-room-layout"))') }),
 }, async ({ sceneId, scene }) => {
   const row = await ownScene(ctx, sceneId);
   if (!row) return fail(`no scene ${sceneId} on your key`, 'call save_brief first, or get_scene with the right sceneId.');
@@ -54,7 +60,7 @@ export const buildWorldTool: Register = (server, ctx) => server.registerTool('bu
 
 export const testWorldTool: Register = (server, ctx) => server.registerTool('test_world', {
   title: 'Test the world',
-  description: 'Headless playtest of the built world: a pass/fail report of every self-test plus one hero screenshot (768 px wide) to look at against the brief. Waits up to 45 s; if still running it returns status running with retryAfterSeconds, and calling again with the same sceneId returns the finished result. views: ["orbit"] adds the two orbit screenshots, ["walk"] the walk view.',
+  description: 'Playtest the built world: pass/fail for every self-test and the hero screenshot to check against the brief. May answer status running; call again for the result. views: ["orbit"] adds two orbit shots, ["walk"] the walk view.',
   inputSchema: z.object({ sceneId: SceneId, views: z.array(z.enum(['orbit', 'walk'])).optional() }),
 }, async ({ sceneId, views }) => {
   const row = await ownScene(ctx, sceneId);

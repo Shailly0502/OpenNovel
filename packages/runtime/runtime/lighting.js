@@ -1,6 +1,7 @@
 // Presets: day (morning, noon, overcast, golden-hour), evening, night.
-// Day presets bring sunlight through the windows (soft shadows) plus sky fill; every preset has a soft fill so
-// nothing important is near-black. Evening and night add a warm overhead room light. Visible fixtures
+// Day presets and evening bring sunlight through the windows (soft shadows; evening's is a warm, very low sun)
+// plus sky fill; every preset has a soft fill so nothing important is near-black. Evening and night add a warm
+// overhead room light. Visible fixtures
 // (wall lamps, lamps, candles, fire) are merged per material so they cost a handful of draw calls.
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { wallFrame, buildingBox } from './rooms.js';
@@ -12,7 +13,12 @@ export const PRESETS = {
   noon: { sky: { top: '#7fb0e0', horizon: '#dbe9f3', bottom: '#d6d3cb' }, hemi: ['#eef4fa', '#c4b8a2', 1.6], ambient: 0.35, sun: ['#fffaf0', 3.0, 58], fill: 0.4, room: 0, exposure: 1.0 },
   overcast: { sky: { top: '#b9c3cc', horizon: '#dfe3e6', bottom: '#cfcdc7' }, hemi: ['#e9edf0', '#b7b2a8', 2.0], ambient: 0.45, sun: ['#eef1f4', 0.7, 50], fill: 0.5, room: 0, exposure: 1.05 },
   'golden-hour': { sky: { top: '#7f97c6', horizon: '#f6b77a', bottom: '#cdb9a0' }, hemi: ['#f3dcc0', '#a38f78', 1.3], ambient: 0.3, sun: ['#ffb46e', 2.6, 9], fill: 0.45, room: 0, exposure: 1.05 },
-  evening: { sky: { top: '#2c3a63', horizon: '#c98a7a', bottom: '#4a4450' }, hemi: ['#8e98b8', '#5b4c42', 0.7], ambient: 0.3, sun: null, fill: 0.55, room: 1.0, exposure: 1.1 },
+  // evening: dusk sky (deep blue above a warm horizon), the last of a warm, very low sun through the windows, and
+  // the room lit from inside: a brighter warm room light and fill, so the interior reads clearly without the
+  // whole scene turning golden-hour orange
+  evening: { sky: { top: '#33426e', horizon: '#e39a72', bottom: '#4d4450' }, hemi: ['#b8b4c8', '#6e5a4a', 1.05], ambient: 0.36, sun: ['#ff9e62', 1.5, 4], fill: 0.6, room: 1.35, exposure: 1.12,
+    // a room with no windows gets no dusk through them, so it keeps the softer original levels
+    windowless: { hemi: 0.7, ambient: 0.3, fill: 0.55, room: 1.0, exposure: 1.1 } },
   night: { sky: { top: '#0b1226', horizon: '#26324f', bottom: '#15161c' }, hemi: ['#56607e', '#3a3029', 0.45], ambient: 0.25, sun: null, fill: 0.6, room: 1.1, exposure: 1.15 },
 };
 
@@ -24,10 +30,12 @@ const SOURCES = {
 };
 
 export function applyLighting(THREE, resolved, scene3, renderer, style) {
-  const p = PRESETS[resolved.lights.preset] ?? PRESETS.noon;
+  const base = PRESETS[resolved.lights.preset] ?? PRESETS.noon;
   const box = buildingBox(resolved);
   const W = box.w, D = box.d;
   const windows = resolved.rooms.flatMap(r => r.openings.filter(o => o.kind === 'window'));
+  const dim = !windows.length && base.windowless;
+  const p = dim ? { ...base, ...dim, hemi: [base.hemi[0], base.hemi[1], dim.hemi] } : base;
   renderer.toneMappingExposure = p.exposure;
   scene3.background = new THREE.Color(p.sky.horizon);
   // ceiling panels add even office light: folded into the sky fill (one light, cheap on phones)
@@ -35,7 +43,8 @@ export function applyLighting(THREE, resolved, scene3, renderer, style) {
   scene3.add(new THREE.HemisphereLight(p.hemi[0], p.hemi[1], p.hemi[2] + (panels ? 0.9 : 0)));
   scene3.add(new THREE.AmbientLight('#ffffff', p.ambient));
 
-  if (p.sun) {
+  // (evening's low sun only matters through windows; a windowless evening room skips it and its shadow pass)
+  if (p.sun && (p.room === 0 || windows.length)) {
     // the sun shines in through the first window's wall (or from the south-west when there are none)
     // (the hero room's first window if it has one: that's the light the first view shows)
     const heroRoom = resolved.rooms.find(r => Math.abs(resolved.cameras.hero.position[0] - r.position[0]) <= r.size[0] / 2 && Math.abs(resolved.cameras.hero.position[2] - r.position[2]) <= r.size[2] / 2);
@@ -58,8 +67,9 @@ export function applyLighting(THREE, resolved, scene3, renderer, style) {
     scene3.add(sun, sun.target);
   }
 
-  // Rooms without daylight get a soft fill from the hero camera's side, so the first view is never murky.
-  if (!p.sun || !windows.length) {
+  // Rooms without daylight get a soft fill from the hero camera's side, so the first view is never murky; so do
+  // evening and night rooms, where the low sun alone leaves the side facing the camera dark.
+  if (!p.sun || !windows.length || p.room > 0) {
     const hero = resolved.cameras.hero;
     const fill = new THREE.DirectionalLight('#fff4e6', p.fill);
     fill.position.set(hero.position[0], hero.position[1] + 0.6, hero.position[2]);

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-01T13:57:14.819Z",
+  "generatedAt": "2026-12-02T09:35:08.849Z",
   "kenney": true,
   "assets": [
     {
@@ -21,7 +21,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "seat",
         "upholstered",
@@ -71,7 +71,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "seat",
         "upholstered",
@@ -119,7 +119,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "seat",
         "upholstered",
@@ -168,7 +168,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "seat",
         "wooden",
@@ -218,7 +218,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "seat",
         "upholstered",
@@ -268,7 +268,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "seat",
         "wooden",
@@ -317,7 +317,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "seat",
         "wooden"
@@ -366,7 +366,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "table",
         "wooden",
@@ -414,7 +414,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "table",
         "low",
@@ -463,7 +463,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "table",
         "low",
@@ -512,7 +512,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "storage",
         "shelves",
@@ -520,6 +520,7 @@
       ],
       "solid": true,
       "surface": true,
+      "surfaceHeight": 1.95,
       "triangles": 280,
       "materials": [
         "Wood.004",
@@ -561,7 +562,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "storage",
         "shelves",
@@ -569,6 +570,7 @@
       ],
       "solid": true,
       "surface": true,
+      "surfaceHeight": 1.95,
       "triangles": 1456,
       "materials": [
         "Sofa",
@@ -615,7 +617,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "storage",
         "shelves",
@@ -624,6 +626,7 @@
       ],
       "solid": true,
       "surface": true,
+      "surfaceHeight": 2.145,
       "triangles": 280,
       "materials": [
         "Wood.006",
@@ -665,7 +668,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "storage",
         "shelves",
@@ -674,6 +677,7 @@
       ],
       "solid": true,
       "surface": true,
+      "surfaceHeight": 2.145,
       "triangles": 3500,
       "materials": [
         "Wood.007",
@@ -721,7 +725,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "storage",
         "cupboard"
@@ -769,13 +773,14 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "storage",
         "cupboard"
       ],
       "solid": true,
       "surface": true,
+      "surfaceHeight": 1.897,
       "triangles": 516,
       "materials": [
         "DarkWood.001",
@@ -818,7 +823,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "bed",
         "single"
@@ -868,7 +873,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "bed",
         "double"
@@ -918,7 +923,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "lamp",
         "standard-lamp"
@@ -965,7 +970,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "lamp",
         "standard-lamp"
@@ -1013,7 +1018,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "clutter",
         "plant"
@@ -1061,7 +1066,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "clutter",
         "vase"
@@ -1108,7 +1113,7 @@
       "sourceUrl": "https://opengameart.org/content/furniture-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page",
+      "licenceEvidence": "licenses/quaternius/furniture-pack.txt",
       "tags": [
         "clutter",
         "vase"
@@ -1156,7 +1161,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "table",
         "small"
@@ -1204,7 +1209,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "table",
         "small",
@@ -1256,7 +1261,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "table",
         "writing"
@@ -1305,7 +1310,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "table",
         "dining",
@@ -1354,7 +1359,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "table",
         "round"
@@ -1401,7 +1406,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "seat",
         "wooden"
@@ -1449,7 +1454,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "storage",
         "drawers"
@@ -1498,7 +1503,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "clutter",
         "hall"
@@ -1546,7 +1551,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "rug",
         "floor"
@@ -1593,7 +1598,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "rug",
         "floor"
@@ -1641,7 +1646,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "clutter",
         "books"
@@ -1690,7 +1695,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "lamp",
         "small"
@@ -1737,7 +1742,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "clutter",
         "cushion"
@@ -1785,7 +1790,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "seat",
         "modern"
@@ -1832,7 +1837,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "seat",
         "modern"
@@ -1879,7 +1884,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "seat",
         "upholstered",
@@ -1928,7 +1933,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "seat",
         "upholstered",
@@ -1976,7 +1981,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "table",
         "low",
@@ -2028,7 +2033,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "plant"
       ],
@@ -2078,7 +2083,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "clutter",
         "plant"
@@ -2125,7 +2130,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "lamp",
         "modern"
@@ -2173,7 +2178,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "clutter",
         "office"
@@ -2223,7 +2228,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "clutter",
         "office"
@@ -2273,7 +2278,7 @@
       "sourceUrl": "https://kenney.nl/assets/furniture-kit",
       "author": "Kenney",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the Kenney zip",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
       "tags": [
         "clutter"
       ],
@@ -2301,6 +2306,1126 @@
         0.1942,
         0.4,
         0.2188
+      ]
+    },
+    {
+      "name": "coffee-machine",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "espresso machine",
+        "coffee maker",
+        "coffee station"
+      ],
+      "file": "models/coffee-machine.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenCoffeeMachine",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "clutter",
+        "kitchen",
+        "appliance",
+        "coffee"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 166,
+      "materials": [
+        "metalMedium",
+        "metal",
+        "carpetWhite"
+      ],
+      "model": {
+        "scale": [
+          2.2535,
+          2.2535,
+          2.2535
+        ],
+        "rotationY": 1.5708,
+        "offset": [
+          0.2706,
+          0,
+          0.2135
+        ]
+      },
+      "size": [
+        0.5413,
+        0.4,
+        0.427
+      ]
+    },
+    {
+      "name": "kitchen-counter",
+      "category": "storage",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "counter",
+        "base cabinet",
+        "kitchen cabinet",
+        "coffee counter",
+        "worktop"
+      ],
+      "file": "models/kitchen-counter.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenCabinet",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "storage",
+        "kitchen",
+        "counter"
+      ],
+      "solid": true,
+      "surface": true,
+      "surfaceHeight": 0.859,
+      "triangles": 114,
+      "materials": [
+        "metal",
+        "wood",
+        "woodDark"
+      ],
+      "model": {
+        "scale": [
+          2.0444,
+          2.0444,
+          2.0444
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.4396,
+          0,
+          0.46
+        ]
+      },
+      "size": [
+        0.8791,
+        0.92,
+        0.92
+      ]
+    },
+    {
+      "name": "kitchen-counter-drawers",
+      "category": "storage",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "counter with drawers",
+        "drawer unit",
+        "kitchen drawers"
+      ],
+      "file": "models/kitchen-counter-drawers.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenCabinetDrawer",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "storage",
+        "kitchen",
+        "counter",
+        "drawers"
+      ],
+      "solid": true,
+      "surface": true,
+      "surfaceHeight": 0.859,
+      "triangles": 174,
+      "materials": [
+        "metal",
+        "wood",
+        "woodDark"
+      ],
+      "model": {
+        "scale": [
+          2.0444,
+          2.0444,
+          2.0444
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.4396,
+          0,
+          0.46
+        ]
+      },
+      "size": [
+        0.8791,
+        0.92,
+        0.92
+      ]
+    },
+    {
+      "name": "kitchen-sink",
+      "category": "storage",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "sink",
+        "sink unit",
+        "kitchen sink"
+      ],
+      "file": "models/kitchen-sink.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenSink",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "storage",
+        "kitchen",
+        "counter",
+        "sink"
+      ],
+      "solid": true,
+      "surface": true,
+      "surfaceHeight": 0.859,
+      "triangles": 318,
+      "materials": [
+        "wood",
+        "metal",
+        "metalDark",
+        "metalLight",
+        "_defaultMat",
+        "woodDark"
+      ],
+      "model": {
+        "scale": [
+          1.8776,
+          1.8776,
+          1.8776
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.4037,
+          0,
+          0.4224
+        ]
+      },
+      "size": [
+        0.8073,
+        0.92,
+        0.8449
+      ]
+    },
+    {
+      "name": "bar-counter",
+      "category": "table",
+      "themes": [
+        "modern-office",
+        "generic"
+      ],
+      "aliases": [
+        "breakfast bar",
+        "high counter",
+        "bar",
+        "standing counter"
+      ],
+      "file": "models/bar-counter.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenBar",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "table",
+        "kitchen",
+        "counter",
+        "high"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 76,
+      "materials": [
+        "wood",
+        "metal",
+        "woodDark"
+      ],
+      "model": {
+        "scale": [
+          2.5,
+          2.5,
+          2.5
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.5375,
+          0,
+          0.2625
+        ]
+      },
+      "size": [
+        1.075,
+        1.05,
+        0.525
+      ]
+    },
+    {
+      "name": "fridge",
+      "category": "storage",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "refrigerator",
+        "fridge freezer",
+        "american fridge"
+      ],
+      "file": "models/fridge.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenFridgeLarge",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "storage",
+        "kitchen",
+        "appliance",
+        "tall"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 436,
+      "materials": [
+        "metalLight",
+        "metalMedium"
+      ],
+      "model": {
+        "scale": [
+          2.0109,
+          2.0109,
+          2.0109
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.5228,
+          0,
+          0.2798
+        ]
+      },
+      "size": [
+        1.0457,
+        1.85,
+        0.8154
+      ]
+    },
+    {
+      "name": "microwave",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "microwave oven"
+      ],
+      "file": "models/microwave.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenMicrowave",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "clutter",
+        "kitchen",
+        "appliance"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 152,
+      "materials": [
+        "metalMedium",
+        "carpetWhite",
+        "metalDark",
+        "glass"
+      ],
+      "model": {
+        "scale": [
+          1.6667,
+          1.6667,
+          1.6667
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.2417,
+          0,
+          0.175
+        ]
+      },
+      "size": [
+        0.4833,
+        0.3,
+        0.3833
+      ]
+    },
+    {
+      "name": "toaster",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "generic"
+      ],
+      "aliases": [
+        "bread toaster"
+      ],
+      "file": "models/toaster.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "toaster",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "clutter",
+        "kitchen",
+        "appliance"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 220,
+      "materials": [
+        "metalMedium",
+        "metal"
+      ],
+      "model": {
+        "scale": [
+          1.5385,
+          1.5385,
+          1.5385
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.2892,
+        0.2,
+        0.1538
+      ]
+    },
+    {
+      "name": "bar-stool",
+      "category": "seating",
+      "themes": [
+        "modern-office",
+        "generic"
+      ],
+      "aliases": [
+        "high stool",
+        "counter stool",
+        "kitchen stool"
+      ],
+      "file": "models/bar-stool.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "stoolBar",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "seat",
+        "high"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 176,
+      "materials": [
+        "wood",
+        "carpet"
+      ],
+      "model": {
+        "scale": [
+          1.7241,
+          1.7241,
+          1.7241
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.2288,
+          0,
+          0.1982
+        ]
+      },
+      "size": [
+        0.4576,
+        0.75,
+        0.3964
+      ]
+    },
+    {
+      "name": "wall-cabinet",
+      "category": "storage",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "upper cabinet",
+        "wall cupboard",
+        "kitchen wall unit"
+      ],
+      "file": "models/wall-cabinet.glb",
+      "source": "kenney-furniture-kit",
+      "sourceFile": "kitchenCabinetUpper",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/furniture-kit.txt",
+      "tags": [
+        "storage",
+        "kitchen",
+        "wall-mounted"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 80,
+      "materials": [
+        "wood",
+        "woodDark",
+        "metal"
+      ],
+      "model": {
+        "scale": [
+          1.7949,
+          1.7949,
+          1.7949
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.3859,
+          0,
+          0.1795
+        ]
+      },
+      "size": [
+        0.7718,
+        0.7,
+        0.3949
+      ],
+      "mount": 1.45
+    },
+    {
+      "name": "plant-snake",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "snake plant",
+        "sansevieria",
+        "office plant",
+        "potted plant"
+      ],
+      "file": "models/plant-snake.glb",
+      "source": "polypizza-VtJh4Irl4w",
+      "sourceFile": "VtJh4Irl4w",
+      "sourceUrl": "https://poly.pizza/m/VtJh4Irl4w",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/polypizza/VtJh4Irl4w.txt",
+      "tags": [
+        "plant"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 316,
+      "materials": [
+        "plant-snake-0-2f2f2f",
+        "plant-snake-1-554b3c",
+        "plant-snake-2-7b983a"
+      ],
+      "model": {
+        "scale": [
+          1.0233,
+          1.0233,
+          1.0233
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          -0.0014,
+          0
+        ]
+      },
+      "size": [
+        0.3462,
+        0.95,
+        0.3462
+      ]
+    },
+    {
+      "name": "plant-leafy",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "leafy plant",
+        "house plant",
+        "fatsia",
+        "potted plant"
+      ],
+      "file": "models/plant-leafy.glb",
+      "source": "polypizza-bfLOqIV5uP",
+      "sourceFile": "bfLOqIV5uP",
+      "sourceUrl": "https://poly.pizza/m/bfLOqIV5uP",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/polypizza/bfLOqIV5uP.txt",
+      "tags": [
+        "plant"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 449,
+      "materials": [
+        "plant-leafy-0-2f2f2f",
+        "plant-leafy-1-554b3c",
+        "plant-leafy-2-7b983a"
+      ],
+      "model": {
+        "scale": [
+          0.9638,
+          0.9638,
+          0.9638
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0435,
+          -0.0014,
+          -0.0231
+        ]
+      },
+      "size": [
+        1.124,
+        0.85,
+        1.176
+      ]
+    },
+    {
+      "name": "plant-fern",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic",
+        "nature"
+      ],
+      "aliases": [
+        "fern",
+        "low plant",
+        "floor plant"
+      ],
+      "file": "models/plant-fern.glb",
+      "source": "polypizza-IBLX2Jz90O",
+      "sourceFile": "IBLX2Jz90O",
+      "sourceUrl": "https://poly.pizza/m/IBLX2Jz90O",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/polypizza/IBLX2Jz90O.txt",
+      "tags": [
+        "plant"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 492,
+      "materials": [
+        "plant-fern-0-2f2f2f",
+        "plant-fern-1-554b3c",
+        "plant-fern-2-7b983a"
+      ],
+      "model": {
+        "scale": [
+          1.1804,
+          1.1804,
+          1.1804
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0235,
+          -0.0017,
+          0.0292
+        ]
+      },
+      "size": [
+        0.6041,
+        0.5,
+        0.6237
+      ]
+    },
+    {
+      "name": "kettle",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "tea kettle",
+        "electric kettle"
+      ],
+      "file": "models/kettle.glb",
+      "source": "polypizza-XggUrd5f03",
+      "sourceFile": "XggUrd5f03",
+      "sourceUrl": "https://poly.pizza/m/XggUrd5f03",
+      "author": "MilkAndBanana",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/polypizza/XggUrd5f03.txt",
+      "tags": [
+        "clutter",
+        "kitchen",
+        "appliance"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 618,
+      "materials": [
+        "kettle-0-a6aeba",
+        "kettle-1-222323"
+      ],
+      "model": {
+        "scale": [
+          0.0347,
+          0.0347,
+          0.0347
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.023,
+          0.0784,
+          0
+        ]
+      },
+      "size": [
+        0.2087,
+        0.22,
+        0.1628
+      ]
+    },
+    {
+      "name": "mug",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "coffee mug",
+        "cup",
+        "coffee cup",
+        "tea cup"
+      ],
+      "file": "models/mug.glb",
+      "source": "polypizza-fis2ugeLbn",
+      "sourceFile": "fis2ugeLbn",
+      "sourceUrl": "https://poly.pizza/m/fis2ugeLbn",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/polypizza/fis2ugeLbn.txt",
+      "tags": [
+        "clutter",
+        "kitchen"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 232,
+      "materials": [
+        "mug-0-cb815d",
+        "mug-1-d8e7f3"
+      ],
+      "model": {
+        "scale": [
+          0.3658,
+          0.3658,
+          0.3658
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0177,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.1257,
+        0.1,
+        0.1043
+      ]
+    },
+    {
+      "name": "printer",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school"
+      ],
+      "aliases": [
+        "office printer",
+        "laser printer",
+        "copier"
+      ],
+      "file": "models/printer.glb",
+      "source": "polypizza-77K2TCL5Lz",
+      "sourceFile": "77K2TCL5Lz",
+      "sourceUrl": "https://poly.pizza/m/77K2TCL5Lz",
+      "author": "CreativeTrio",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/polypizza/77K2TCL5Lz.txt",
+      "tags": [
+        "clutter",
+        "office",
+        "appliance"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 182,
+      "materials": [
+        "printer-0-141414",
+        "printer-1-e7e7e7"
+      ],
+      "model": {
+        "scale": [
+          1.6121,
+          1.6121,
+          1.6121
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.4264,
+        0.32,
+        0.611
+      ]
+    },
+    {
+      "name": "plant-pothos",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "pothos",
+        "climbing plant",
+        "tall plant",
+        "moss pole plant"
+      ],
+      "file": "models/plant-pothos.glb",
+      "source": "shapespark-assets",
+      "sourceFile": "shapespark-interior-plants-kit/shapespark_interior-plants_kit.glb#Epipremium.001",
+      "sourceUrl": "https://github.com/shapespark/shapespark-assets",
+      "author": "Shapespark",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/shapespark/shapespark-assets.txt",
+      "tags": [
+        "plant",
+        "tall"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 6231,
+      "materials": [
+        "plant-pothos-0-383029",
+        "plant-pothos-1-e7e7e7",
+        "plant-pothos-2-37291d",
+        "plant-pothos-3-738b45",
+        "plant-pothos-4-5e8550"
+      ],
+      "model": {
+        "scale": [
+          1.8392,
+          1.8392,
+          1.8392
+        ],
+        "rotationY": 0,
+        "offset": [
+          -9.1957,
+          0.0006,
+          0.0051
+        ]
+      },
+      "size": [
+        0.5251,
+        1.4,
+        0.5146
+      ]
+    },
+    {
+      "name": "picture-frame",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "picture",
+        "painting",
+        "framed print",
+        "wall art",
+        "artwork"
+      ],
+      "file": "models/picture-frame.glb",
+      "source": "kaykit-furniture-bits",
+      "sourceFile": "pictureframe_large_A",
+      "sourceUrl": "https://kaylousberg.itch.io/furniture-bits",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kaykit/furniture-bits.txt",
+      "tags": [
+        "decor",
+        "wall-mounted",
+        "art"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 60,
+      "materials": [
+        "picture-frame-0-b06e51",
+        "picture-frame-1-b67454",
+        "picture-frame-2-a4634a",
+        "picture-frame-3-ac6a4f",
+        "picture-frame-4-e7ebec",
+        "picture-frame-5-bd7a59",
+        "picture-frame-6-af6d50",
+        "picture-frame-7-c4815d"
+      ],
+      "model": {
+        "scale": [
+          0.6667,
+          0.6667,
+          0.6667
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0033,
+          0.4,
+          -0.0667
+        ]
+      },
+      "size": [
+        0.6733,
+        0.8,
+        0.1333
+      ],
+      "mount": 1.25
+    },
+    {
+      "name": "picture-frame-small",
+      "category": "decor",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "small picture",
+        "photo frame",
+        "small painting"
+      ],
+      "file": "models/picture-frame-small.glb",
+      "source": "kaykit-furniture-bits",
+      "sourceFile": "pictureframe_medium",
+      "sourceUrl": "https://kaylousberg.itch.io/furniture-bits",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kaykit/furniture-bits.txt",
+      "tags": [
+        "decor",
+        "wall-mounted",
+        "art"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 60,
+      "materials": [
+        "picture-frame-small-0-b06e51",
+        "picture-frame-small-1-b67454",
+        "picture-frame-small-2-a4634a",
+        "picture-frame-small-3-ac6a4f",
+        "picture-frame-small-4-e7ebec",
+        "picture-frame-small-5-bd7a59",
+        "picture-frame-small-6-af6d50",
+        "picture-frame-small-7-c4815d"
+      ],
+      "model": {
+        "scale": [
+          0.6111,
+          0.6111,
+          0.6111
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.275,
+          -0.0611
+        ]
+      },
+      "size": [
+        0.4278,
+        0.55,
+        0.1222
+      ],
+      "mount": 1.4
+    },
+    {
+      "name": "wall-shelf-books",
+      "category": "storage",
+      "themes": [
+        "modern-office",
+        "school",
+        "generic"
+      ],
+      "aliases": [
+        "wall shelf",
+        "floating shelf",
+        "book shelf on the wall"
+      ],
+      "file": "models/wall-shelf-books.glb",
+      "source": "kaykit-furniture-bits",
+      "sourceFile": "shelf_B_large_decorated",
+      "sourceUrl": "https://kaylousberg.itch.io/furniture-bits",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kaykit/furniture-bits.txt",
+      "tags": [
+        "storage",
+        "wall-mounted",
+        "books"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 482,
+      "materials": [
+        "wall-shelf-books-0-b27052",
+        "wall-shelf-books-1-f5893d",
+        "wall-shelf-books-2-fab052",
+        "wall-shelf-books-3-c9d1d5",
+        "wall-shelf-books-4-f1f3f4",
+        "wall-shelf-books-5-4173b8",
+        "wall-shelf-books-6-71b3da",
+        "wall-shelf-books-7-5993c9",
+        "wall-shelf-books-8-8f3d26",
+        "wall-shelf-books-9-c86632"
+      ],
+      "model": {
+        "scale": [
+          0.6116,
+          0.6116,
+          0.6116
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.0612,
+          -0.1529
+        ]
+      },
+      "size": [
+        1.2232,
+        0.5,
+        0.3058
+      ],
+      "mount": 1.3
+    },
+    {
+      "name": "cafe-table",
+      "category": "table",
+      "themes": [
+        "modern-office",
+        "generic"
+      ],
+      "aliases": [
+        "bistro table",
+        "round cafe table",
+        "small round table",
+        "coffee shop table"
+      ],
+      "file": "models/cafe-table.glb",
+      "source": "kaykit-restaurant-bits",
+      "sourceFile": "table_round_A_small",
+      "sourceUrl": "https://kaylousberg.itch.io/restaurant-bits",
+      "author": "Kay Lousberg",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kaykit/restaurant-bits.txt",
+      "tags": [
+        "table",
+        "round",
+        "cafe"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 312,
+      "materials": [
+        "cafe-table-0-717a7f",
+        "cafe-table-1-747d82",
+        "cafe-table-2-8a959b",
+        "cafe-table-3-828c91",
+        "cafe-table-4-6a7277",
+        "cafe-table-5-808a8f",
+        "cafe-table-6-ca6833",
+        "cafe-table-7-c46632",
+        "cafe-table-8-d26c33",
+        "cafe-table-9-b1572e"
+      ],
+      "model": {
+        "scale": [
+          0.5,
+          0.75,
+          0.5
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.75,
+        0.75,
+        0.75
       ]
     },
     {
@@ -3160,6 +4285,198 @@
       ],
       "generator": "ceiling-panel",
       "params": []
+    },
+    {
+      "name": "window",
+      "category": "fixture",
+      "themes": [
+        "generic"
+      ],
+      "aliases": [
+        "open window",
+        "windows",
+        "casement window",
+        "sash window",
+        "opening window",
+        "glazing"
+      ],
+      "file": "",
+      "source": "opennovel-generated",
+      "sourceFile": "parametric:window",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenNovel",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "window",
+        "wall-mounted",
+        "opens"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 180,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        1.3,
+        1.5,
+        0.17
+      ],
+      "generator": "window",
+      "params": [
+        "width",
+        "height",
+        "sill",
+        "open",
+        "type"
+      ],
+      "paramInfo": [
+        "width 0.5–3 m",
+        "height 0.5–2.6 m",
+        "sill 0–1.5 m",
+        "open 0–1",
+        "type casement|sash"
+      ],
+      "mount": 0.9,
+      "wallPiece": "opening"
+    },
+    {
+      "name": "curtains",
+      "category": "fixture",
+      "themes": [
+        "generic"
+      ],
+      "aliases": [
+        "curtain",
+        "drapes",
+        "draperies",
+        "drape",
+        "window curtains",
+        "rollable curtains"
+      ],
+      "file": "",
+      "source": "opennovel-generated",
+      "sourceFile": "parametric:curtains",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenNovel",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "curtains",
+        "textile",
+        "window covering"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 540,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        2.4000000000000004,
+        2.5799999999999996,
+        0.14
+      ],
+      "generator": "curtains",
+      "params": [
+        "width",
+        "drop",
+        "state"
+      ],
+      "paramInfo": [
+        "width 0.6–12 m",
+        "drop 0.5–4 m",
+        "state open|half|closed"
+      ],
+      "mount": 0.02,
+      "wallPiece": "window"
+    },
+    {
+      "name": "blinds",
+      "category": "fixture",
+      "themes": [
+        "generic"
+      ],
+      "aliases": [
+        "blind",
+        "window blinds",
+        "venetian blinds",
+        "roller blind",
+        "roller blinds",
+        "shades",
+        "window shades"
+      ],
+      "file": "",
+      "source": "opennovel-generated",
+      "sourceFile": "parametric:blinds",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenNovel",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "blinds",
+        "window covering"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 552,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        1.3,
+        1.6,
+        0.045
+      ],
+      "generator": "blinds",
+      "params": [
+        "width",
+        "drop",
+        "state",
+        "type"
+      ],
+      "paramInfo": [
+        "width 0.4–6 m",
+        "drop 0.4–3.5 m",
+        "state open|half|closed",
+        "type venetian|roller"
+      ],
+      "mount": 0.8,
+      "wallPiece": "window"
     }
   ],
   "animals": [
@@ -3172,7 +4489,7 @@
       "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "licenceEvidence": "licenses/quaternius/animal-pack-vol2.txt",
       "aliases": [
         "hound",
         "terrier",
@@ -3212,7 +4529,7 @@
       "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the zip",
+      "licenceEvidence": "licenses/quaternius/farm-animals.txt",
       "aliases": [
         "lapdog",
         "small dog",
@@ -3248,7 +4565,7 @@
       "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "licenceEvidence": "licenses/quaternius/animal-pack-vol2.txt",
       "aliases": [
         "kitten",
         "tabby",
@@ -3285,7 +4602,7 @@
       "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "licenceEvidence": "licenses/quaternius/animal-pack-vol2.txt",
       "aliases": [
         "wolfhound",
         "great dog",
@@ -3321,7 +4638,7 @@
       "sourceUrl": "https://opengameart.org/content/5-low-poly-animals",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "licenceEvidence": "licenses/quaternius/animals-pack.txt",
       "aliases": [
         "vixen",
         "red fox"
@@ -3355,7 +4672,7 @@
       "sourceUrl": "https://opengameart.org/content/5-low-poly-animals",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "licenceEvidence": "licenses/quaternius/animals-pack.txt",
       "aliases": [
         "songbird",
         "robin",
@@ -3394,7 +4711,7 @@
       "sourceUrl": "https://opengameart.org/content/animated-animales-low-poly",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "CC0 declared on the OpenGameArt page; no licence file in the zip",
+      "licenceEvidence": "licenses/quaternius/animal-pack-vol2.txt",
       "aliases": [
         "crow",
         "raven",
@@ -3432,7 +4749,7 @@
       "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the zip",
+      "licenceEvidence": "licenses/quaternius/farm-animals.txt",
       "aliases": [
         "mare",
         "stallion",
@@ -3474,7 +4791,7 @@
       "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the zip",
+      "licenceEvidence": "licenses/quaternius/farm-animals.txt",
       "aliases": [
         "cattle",
         "heifer",
@@ -3515,7 +4832,7 @@
       "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the zip",
+      "licenceEvidence": "licenses/quaternius/farm-animals.txt",
       "aliases": [
         "hog",
         "sow",
@@ -3552,7 +4869,7 @@
       "sourceUrl": "https://opengameart.org/content/lowpoly-animated-farm-animal-pack",
       "author": "Quaternius",
       "licence": "CC0-1.0",
-      "licenceEvidence": "License.txt in the zip",
+      "licenceEvidence": "licenses/quaternius/farm-animals.txt",
       "aliases": [
         "ewe",
         "ram",

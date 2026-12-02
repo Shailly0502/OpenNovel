@@ -1,0 +1,9 @@
+Source:   KayKit (Kay Lousberg), Restaurant Bits
+Page:     https://kaylousberg.itch.io/restaurant-bits
+Download: by hand ("Download Now", name your own price, 0 is fine) into vendor-downloads/ (a zip with "Restaurant Bits" in its name)
+Licence:  CC0 1.0
+Checked:  2026-12-02
+
+Evidence: the itch.io page says "Free for personal and commercial use, no attribution required. (CC0 Licensed)"
+and "These assets are CC0 so you can use them freely", and its metadata lists "Asset license: Creative Commons
+Zero v1.0 Universal".

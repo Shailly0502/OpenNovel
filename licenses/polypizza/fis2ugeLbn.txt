@@ -1,0 +1,12 @@
+Source:   Poly Pizza (poly.pizza), one model
+Model:    Mug
+Author:   Kenney
+Page:     https://poly.pizza/m/fis2ugeLbn
+File:     https://static.poly.pizza/5600ffdc-21d2-4e62-93e2-1b255738e43d.glb
+Licence:  CC0 1.0 (public domain dedication)
+Checked:  2026-12-02
+
+Evidence: the model page states the licence as "Public Domain (CC0)". Text on the page, as fetched:
+  "28k Like List Download Kenney Low Poly Objects #Box Jun 21, 2022 • OBJ /GLTF format • Public Domain (CC0)"
+
+Models marked CC-BY on Poly Pizza are never used.

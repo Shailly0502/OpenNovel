@@ -61,13 +61,19 @@ export function defaultRoomSize(type: RoomType, capacity?: number): [number, num
 const Opening = z.strictObject({
   wall: Wall,
   kind: z.enum(['window', 'door', 'opening']),   // opening: a wide doorway with no door
-  count: z.number().int().min(1).max(6).default(1),
+  count: z.number().int().min(1).max(8).default(1),
   full: z.boolean().optional(),    // windows only: one glass wall from corner to corner, floor to ceiling
   center: z.number().optional(),   // offset along the wall from its middle (the floor plan sets it for connections)
   width: z.number().min(0.6).max(6).optional(),
   to: Id.optional(),               // set by the floor plan: the room this door or opening leads to
+  // windows only: `open` (0–1) makes them windows that open (the `window` asset), `briefRef` makes them a brief
+  // item ("open windows"); either turns each into a `window` object
+  open: z.number().min(0).max(1).optional(),
+  briefRef: z.string().regex(/^[a-z0-9][a-z0-9-]*$/).optional(),
 });
 export type Opening = z.infer<typeof Opening>;
+// The compiler's own fields on an opening: a window object that draws it (`piece`) and its own size.
+export type PlanOpening = Opening & { piece?: string; sill?: number; height?: number };
 
 const SceneObject = z.strictObject({
   id: Id,
@@ -91,10 +97,11 @@ const SceneObject = z.strictObject({
   facing: Facing.optional(),
   tint: Hex.optional(),               // accent colour for the model's main material
   briefRef: BriefRef.optional(),
-  count: z.number().int().min(1).max(40).optional(),    // with around / row: how many copies (ids become <id>-1 … <id>-n)
-  spacing: z.number().min(0).max(3).optional(),          // with row: gap between copies in metres (default 0.1)
+  count: z.number().int().min(1).max(40).optional(),    // with around / row (or against, for windows): how many copies (ids become <id>-1 … <id>-n)
+  spacing: z.number().min(0).max(10).optional(),         // with row: gap between copies in metres (default 0.1)
   seats: z.number().int().min(1).max(40).optional(),     // parametric tables: sized to seat this many
   size: z.tuple([z.number().positive(), z.number().positive()]).optional(), // parametric models that take a size
+  params: z.record(z.string(), z.union([z.number(), z.string()])).optional(), // named settings (a window's open, a curtain's state)
 });
 
 const SceneAnimal = z.strictObject({
@@ -193,10 +200,13 @@ export const Scene = z.strictObject({
   scene.objects.forEach((o, i) => add(o.id, ['objects', i, 'id']));
   scene.animals.forEach((a, i) => add(a.id, ['animals', i, 'id']));
 
+  // copies made by around / row / grid (and windows with against + count) are real ids too: <id>-1 … <id>-n
+  const copyCount = new Map(scene.objects.filter(o => o.around || o.row || o.grid || (o.against && o.count)).map(o => [o.id, o.grid ? Infinity : o.count ?? Infinity]));
+  const isCopy = (id: string) => { const m = /^(.+)-(\d+)$/.exec(id); return !!m && copyCount.has(m[1]) && +m[2] >= 1 && +m[2] <= copyCount.get(m[1])!; };
   const ref = (id: string | undefined, path: (string | number)[], allowLandmark = false) => {
     if (id === undefined) return;
     if (allowLandmark && (Landmark.options as readonly string[]).includes(id)) return;
-    if (!ids.has(id)) ctx.addIssue({ code: 'custom', path, message: `"${id}" is not an object or animal id in this scene` });
+    if (!ids.has(id) && !isCopy(id)) ctx.addIssue({ code: 'custom', path, message: `"${id}" is not an object or animal id in this scene` });
   };
   const facing = (f: string | undefined, path: (string | number)[]) => {
     if (f === undefined || f === 'center' || (Wall.options as readonly string[]).includes(f)) return;
@@ -205,7 +215,7 @@ export const Scene = z.strictObject({
 
   // copies made by around / row are named <id>-1 … <id>-n; nothing may point at the base id
   const copied = new Set(scene.objects.filter(o => o.around || o.row || o.grid).map(o => o.id));
-  scene.objects.forEach(o => { if (o.count && o.around === undefined && o.row === undefined) ctx.addIssue({ code: 'custom', path: ['objects', scene.objects.indexOf(o), 'count'], message: `"${o.id}": count only goes with around or row` }); });
+  scene.objects.forEach(o => { if (o.count && o.around === undefined && o.row === undefined && o.against === undefined) ctx.addIssue({ code: 'custom', path: ['objects', scene.objects.indexOf(o), 'count'], message: `"${o.id}": count only goes with around or row (or against, for windows)` }); });
   scene.objects.forEach((o, i) => {
     if (o.row !== undefined && !o.count) ctx.addIssue({ code: 'custom', path: ['objects', i, 'count'], message: `"${o.id}": a row needs count` });
     if (o.spacing !== undefined && o.row === undefined) ctx.addIssue({ code: 'custom', path: ['objects', i, 'spacing'], message: `"${o.id}": spacing only goes with row` });
@@ -219,6 +229,11 @@ export const Scene = z.strictObject({
     if (v && copied.has(v)) ctx.addIssue({ code: 'custom', path: ['hero', k], message: `"${v}" is made of copies; point at "${v}-1"` });
   }
 
+  const allOpenings = [...(scene.room?.openings ?? []).map((o, i) => ({ o, path: ['room', 'openings', i] })),
+    ...(scene.building?.rooms ?? []).flatMap((r, ri) => r.openings.map((o, i) => ({ o, path: ['building', 'rooms', ri, 'openings', i] })))];
+  for (const { o, path } of allOpenings) if (o.kind !== 'window' && (o.open !== undefined || o.briefRef)) {
+    ctx.addIssue({ code: 'custom', path, message: `open and briefRef only go on windows (this is a ${o.kind})` });
+  }
   (scene.room?.openings ?? []).forEach((o, i) => {
     if (o.full && o.kind !== 'window') ctx.addIssue({ code: 'custom', path: ['room', 'openings', i, 'full'], message: 'only windows can be full' });
     if (o.full && scene.room!.openings.some((x, j) => j !== i && x.wall === o.wall)) ctx.addIssue({ code: 'custom', path: ['room', 'openings', i], message: `a full window wall (${o.wall}) can't have other openings on it` });
@@ -313,6 +328,7 @@ export interface ResolvedOpening {
   wall: Wall;
   kind: 'window' | 'door' | 'opening';
   to?: string;               // a door or opening into this room (inside a building), not to the outside
+  piece?: string;            // windows: the `window` object that draws its frame and glass (the wall only has the hole)
   center: number;            // offset along the wall from its midpoint, metres
   width: number;
   bottom: number;

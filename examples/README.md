@@ -6,7 +6,9 @@ and a flag when a scene's layout or results changed since the last run.
 
 Empty after the pivot to worlds from a brief; each phase adds its gallery scenes (docs/ARCHITECTURE.md,
 "Build plan"). Phase 1: "conference room for 12, city view, daytime" and "small meeting room for 4, no
-windows, evening".
+windows, evening". Also `conference-room-evening`: the conference room with a coffee room, windows that open,
+curtains, a coffee counter with a coffee machine, and the evening preset with windows (the warm low sun and the dusk
+city), the request from the first claude.ai test.
 
 ```sh
 npm run build:world -- examples/<name>          # -> out/<name>/

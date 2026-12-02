@@ -46,7 +46,9 @@ export function nextHint(name: string, c: Check): string {
     case 'walkable': return 'Clear a 1.0 m path: move furniture away from the door and from around animals, then call build_world again.';
     case 'floorSpace': return 'Remove some furniture or use a bigger room, then call build_world again.';
     case 'heroClearance': return 'Something big sits right in front of the hero camera: move it, or change hero.from / hero.behind / hero.along, then call build_world again.';
-    case 'heroBrightness': return /near-black/.test(c.detail) ? 'Give that item a lighter tint or add a light source near it, then call build_world again.' : 'Use a brighter light preset (morning, noon) or add light sources, then call build_world again.';
+    case 'heroBrightness': return /near-black/.test(c.detail) ? 'Give that item a lighter tint or add a light source near it, then call build_world again.'
+      : /washed out/.test(c.detail) ? 'Use a softer preset (overcast, golden-hour), a darker floor or wall finish (wood, accent), or a deeper accent tint, then call build_world again.'
+      : 'Use a brighter light preset (morning, noon) or add light sources, then call build_world again.';
     case 'animalSize': return 'Keep the animal\'s scale within 0.7–1.3, or point its briefRef at a brief item that says it is big or small, then call build_world again.';
     case 'roomsConnected': return /overlap/.test(c.detail) ? 'This is likely our bug (the floor plan), not yours: call build_world again once; if it still fails, tell the user.' : 'Clear the doorways (keep furniture away from them) so every room can be reached, then call build_world again.';
     case 'noVoid': return 'This is likely our bug (the backdrop or sky), not yours: call build_world again once; if it still fails, tell the user.';

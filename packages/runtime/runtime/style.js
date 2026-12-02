@@ -54,11 +54,13 @@ export function createStyle(resolved, renderer) {
   const cache = new Map();
 
   // One shared material per swatch (and per tint), so merged meshes share them and draw calls stay low.
+  // doubleSided: thin one-sided geometry (plant leaves, fabric) stays visible from behind
   const swatchMaterial = (name, color, opts = {}) => {
-    const key = `${name}|${opts.transparent ? 't' : ''}`;
+    const key = `${name}|${opts.transparent ? 't' : ''}|${opts.doubleSided ? '2' : ''}`;
     if (!cache.has(key)) {
       cache.set(key, new THREE.MeshStandardMaterial({
         name: `palette-${name}`, color, roughness, metalness: 0, flatShading: false,
+        ...(opts.doubleSided ? { side: THREE.DoubleSide } : {}),
         ...(opts.transparent ? { transparent: true, opacity: Math.max(0.25, opts.opacity ?? 0.5), depthWrite: false } : {}),
       }));
     }
@@ -96,18 +98,23 @@ export function createStyle(resolved, renderer) {
         if (!obj.isMesh) return;
         const swap = m => {
           const s = nearest(sourceColor(m, obj));
-          return swatchMaterial(s.name, s.color, { transparent: m.transparent && m.opacity < 0.95, opacity: m.opacity });
+          return swatchMaterial(s.name, s.color, { transparent: m.transparent && m.opacity < 0.95, opacity: m.opacity, doubleSided: m.side === THREE.DoubleSide });
         };
         obj.material = Array.isArray(obj.material) ? obj.material.map(swap) : swap(obj.material);
         if (obj.geometry.attributes.color) obj.geometry.deleteAttribute('color');
       });
     },
     // An accent colour (the scene's `tint`), shared by everything tinted the same.
-    tintMaterial(hex) {
-      return swatchMaterial(`tint-${hex}`, new THREE.Color(hex));
+    tintMaterial(hex, opts = {}) {
+      return swatchMaterial(`tint-${hex}`, new THREE.Color(hex), opts);
     },
-    // Material for a part of one of our parametric models: snapped to the palette, or clear glass, or a glow.
+    // Material for a part of one of our parametric models: snapped to the palette, or clear glass, a glow, or a
+    // display that's on (a soft blue-grey glow, so a screen never reads as a black hole in dim light).
     partMaterial(hex, flag) {
+      if (flag === 'screen') {
+        if (!cache.has('screen')) cache.set('screen', new THREE.MeshStandardMaterial({ name: 'screen', color: '#26323f', emissive: '#4a6680', emissiveIntensity: 0.55, roughness: 0.35, metalness: 0 }));
+        return cache.get('screen');
+      }
       if (flag === 'glass') {
         if (!cache.has('glass')) cache.set('glass', new THREE.MeshStandardMaterial({ name: 'glass', color: '#dfeaf0', roughness: 0.4, metalness: 0, transparent: true, opacity: 0.18, depthWrite: false }));
         return cache.get('glass');

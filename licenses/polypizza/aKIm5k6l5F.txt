@@ -1,0 +1,12 @@
+Source:   Poly Pizza (poly.pizza), one model
+Model:    Big Leaf Plant
+Author:   reyshapes
+Page:     https://poly.pizza/m/aKIm5k6l5F
+File:     https://static.poly.pizza/35967c9d-fdb2-4aba-99d2-12b2d2b305bc.glb
+Licence:  CC0 1.0 (public domain dedication)
+Checked:  2026-12-02
+
+Evidence: the model page states the licence as "Public Domain (CC0)". Text on the page, as fetched:
+  "w Poly Nature #plant #leaves #leaf #heart #large #leafy #green #jungle Apr 17, 2024 • FBX /GLTF format • Public Domain (CC0)"
+
+Models marked CC-BY on Poly Pizza are never used.

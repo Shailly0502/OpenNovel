@@ -12,8 +12,8 @@ Every world has one look: an architect's model. Simple shapes, a calm palette, s
 ## What you choose
 
 - **Finishes.** `walls`: `plain` (calm default), `accent` (one strong colour), `wood`, `concrete`. `floor`: `wood`, `carpet`, `tile`, `concrete`, `stone`, `tatami`.
-- **Light.** `lights.preset` from the brief's time of day: `morning` (warm, low sun), `noon` (bright, clear), `overcast` (soft, even), `golden-hour` (orange, long shadows), `evening` (dusk sky, warm room light), `night` (dark sky, warm room light). Day presets bring sunlight through the windows, so put windows on the wall you want lit.
-- **Accents.** `tint` on one or two objects (chairs, a cabinet, a rug) gives the room character. Keep the rest in the palette. Pick accents that fit the theme: muted blues and terracotta in an office, primary colours sparingly in a school, vermilion and dark wood in a Japanese hall.
+- **Light.** `lights.preset` from the brief's time of day: `morning` (warm, low sun), `noon` (bright, clear), `overcast` (soft, even), `golden-hour` (orange, long shadows), `evening` (dusk sky and a lit city outside, a last warm low sun through the windows, a warm lit room), `night` (dark sky, warm room light). Day presets bring sunlight through the windows, so put windows on the wall you want lit.
+- **Accents.** `tint` on one or two objects (chairs, curtains, a cabinet, a rug) gives the room character. Keep the rest in the palette. Pick accents that fit the theme: muted blues and terracotta in an office, primary colours sparingly in a school, vermilion and dark wood in a Japanese hall.
 
 ## Avoid
 

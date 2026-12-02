@@ -1,0 +1,24 @@
+{
+  "title": "Conference room for 12 with coffee breakout, evening",
+  "space": "building",
+  "theme": "modern-office",
+  "place": { "type": "conference-room", "capacity": 12 },
+  "timeOfDay": "evening",
+  "outside": "city",
+  "items": [
+    { "id": "conference-room", "what": "office conference room for 12 people", "source": "user" },
+    { "id": "table", "what": "conference table seating 12", "source": "user" },
+    { "id": "tv", "what": "tv screen", "source": "user" },
+    { "id": "whiteboard", "what": "whiteboard", "source": "user" },
+    { "id": "plants", "what": "some plants", "source": "user" },
+    { "id": "windows", "what": "open windows overlooking the city", "source": "user" },
+    { "id": "curtains", "what": "curtains on the windows", "source": "user" },
+    { "id": "coffee-room", "what": "coffee room outside the conference room for breakouts", "source": "user" },
+    { "id": "coffee-tables", "what": "2 tables in the coffee room, both 4-seaters", "source": "user" },
+    { "id": "coffee-machine", "what": "coffee machine", "source": "user" },
+    { "id": "coffee-counter", "what": "counter for the coffee machine", "source": "inferred", "why": "the coffee machine needs a counter" }
+  ],
+  "counts": { "conference-chairs": 12, "coffee-chairs": 8 },
+  "mood": "warm evening, city lights outside, room lit from inside",
+  "heroShot": { "looking": "down the conference table toward the screen, open windows and curtains on the left" }
+}

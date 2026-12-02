@@ -13,14 +13,14 @@ import { join, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { Scene, defaultRoomSize } from '../schema/scene.ts';
-import type { ResolvedScene, ResolvedRoom, ResolvedObject, ResolvedAnimal, ResolvedLight, ResolvedCamera, Palette, Vec3, Wall, Opening } from '../schema/scene.ts';
+import type { ResolvedScene, ResolvedRoom, ResolvedObject, ResolvedAnimal, ResolvedLight, ResolvedCamera, Palette, Vec3, Wall, PlanOpening, SceneObject } from '../schema/scene.ts';
 import { Brief } from '../schema/brief.ts';
 import type { Theme } from '../schema/brief.ts';
 import { loadCatalog, closestAssets, offered, ASSETS_DIR } from '../assets/search.ts';
 import type { Catalog, CatalogAsset } from '../assets/search.ts';
-import { buildParametric } from '../assets/generate.ts';
-import type { Part, Seat } from '../assets/generate.ts';
-import { layoutScene, geometryChecks, LayoutError, EYE_HEIGHT } from './layout.ts';
+import { buildParametric, checkParams } from '../assets/generate.ts';
+import type { Part, Seat, ParamValues } from '../assets/generate.ts';
+import { layoutScene, geometryChecks, resolveOpenings, LayoutError, EYE_HEIGHT } from './layout.ts';
 import type { GeometryCheck, RoomScene, LayoutResult } from './layout.ts';
 import { solveFloorplan } from './floorplan.ts';
 import { computeCameras } from './cameras.ts';
@@ -73,6 +73,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   const errors: string[] = [];
   const warnings: string[] = [...warnings0];
   const assetsByName = new Map(catalog.assets.map(a => [a.name, a]));
+  const named = new Map<string, ParamValues>();                 // checked `params` per object
   for (const o of scene.objects) {
     const a = assetsByName.get(o.asset);
     if (!a) { errors.push(`objects.${o.id}: unknown asset "${o.asset}". Closest: ${closestAssets(catalog, o.asset).join(', ')} (or call search_assets).`); continue; }
@@ -80,20 +81,31 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     if (o.seats !== undefined && !a.params?.includes('seats')) errors.push(`objects.${o.id}: "${a.name}" doesn't take seats (conference-table does).`);
     if (o.size !== undefined && !a.params?.includes('size')) errors.push(`objects.${o.id}: "${a.name}" doesn't take a size.`);
     if (a.mount !== undefined && !o.against) errors.push(`objects.${o.id}: "${a.name}" hangs on a wall; place it with against: <wall>.`);
+    if (o.count !== undefined && o.against && !o.row && a.wallPiece !== 'opening') errors.push(`objects.${o.id}: count with against is only for windows; use row: <wall> with count for a line of ${a.name}.`);
+    if (o.params) {
+      if (!a.generator) errors.push(`objects.${o.id}: "${a.name}" takes no params.`);
+      else {
+        const p = checkParams(a.generator, o.params);
+        errors.push(...p.errors.map(e => `objects.${o.id}: ${e}.`));
+        warnings.push(...p.notes.map(n => `${o.id}: ${n}.`));
+        named.set(o.id, p.values);
+      }
+    }
   }
   if (errors.length) return fail(errors, warnings);
 
-  // Parametric models: built with the scene's seats / size; layout uses their real size, the runtime their parts.
+  // Parametric models: built with the scene's seats / size / params; layout uses their real size, the runtime
+  // their parts. Windows, curtains and blinds are built later, once their windows are known.
   const perObject = new Map<string, CatalogAsset & { seatAnchors?: Seat[]; parts?: Part[] }>();
   for (const o of scene.objects) {
     const a = assetsByName.get(o.asset)!;
-    if (!a.generator) continue;
-    const g = buildParametric(a.generator, { seats: o.seats, size: o.size });
+    if (!a.generator || a.wallPiece) continue;
+    const g = buildParametric(a.generator, { seats: o.seats, size: o.size, named: named.get(o.id) });
     perObject.set(o.id, { ...a, size: g.size, seatAnchors: g.seats, parts: g.parts });
   }
 
   // 2. the rooms: one, or a building's floor plan
-  interface RoomJob { id: string; type: string; size: [number, number, number]; x: number; z: number; walls: string; floor: string; openings: Opening[]; capacity?: number }
+  interface RoomJob { id: string; type: string; size: [number, number, number]; x: number; z: number; walls: string; floor: string; openings: PlanOpening[]; capacity?: number }
   let jobs: RoomJob[];
   let planConnections: ReturnType<typeof solveFloorplan>['connections'] = [];
   if (scene.room) {
@@ -124,9 +136,43 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   }
   if (errors.length) return fail(errors, warnings);
 
-  // around / row / grid: expand into numbered copies (<id>-1 … <id>-n) before anything counts them.
+  // Window openings that open, or that are a brief item ("open windows"), become `window` objects, so they get a
+  // frame, opening leaves, and something the brief check can see.
+  for (const job of jobs) {
+    job.openings = job.openings.flatMap(op => {
+      if (op.kind !== 'window' || (op.open === undefined && !op.briefRef)) return [op];
+      if (op.full) {
+        errors.push(`${scene.building ? `rooms.${job.id}` : 'room'}.openings: a full window wall can't open or be a brief item; use "count" windows instead (or the window asset).`);
+        return [op];
+      }
+      const n = op.count ?? 1;
+      for (let k = 1; k <= n; k++) {
+        const id = `${scene.building ? `${job.id}-` : ''}window-${op.wall}-${k}`;
+        scene.objects.push({
+          id, asset: 'window', against: op.wall, ...(scene.building ? { room: job.id } : {}),
+          ...(op.briefRef ? { briefRef: op.briefRef } : {}),
+        } as SceneObject);
+        named.set(id, { ...(op.open !== undefined ? { open: op.open } : {}), ...(op.width ? { width: op.width } : {}) });
+        roomOfObject.set(id, job.id);
+      }
+      return [];
+    });
+  }
+  if (errors.length) return fail(errors, warnings);
+
+  // around / row / grid (and windows with against + count): expand into numbered copies (<id>-1 … <id>-n) before
+  // anything counts them.
   const copies = new Map<string, { index: number; of: number; spacing: number }>();
   scene.objects = scene.objects.flatMap(o => {
+    if (o.against && o.count !== undefined) {            // a row of windows
+      const { count: _c, ...rest } = o;
+      return Array.from({ length: o.count }, (_, i) => {
+        const id = `${o.id}-${i + 1}`;
+        if (named.has(o.id)) named.set(id, named.get(o.id)!);
+        roomOfObject.set(id, o.room ?? 'room');
+        return { ...rest, id };
+      });
+    }
     if (o.around === undefined && o.row === undefined && o.grid === undefined) return [o];
     const parentSeats = o.around ? perObject.get(o.around)?.seatAnchors?.length : undefined;
     const capacity = jobs.find(j => j.id === (o.room ?? 'room'))?.capacity;
@@ -145,6 +191,80 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     });
   });
   if (errors.length) return fail(errors, warnings);
+
+  // Wall pieces. A `window` object is a window: its hole goes into the room's openings (spread along the wall
+  // with the others) and the object draws its frame and leaves there. Curtains and blinds hang over the windows
+  // of the wall they're against, one copy per window (<id>-1 … <id>-n when there are several), sized to it.
+  const fixed = new Map<string, Map<string, { wall: Wall; center: number; y: number; covers?: boolean }>>();   // per room
+  const pieceOf = (o: SceneObject) => assetsByName.get(o.asset)?.wallPiece;
+  for (const o of scene.objects.filter(x => pieceOf(x) === 'opening')) {
+    const job = jobs.find(j => j.id === (o.room ?? 'room'))!;
+    const p = buildParametric('window', { named: named.get(o.id) }).size;   // defaults filled in
+    const v = { width: 1.2, height: 1.5, sill: 0.9, ...named.get(o.id) } as Record<string, number>;
+    job.openings.push({ wall: o.against!, kind: 'window', count: 1, width: Math.min(p[0] - 0.1, v.width), sill: v.sill, height: v.height, piece: o.id });
+  }
+  const windowsOf = new Map<string, ReturnType<typeof resolveOpenings>>();
+  for (const job of jobs) windowsOf.set(job.id, resolveOpenings({ room: { size: job.size, openings: job.openings } } as RoomScene).filter(op => op.kind === 'window'));
+  const renamed = new Map<string, string>();
+  scene.objects = scene.objects.flatMap(o => {
+    const kind = pieceOf(o);
+    if (!kind) return [o];
+    const job = jobs.find(j => j.id === (o.room ?? 'room'))!;
+    const H = job.size[1];
+    const all = windowsOf.get(job.id)!;
+    const roomFixed = fixed.get(job.id) ?? new Map();
+    fixed.set(job.id, roomFixed);
+    if (kind === 'opening') {
+      const op = all.find(w => w.piece === o.id)!;
+      const g = buildParametric('window', { named: { ...named.get(o.id), width: op.width, height: op.height } });
+      perObject.set(o.id, { ...assetsByName.get(o.asset)!, size: g.size, parts: g.parts });
+      roomFixed.set(o.id, { wall: op.wall, center: op.center, y: op.bottom });
+      return [o];
+    }
+    // curtains / blinds: the windows of their wall, else of the room's wall with the most windows
+    let wall = o.against!;
+    let list = all.filter(w => w.wall === wall).sort((a, b) => a.center - b.center);
+    if (!list.length) {
+      const best = (['north', 'south', 'east', 'west'] as Wall[]).map(w => ({ w, n: all.filter(x => x.wall === w).length })).sort((a, b) => b.n - a.n)[0];
+      if (!best.n) { errors.push(`objects.${o.id}: ${o.asset} hang over windows, and ${scene.building ? `room ${job.id}` : 'the room'} has none; add windows (openings: [{ "wall": …, "kind": "window", "count": … }]).`); return [o]; }
+      warnings.push(`${o.id}: the ${wall} wall has no windows, so the ${o.asset} hang on the ${best.w} wall's windows.`);
+      wall = best.w;
+      list = all.filter(w => w.wall === wall).sort((a, b) => a.center - b.center);
+    }
+    const ids = list.length > 1 ? list.map((_, i) => `${o.id}-${i + 1}`) : [o.id];
+    if (list.length > 1) renamed.set(o.id, ids[0]);
+    return list.map((w, i) => {
+      const given = named.get(o.id) ?? {};
+      const top = w.bottom + w.height;
+      let p: ParamValues, y: number;
+      if (o.asset === 'curtains') {
+        // rod 15 cm above the window (under the ceiling); fabric to just above the floor unless a drop is given;
+        // wide enough to clear the glass when open
+        const rod = Math.min(H - 0.06, top + 0.15);
+        const drop = typeof given.drop === 'number' ? Math.min(given.drop, rod - 0.05) : rod - 0.07;
+        p = { ...given, width: typeof given.width === 'number' ? given.width : w.width + (w.width > 4 ? 0 : 0.5), drop };
+        y = rod - 0.05 - drop;
+      } else {
+        // blinds: just above the window, covering it and a little more
+        const head = Math.min(H - 0.03, top + 0.1);
+        const drop = typeof given.drop === 'number' ? Math.min(given.drop, head - 0.05) : w.height + 0.12;
+        p = { ...given, width: typeof given.width === 'number' ? given.width : w.width + 0.1, drop };
+        y = head - drop;
+      }
+      const g = buildParametric(o.asset, { named: p });
+      perObject.set(ids[i], { ...assetsByName.get(o.asset)!, size: g.size, parts: g.parts });
+      roomFixed.set(ids[i], { wall, center: w.center, y: Math.max(0, y), covers: true });
+      roomOfObject.set(ids[i], job.id);
+      return { ...o, id: ids[i], against: wall };
+    });
+  });
+  if (errors.length) return fail(errors, warnings);
+  // anything that pointed at curtains or blinds that became copies points at the first copy
+  if (renamed.size) {
+    const fix = (v: unknown) => (typeof v === 'string' && renamed.has(v) ? renamed.get(v)! : v);
+    for (const o of scene.objects) for (const k of ['leftOf', 'rightOf', 'near', 'on', 'at', 'facing'] as const) (o as Record<string, unknown>)[k] = fix(o[k]);
+    for (const k of ['along', 'behind', 'from', 'lookAt'] as const) (scene.hero as Record<string, unknown>)[k] = fix(scene.hero[k]);
+  }
   const sizedFromBrief = new Set<string>();
   const itemById = new Map(brief.items.map(i => [i.id, i]));
   for (const c of scene.animals) {
@@ -202,11 +322,13 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     lights: { preset: scene.lights.preset, sources: scene.lights.sources.filter(l => (l.room ?? (l.kind === 'ceiling-panels' ? job.id : 'room')) === job.id) },
   });
   const laid = new Map<string, LayoutResult>();
+  const fixes: string[] = [];
   for (const job of jobs) {
     try {
-      const L = layoutScene(subScene(job), catalog, { sizedFromBrief, perObject, copies, roomId: job.id, capacity: job.capacity });
+      const L = layoutScene(subScene(job), catalog, { sizedFromBrief, perObject, copies, roomId: job.id, capacity: job.capacity, fixed: fixed.get(job.id) });
       laid.set(job.id, L);
       warnings.push(...L.warnings.map(w => (scene.building ? `${job.id}: ${w}` : w)));
+      fixes.push(...L.fixes.map(w => (scene.building ? `${job.id}: ${w}` : w)));
     } catch (err) {
       if (err instanceof LayoutError) return fail([scene.building ? `${job.id}: ${err.message}` : err.message], warnings);
       throw err;
@@ -296,13 +418,18 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   models.delete('');                                    // parametric models have no file
   for (const file of models) await copyFile(join(ASSETS_DIR, file), join(outDir, 'models', basename(file)));
 
+  // Short when all is well (what Claude reads every build): moves we made ourselves, notes, and only the failing
+  // fast checks in full.
   const failed = checks.filter(c => !c.pass);
   const lines = [
     `Built ${resolved.rooms.length > 1 ? `${resolved.rooms.length} rooms (${resolved.rooms.map(r => `${r.id} ${r.size[0]}×${r.size[2]} m`).join(', ')}) with ` : ''}${resolved.objects.length} objects${resolved.animals.length ? ` and ${resolved.animals.length} animal(s)` : ''} in the ${brief.theme} style.`,
-    warnings.length ? `Layout warnings:\n- ${warnings.join('\n- ')}` : 'Layout warnings: none.',
-    `Fast checks:\n${checks.map(c => `- ${c.name}: ${c.pass ? 'ok' : 'FAIL'} (${c.detail})`).join('\n')}`,
+    ...(fixes.length ? [`Fixed automatically (scene.json needs no change for these):\n- ${fixes.join('\n- ')}`] : []),
+    ...(warnings.length ? [`Notes:\n- ${warnings.join('\n- ')}`] : []),
+    failed.length
+      ? `Fast checks: ${checks.length - failed.length} of ${checks.length} ok; these FAIL:\n${failed.map(c => `- ${c.name}: ${c.detail}`).join('\n')}`
+      : `Fast checks: all ${checks.length} ok (${checks.map(c => c.name).join(', ')}).`,
   ];
-  return { ok: true, errors: [], warnings, checks, outDir, text: lines.join('\n\n') };
+  return { ok: true, errors: [], warnings: [...fixes.map(f => `fixed: ${f}`), ...warnings], checks, outDir, text: lines.join('\n\n') };
 }
 
 async function copyDir(from: string, to: string) {

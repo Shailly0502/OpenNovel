@@ -4,7 +4,9 @@
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 // Our parametric models arrive as parts (boxes and cylinders, generate.ts); build them, merged per material.
-function buildParts(THREE, parts, style) {
+// Parts marked `tint` take the object's tint (a chair's upholstery, a curtain's fabric), double-sided so thin
+// fabric reads from both sides.
+function buildParts(THREE, parts, style, tint) {
   const groups = new Map();
   for (const p of parts) {
     let g;
@@ -20,13 +22,14 @@ function buildParts(THREE, parts, style) {
       g.translate(p.base[0], p.base[1], p.base[2]);
     }
     g.deleteAttribute('uv');
-    const key = `${p.color}|${p.flag ?? ''}`;
-    if (!groups.has(key)) groups.set(key, { color: p.color, flag: p.flag, geos: [] });
+    const tinted = !!(tint && p.tint);
+    const key = tinted ? 'tint' : `${p.color}|${p.flag ?? ''}`;
+    if (!groups.has(key)) groups.set(key, { color: p.color, flag: p.flag, tinted, geos: [] });
     groups.get(key).geos.push(g.index ? g.toNonIndexed() : g);
   }
   const model = new THREE.Group();
-  for (const { color, flag, geos } of groups.values()) {
-    const mesh = new THREE.Mesh(mergeGeometries(geos, false), style.partMaterial(color, flag));
+  for (const { color, flag, tinted, geos } of groups.values()) {
+    const mesh = new THREE.Mesh(mergeGeometries(geos, false), tinted ? style.tintMaterial(tint, { doubleSided: true }) : style.partMaterial(color, flag));
     if (flag === 'glass') mesh.userData.seeThrough = true;
     model.add(mesh);
   }
@@ -47,8 +50,8 @@ export async function placeProps(THREE, resolved, scene3, load, style) {
     const gltf = gltfs[i];
     let model;
     if (o.parts) {
-      model = buildParts(THREE, o.parts, style);
-      if (o.tint) tintDominant(model, style.tintMaterial(o.tint));
+      model = buildParts(THREE, o.parts, style, o.tint);
+      if (o.tint && !o.parts.some(p => p.tint)) tintDominant(model, style.tintMaterial(o.tint));
     } else if (gltf) {
       model = gltf.scene.clone(true);
       model.scale.set(...o.model.scale);

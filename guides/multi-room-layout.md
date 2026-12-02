@@ -1,65 +1,50 @@
 # Multi-room layout (buildings)
 
-For several connected rooms (a school wing, an office floor), scene.json has a `building` instead of a `room`: the rooms and how they connect. Our floor-plan solver places the rooms so connected rooms share a wall, cuts a doorway where they connect, and keeps outside doors and windows on outer walls. You never place rooms yourself.
+For several connected rooms, scene.json has a `building` instead of a `room`. Our floor plan places the rooms so connected ones share a wall and cuts the doorways; you never place rooms. Save the brief with `space: "building"`. Everything in `get_guide("interior-layout")` about objects, params, lights and hero applies inside each room.
 
-Save the brief with `space: "building"`.
-
-## Example: two classrooms, a corridor and a staircase
+## Example: conference room with a coffee room
 
 ```json
 {
-  "building": {
-    "height": 3.0, "walls": "plain", "floor": "wood",
+  "building": { "height": 3.0, "walls": "plain", "floor": "carpet",
     "rooms": [
-      { "id": "class-a", "type": "classroom", "capacity": 24, "briefRef": "classroom-a", "openings": [ { "wall": "north", "kind": "window", "count": 3 } ] },
-      { "id": "class-b", "type": "classroom", "capacity": 24, "briefRef": "classroom-b", "openings": [ { "wall": "north", "kind": "window", "count": 3 } ] },
-      { "id": "corridor", "type": "corridor", "size": [20, 2.8], "floor": "tile", "briefRef": "corridor",
-        "openings": [ { "wall": "west", "kind": "door" }, { "wall": "south", "kind": "window", "count": 4 } ] },
-      { "id": "stairwell", "type": "stairwell", "floor": "tile" }
+      { "id": "conf", "type": "conference-room", "size": [12, 7], "briefRef": "conference-room",
+        "openings": [ { "wall": "north", "kind": "window", "count": 4, "open": 0.6, "briefRef": "windows" } ] },
+      { "id": "coffee", "type": "kitchen", "size": [8, 6], "floor": "wood", "briefRef": "coffee-room",
+        "openings": [ { "wall": "south", "kind": "door" } ] }
     ],
-    "connections": [
-      { "from": "class-a", "to": "corridor", "via": "door" },
-      { "from": "class-b", "to": "corridor", "via": "door" },
-      { "from": "corridor", "to": "stairwell", "via": "opening" }
-    ]
-  },
+    "connections": [ { "from": "conf", "to": "coffee", "via": "door" } ] },
   "objects": [
-    { "id": "board-a", "room": "class-a", "asset": "blackboard", "against": "east", "briefRef": "blackboards" },
-    { "id": "desk-a", "room": "class-a", "asset": "student-desk", "grid": {}, "facing": "board-a", "briefRef": "desk-sets" },
-    { "id": "lockers", "room": "corridor", "asset": "lockers", "row": "north", "count": 4, "spacing": 0.05, "briefRef": "lockers" },
-    { "id": "stairs", "room": "stairwell", "asset": "staircase", "against": "north", "briefRef": "staircase" }
+    { "id": "table", "room": "conf", "asset": "conference-table", "at": "center", "seats": 12, "briefRef": "table" },
+    { "id": "chair", "room": "conf", "asset": "office-chair", "around": "table", "count": 12, "briefRef": "chairs" },
+    { "id": "tv", "room": "conf", "asset": "wall-screen", "against": "east", "briefRef": "tv" },
+    { "id": "curtains", "room": "conf", "asset": "curtains", "against": "north", "params": { "state": "open" } },
+    { "id": "ctable-1", "room": "coffee", "asset": "conference-table", "seats": 4, "at": "center" },
+    { "id": "ctable-2", "room": "coffee", "asset": "conference-table", "seats": 4, "rightOf": "ctable-1" },
+    { "id": "cchair-a", "room": "coffee", "asset": "chair-modern", "around": "ctable-1", "count": 4 },
+    { "id": "cchair-b", "room": "coffee", "asset": "chair-modern", "around": "ctable-2", "count": 4 },
+    { "id": "counter", "room": "coffee", "asset": "kitchen-counter", "row": "north", "count": 3, "spacing": 0 },
+    { "id": "coffee-machine", "room": "coffee", "asset": "coffee-machine", "on": "counter-2", "briefRef": "coffee-machine" },
+    { "id": "fridge", "room": "coffee", "asset": "fridge", "rightOf": "counter-3" }
   ],
-  "lights": { "preset": "noon", "sources": [ { "kind": "ceiling-panels" } ] },
-  "hero": { "room": "class-a", "from": "cubbies-a", "lookAt": "board-a" }
+  "lights": { "preset": "evening", "sources": [ { "kind": "ceiling-panels" } ] },
+  "hero": { "room": "conf", "along": "table", "lookAt": "tv" }
 }
 ```
 
-## Rooms
+## Rooms and connections
 
-- `id`, and a `type`: `classroom`, `corridor`, `stairwell`, `office`, `meeting-room`, `conference-room`, `hall`, `kitchen`, `library`, `bedroom`, `temple-hall` or `room`.
-- `size: [width, depth]` in metres, or leave it out: the type gives a sensible size, and a classroom's `capacity` sizes it for that many desks (24 → 9 × 9 m, 30 → 9 × 10.5 m). The building's `height` is every room's ceiling (3.0 m for schools and offices).
-- `walls` and `floor` override the building's finishes (corridors and stairwells look right in `tile`).
-- `openings`: only the room's own windows and outside doors. One room needs an outside door: the visitor enters there. Doorways between rooms come from `connections`; don't add them.
-- `briefRef` on a room makes the room itself a brief item ("a corridor", "two classrooms").
-- Up to 12 rooms. A corridor with rooms along it works best: list the corridor's connections and the solver lines the rooms up along its long sides.
+- Each room: `id`, `type` (classroom, corridor, stairwell, office, meeting-room, conference-room, hall, kitchen, library, bedroom, temple-hall, room), and `size: [width, depth]` or none (the type sizes it; a classroom's `capacity` sizes it for that many desks). The building's `height` is every ceiling.
+- `walls` / `floor` override the building's. `briefRef` makes the room itself a brief item.
+- `openings`: only the room's own windows and outside doors. One room needs an outside door (the visitor's way in). Doorways between rooms come from `connections`: `{ "from", "to", "via": "door" }` (1.2 m) or `"opening"` (2 m). Every room must be reachable.
+- Up to 12 rooms. A corridor with rooms along it works best.
 
-## Connections
+## Objects
 
-`{ "from": "class-a", "to": "corridor", "via": "door" }`: a 1.2 m doorway (frame, no door leaf). `"via": "opening"` makes a 2 m opening. Rooms that connect must be able to share at least 1.8 m of wall (2.6 m for an opening), clear of their windows. Every room must be reachable from the others.
+Every object and animal has `room`; relations stay inside it. Free-standing pieces that crowd a room are spaced out by `build_world` itself (it reports what it moved).
 
-## Objects in a building
+- Classrooms: `blackboard` `against` a wall without windows, `student-desk` with `grid: {}` and `facing` the board (fills the room to its `capacity`, aisles and doorways kept clear), the teacher's `desk` `rightOf` the board, `cubbies` against the back wall, a `wall-clock` against the front wall.
+- `staircase` `against` a stairwell wall (no upper floor yet).
+- Brief items in rooms other than `hero.room` are checked from the overview (a top-down cutaway): keep them out from under tall pieces.
 
-Every object and animal has `room`; relations (`against`, `near`, `on`, `around`, `grid`…) work inside its room, with that room's walls.
-
-- `grid: {}` with `facing` (an object such as the blackboard, or a wall) fills the room with desks in rows and columns: as many as the room's `capacity` (or `grid.count`), a 2 m front zone, 0.6 m aisles, and doorways kept clear. `grid.cols`, `grid.aisle` and `grid.rowGap` override the defaults.
-- Put the blackboard on a wall without windows; the teacher's desk `rightOf` (or `leftOf`) the blackboard; cubbies `against` the back wall; a `wall-clock` against the front wall hangs above the board.
-- `staircase` goes `against` a wall of the stairwell (it climbs towards that wall). Visitors can't climb it: there's no upper floor yet.
-
-## Hero and views
-
-- `hero.room` is the room the first view is in (default: the room of `lookAt`). `lookAt` and `from` / `behind` / `along` refer to things in that room.
-- Brief items in other rooms are checked from the building overview: a top-down cutaway with the ceilings hidden, shown as the second orbit view. Keep them away from walls that would hide them seen from above (tall things hug walls fine).
-
-## School pieces
-
-`student-desk` (desk with chair, for `grid`), `blackboard` (wall-mounted, takes size), `whiteboard`, `wall-clock`, `lockers` (takes size: the doors follow the width), `cubbies` (takes size), `staircase` (takes size), `desk` (teacher's desk), `bookcase-books`, `plant-tall`, `office-chair`, `chair-modern`.
+School pieces: student-desk, blackboard, whiteboard, wall-clock, lockers (size), cubbies (size), staircase (size), desk, bookcase-books, plant-tall, office-chair, chair-modern.

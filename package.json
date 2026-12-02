@@ -16,7 +16,8 @@
     "db:migrate": "node db/migrate.ts",
     "key:add": "node apps/mcp/auth.ts",
     "mcp": "node apps/mcp/server.ts",
-    "worker": "node apps/worker/main.ts"
+    "worker": "node apps/worker/main.ts",
+    "test-deploy": "node scripts/test-deploy.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1179.0",
@@ -35,7 +36,9 @@
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
     "fbx2gltf": "^0.9.7-p1",
+    "jpeg-js": "^0.4.4",
     "obj2gltf": "^3.2.0",
+    "pngjs": "^7.0.0",
     "typescript": "~5.9.0"
   }
 }

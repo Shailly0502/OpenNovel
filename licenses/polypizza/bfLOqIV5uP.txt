@@ -1,0 +1,12 @@
+Source:   Poly Pizza (poly.pizza), one model
+Model:    Houseplant
+Author:   Quaternius
+Page:     https://poly.pizza/m/bfLOqIV5uP
+File:     https://static.poly.pizza/1683c0b1-4dd9-4d45-910e-cf3e46f163f5.glb
+Licence:  CC0 1.0 (public domain dedication)
+Checked:  2026-12-02
+
+Evidence: the model page states the licence as "Public Domain (CC0)". Text on the page, as fetched:
+  "28k Like List Download Quaternius Low Poly Nature #Leaf #Plant Oct 3, 2021 • FBX /GLTF format • Public Domain (CC0)"
+
+Models marked CC-BY on Poly Pizza are never used.

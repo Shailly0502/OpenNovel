@@ -6,6 +6,11 @@
 //     - Quaternius animal packs (OpenGameArt; FBX converted with fbx2gltf)
 //     - Quaternius Furniture Pack (OpenGameArt; OBJ only, coloured from palettes/quaternius.json, converted with obj2gltf)
 //     - Kenney Furniture Kit (zip downloaded by hand into vendor-downloads/; skipped with a message if missing)
+//     - Shapespark (GitHub) and Poly Pizza (single CC0 models), downloaded into .cache/
+//     - KayKit Furniture Bits / Restaurant Bits (zips downloaded by hand into vendor-downloads/; skipped if missing)
+//     Textured models (Shapespark, Poly Pizza, KayKit) are baked to flat colours per part by flatten.ts, so the
+//     runtime's palette-by-material step can recolour them like everything else.
+//     Every source needs its CC0 evidence in licenses/<source>/<pack>.txt; without it the pull fails.
 //     - fireplace / paper-sheet / mantel-clock from generate.ts when no pack has one
 //     - our parametric models (generate.ts PARAMETRIC): catalogue entries only, built per scene by the compiler
 //  3. Every model is checked: it has materials and colours (inspect.ts), and it's normalised to real size with
@@ -19,9 +24,11 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { NodeIO, Logger } from '@gltf-transform/core';
+import type { Document as GltfDocument } from '@gltf-transform/core';
+import { flatten } from './flatten.ts';
 import { inspectGlb, assertColours, restPoints } from './inspect.ts';
 import type { InspectReport } from './inspect.ts';
-import { generate, GENERATORS, srgbToLinear, PARAMETRIC, buildParametric } from './generate.ts';
+import { generate, GENERATORS, srgbToLinear, PARAMETRIC, buildParametric, describeParams } from './generate.ts';
 import { r2ConfigFromEnv, createR2 } from '../storage/r2.ts';
 import type { Catalog, CatalogAsset, CatalogAnimal, Category } from './search.ts';
 import type { Theme } from '../schema/brief.ts';
@@ -36,19 +43,55 @@ const MIRROR_PREFIX = 'assets/v1/';
 
 // ---------- sources ----------
 
+// Licence rule (docs/ARCHITECTURE.md): every source has its CC0 evidence in licenses/<source>/<pack>.txt, and a
+// source without it is refused. `evidence` is that file, relative to licenses/.
+const LICENSES = join(REPO, 'licenses');
+
 const QUATERNIUS = {
   id: 'quaternius-furniture',
   author: 'Quaternius',
   url: 'https://opengameart.org/content/furniture-low-poly',
   zip: 'https://opengameart.org/sites/default/files/Furniture%20Pack%20by%20%40Quaternius.zip',
+  evidence: 'quaternius/furniture-pack.txt',
 };
 
+const DOWNLOADS = join(REPO, 'vendor-downloads');
 const KENNEY = {
   id: 'kenney-furniture-kit',
   author: 'Kenney',
   url: 'https://kenney.nl/assets/furniture-kit',
-  dir: join(REPO, 'vendor-downloads'),
+  dir: DOWNLOADS,
+  evidence: 'kenney/furniture-kit.txt',
 };
+
+// Shapespark's free assets on GitHub (git-lfs, so fetched from GitHub's media host). Textured: baked by flatten.ts.
+const SHAPESPARK = {
+  id: 'shapespark-assets',
+  author: 'Shapespark',
+  url: 'https://github.com/shapespark/shapespark-assets',
+  media: 'https://media.githubusercontent.com/media/shapespark/shapespark-assets/main/',
+  packs: { plants: 'shapespark-interior-plants-kit/shapespark_interior-plants_kit.glb', textiles: 'shapespark-textiles-set/shapespark_textiles-set.glb' },
+  evidence: 'shapespark/shapespark-assets.txt',
+};
+
+// Poly Pizza: single models, each checked CC0 on its page (CC-BY ones are never used); evidence per model.
+const POLYPIZZA: Record<string, { title: string; author: string }> = {
+  VtJh4Irl4w: { title: 'Houseplant', author: 'Quaternius' },
+  bfLOqIV5uP: { title: 'Houseplant', author: 'Quaternius' },
+  IBLX2Jz90O: { title: 'Houseplant', author: 'Quaternius' },
+  XggUrd5f03: { title: 'Kettle', author: 'MilkAndBanana' },
+  fis2ugeLbn: { title: 'Mug', author: 'Kenney' },
+  '77K2TCL5Lz': { title: 'Printer', author: 'CreativeTrio' },
+};
+// the file URL is read from the model's evidence file ("File: …"), so the URL and the licence check stay together
+const polyFile = (id: string) => /^File:\s+(\S+)/m.exec(readFileSync(join(LICENSES, 'polypizza', `${id}.txt`), 'utf8'))?.[1];
+
+// KayKit packs (itch.io, downloaded by hand into vendor-downloads/). One gradient atlas per pack: flatten.ts
+// bakes it per triangle so each part keeps its colour.
+const KAYKIT = {
+  furniture: { id: 'kaykit-furniture-bits', author: 'Kay Lousberg', url: 'https://kaylousberg.itch.io/furniture-bits', match: /furniture.?bits/i, evidence: 'kaykit/furniture-bits.txt' },
+  restaurant: { id: 'kaykit-restaurant-bits', author: 'Kay Lousberg', url: 'https://kaylousberg.itch.io/restaurant-bits', match: /restaurant.?bits/i, evidence: 'kaykit/restaurant-bits.txt' },
+} as const;
 
 const PROCEDURAL = { id: 'opennovel-generated', author: 'OpenNovel', url: 'packages/assets/generate.ts' };
 
@@ -61,15 +104,15 @@ const ANIMAL_PALETTE = (JSON.parse(readFileSync(join(HERE, 'palettes', 'quaterni
 const ANIMAL_PACKS = {
   farm: {
     id: 'quaternius-farm-animals', author: 'Quaternius', url: 'https://opengameart.org/content/lowpoly-animated-farm-animal-pack',
-    zip: 'https://opengameart.org/sites/default/files/Farm%20Animals%20by%20%40Quaternius.zip', licenceFile: true,
+    zip: 'https://opengameart.org/sites/default/files/Farm%20Animals%20by%20%40Quaternius.zip', licenceFile: true, evidence: 'quaternius/farm-animals.txt',
   },
   vol2: {
     id: 'quaternius-animal-pack-vol2', author: 'Quaternius', url: 'https://opengameart.org/content/animated-animales-low-poly',
-    zip: 'https://opengameart.org/sites/default/files/Animal%20Pack%20Vol.2%20by%20%40Quaternius.zip', licenceFile: false,
+    zip: 'https://opengameart.org/sites/default/files/Animal%20Pack%20Vol.2%20by%20%40Quaternius.zip', licenceFile: false, evidence: 'quaternius/animal-pack-vol2.txt',
   },
   pack: {
     id: 'quaternius-animals-pack', author: 'Quaternius', url: 'https://opengameart.org/content/5-low-poly-animals',
-    zip: 'https://opengameart.org/sites/default/files/Animals%20Pack%20by%20Quaternius.zip', licenceFile: false,
+    zip: 'https://opengameart.org/sites/default/files/Animals%20Pack%20by%20Quaternius.zip', licenceFile: false, evidence: 'quaternius/animals-pack.txt',
   },
 } as const;
 
@@ -98,8 +141,10 @@ const ANIMALS: AnimalPick[] = [
 type Front = '+z' | '-z' | '+x' | '-x';
 interface Pick {
   name: string;
-  source: 'quaternius' | 'kenney' | 'procedural';
-  file: string;                 // file in the source pack (or generator name)
+  source: 'quaternius' | 'kenney' | 'procedural' | 'shapespark' | 'polypizza' | 'kaykit';
+  file: string;                 // file in the pack, node name (shapespark), model id (polypizza), name pattern (kaykit), or generator
+  pack?: keyof typeof SHAPESPARK.packs | keyof typeof KAYKIT;
+  mount?: number;               // wall-mounted: height of its bottom edge (an upper kitchen cabinet)
   category: Category;
   aliases: string[];
   height?: number;
@@ -109,6 +154,7 @@ interface Pick {
   themes?: Theme[];             // default ['generic']
   solid?: boolean;              // default true
   surface?: boolean;            // other things can stand `on` it
+  top?: number;                 // where things on it rest (metres), when the measured centre isn't it (a sink's basin)
 }
 
 const PICKS: Pick[] = [
@@ -164,6 +210,35 @@ const PICKS: Pick[] = [
   { name: 'laptop', source: 'kenney', file: 'laptop', category: 'decor', width: 0.34, aliases: ['notebook computer', 'computer'], tags: ['clutter', 'office'], solid: false, themes: ['modern-office', 'school'] },
   { name: 'monitor', source: 'kenney', file: 'computerScreen', category: 'decor', height: 0.45, aliases: ['computer screen', 'display', 'desktop monitor'], tags: ['clutter', 'office'], solid: false, themes: ['modern-office', 'school'] },
   { name: 'trash-can', source: 'kenney', file: 'trashcan', category: 'decor', height: 0.4, aliases: ['bin', 'waste basket', 'wastepaper bin'], tags: ['clutter'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  // Kenney kitchen pieces: a coffee point or office kitchen (the coffee machine faces -x in the kit)
+  { name: 'coffee-machine', source: 'kenney', file: 'kitchenCoffeeMachine', category: 'decor', height: 0.4, front: '-x', aliases: ['espresso machine', 'coffee maker', 'coffee station'], tags: ['clutter', 'kitchen', 'appliance', 'coffee'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'kitchen-counter', source: 'kenney', file: 'kitchenCabinet', category: 'storage', height: 0.92, aliases: ['counter', 'base cabinet', 'kitchen cabinet', 'coffee counter', 'worktop'], tags: ['storage', 'kitchen', 'counter'], surface: true, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'kitchen-counter-drawers', source: 'kenney', file: 'kitchenCabinetDrawer', category: 'storage', height: 0.92, aliases: ['counter with drawers', 'drawer unit', 'kitchen drawers'], tags: ['storage', 'kitchen', 'counter', 'drawers'], surface: true, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'kitchen-sink', source: 'kenney', file: 'kitchenSink', category: 'storage', height: 0.92, top: 0.859, aliases: ['sink', 'sink unit', 'kitchen sink'], tags: ['storage', 'kitchen', 'counter', 'sink'], surface: true, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'bar-counter', source: 'kenney', file: 'kitchenBar', category: 'table', height: 1.05, aliases: ['breakfast bar', 'high counter', 'bar', 'standing counter'], tags: ['table', 'kitchen', 'counter', 'high'], surface: true, themes: ['modern-office', 'generic'] },
+  { name: 'fridge', source: 'kenney', file: 'kitchenFridgeLarge', category: 'storage', height: 1.85, aliases: ['refrigerator', 'fridge freezer', 'american fridge'], tags: ['storage', 'kitchen', 'appliance', 'tall'], themes: ['modern-office', 'school', 'generic'] },
+  { name: 'microwave', source: 'kenney', file: 'kitchenMicrowave', category: 'decor', height: 0.3, aliases: ['microwave oven'], tags: ['clutter', 'kitchen', 'appliance'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'toaster', source: 'kenney', file: 'toaster', category: 'decor', height: 0.2, aliases: ['bread toaster'], tags: ['clutter', 'kitchen', 'appliance'], solid: false, themes: ['modern-office', 'generic'] },
+  { name: 'bar-stool', source: 'kenney', file: 'stoolBar', category: 'seating', height: 0.75, aliases: ['high stool', 'counter stool', 'kitchen stool'], tags: ['seat', 'high'], themes: ['modern-office', 'generic'] },
+  { name: 'wall-cabinet', source: 'kenney', file: 'kitchenCabinetUpper', category: 'storage', height: 0.7, mount: 1.45, aliases: ['upper cabinet', 'wall cupboard', 'kitchen wall unit'], tags: ['storage', 'kitchen', 'wall-mounted'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+
+  // Poly Pizza (CC0 models, one by one; evidence in licenses/polypizza/<id>.txt)
+  { name: 'plant-snake', source: 'polypizza', file: 'VtJh4Irl4w', category: 'decor', height: 0.95, aliases: ['snake plant', 'sansevieria', 'office plant', 'potted plant'], tags: ['plant'], themes: ['modern-office', 'school', 'generic'] },
+  { name: 'plant-leafy', source: 'polypizza', file: 'bfLOqIV5uP', category: 'decor', height: 0.85, aliases: ['leafy plant', 'house plant', 'fatsia', 'potted plant'], tags: ['plant'], themes: ['modern-office', 'school', 'generic'] },
+  { name: 'plant-fern', source: 'polypizza', file: 'IBLX2Jz90O', category: 'decor', height: 0.5, aliases: ['fern', 'low plant', 'floor plant'], tags: ['plant'], themes: ['modern-office', 'school', 'generic', 'nature'] },
+  { name: 'kettle', source: 'polypizza', file: 'XggUrd5f03', category: 'decor', height: 0.22, aliases: ['tea kettle', 'electric kettle'], tags: ['clutter', 'kitchen', 'appliance'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'mug', source: 'polypizza', file: 'fis2ugeLbn', category: 'decor', height: 0.1, aliases: ['coffee mug', 'cup', 'coffee cup', 'tea cup'], tags: ['clutter', 'kitchen'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'printer', source: 'polypizza', file: '77K2TCL5Lz', category: 'decor', height: 0.32, aliases: ['office printer', 'laser printer', 'copier'], tags: ['clutter', 'office', 'appliance'], solid: false, themes: ['modern-office', 'school'] },
+
+  // Shapespark (CC0, GitHub): the climbing pothos from the interior plants kit
+  { name: 'plant-pothos', source: 'shapespark', pack: 'plants', file: 'Epipremium.001', category: 'decor', height: 1.4, aliases: ['pothos', 'climbing plant', 'tall plant', 'moss pole plant'], tags: ['plant', 'tall'], themes: ['modern-office', 'school', 'generic'] },
+  // KayKit Furniture Bits / Restaurant Bits (zips by hand in vendor-downloads/; `file` is a pattern on the model's
+  // file name). Picked by eye 2026-12-02: most of both packs are chunky, chibi-proportioned (puffy sofas, stubby
+  // chairs, counters twice real depth) and fail the toy-like rule, so only these are offered.
+  { name: 'picture-frame', source: 'kaykit', pack: 'furniture', file: '^pictureframe_large_A$', category: 'decor', height: 0.8, mount: 1.25, aliases: ['picture', 'painting', 'framed print', 'wall art', 'artwork'], tags: ['decor', 'wall-mounted', 'art'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'picture-frame-small', source: 'kaykit', pack: 'furniture', file: '^pictureframe_medium$', category: 'decor', height: 0.55, mount: 1.4, aliases: ['small picture', 'photo frame', 'small painting'], tags: ['decor', 'wall-mounted', 'art'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'wall-shelf-books', source: 'kaykit', pack: 'furniture', file: '^shelf_B_large_decorated$', category: 'storage', height: 0.5, mount: 1.3, aliases: ['wall shelf', 'floating shelf', 'book shelf on the wall'], tags: ['storage', 'wall-mounted', 'books'], solid: false, themes: ['modern-office', 'school', 'generic'] },
+  { name: 'cafe-table', source: 'kaykit', pack: 'restaurant', file: '^table_round_A_small$', category: 'table', height: 0.75, width: 0.75, aliases: ['bistro table', 'round cafe table', 'small round table', 'coffee shop table'], tags: ['table', 'round', 'cafe'], surface: true, themes: ['modern-office', 'generic'] },
 
   // Generated when neither pack has one
   { name: 'fireplace', source: 'procedural', file: 'fireplace', category: 'fireplace', aliases: ['hearth', 'chimneypiece', 'grate', 'mantelpiece'], tags: ['fireplace', 'hearth', 'mantel'], surface: true },
@@ -254,6 +329,8 @@ async function kenneyFiles(): Promise<Map<string, () => Promise<Uint8Array>> | n
     return null;
   }
   const zip = await JSZip.loadAsync(await readFile(join(KENNEY.dir, zips[0])));
+  const lic = Object.values(zip.files).find(f => /License\.txt$/i.test(f.name));
+  if (!lic || !/CC0|Creative Commons Zero/i.test(await lic.async('string'))) throw new Error(`${zips[0]}: no CC0 License.txt inside; is it the Furniture Kit zip from kenney.nl?`);
   const files = new Map<string, () => Promise<Uint8Array>>();
   for (const [path, entry] of Object.entries(zip.files)) {
     const m = /([^/]+)\.glb$/i.exec(path);
@@ -262,6 +339,86 @@ async function kenneyFiles(): Promise<Map<string, () => Promise<Uint8Array>> | n
   if (files.size === 0) throw new Error(`${zips[0]} has no .glb files; is it the Furniture Kit zip from kenney.nl?`);
   console.log(`  Kenney: ${zips[0]} (${files.size} GLB models)`);
   return files;
+}
+
+// ---------- licence evidence ----------
+
+// licenses/<rel> must exist, or the source is refused (a failure, so the pull fails).
+function evidence(rel: string, what: string, failures: string[]): string {
+  if (!existsSync(join(LICENSES, rel))) failures.push(`${what}: no licence evidence at licenses/${rel}; assets:pull refuses it`);
+  return `licenses/${rel}`;
+}
+
+// ---------- textured packs, baked to flat colours (flatten.ts) ----------
+
+const quietIO = () => new NodeIO().setLogger(new Logger(Logger.Verbosity.ERROR));
+
+// Shapespark: one GLB per pack (many models); a pick is one node of it, its photo textures baked to mean colours.
+const shapesparkDocs = new Map<string, GltfDocument>();
+async function shapesparkModel(pack: keyof typeof SHAPESPARK.packs, node: string, name: string): Promise<{ bytes: Uint8Array; notes: string[] }> {
+  const rel = SHAPESPARK.packs[pack];
+  let doc = shapesparkDocs.get(pack);
+  if (!doc) {
+    doc = await quietIO().readBinary(await download(SHAPESPARK.media + rel, join(CACHE, 'shapespark', rel.split('/').pop()!)));
+    shapesparkDocs.set(pack, doc);
+  }
+  const r = await flatten(doc, { mode: 'mean', only: node, name });
+  return { bytes: r.bytes, notes: r.notes };
+}
+
+// Poly Pizza: one GLB per model, its colour map (if any) baked per triangle.
+async function polyModel(id: string, name: string): Promise<{ bytes: Uint8Array; notes: string[] }> {
+  const url = polyFile(id);
+  if (!url) throw new Error(`${name}: licenses/polypizza/${id}.txt has no "File:" line`);
+  const r = await flatten(await quietIO().readBinary(await download(url, join(CACHE, 'polypizza', `${id}.glb`))), { mode: 'atlas', name });
+  return { bytes: r.bytes, notes: r.notes };
+}
+
+// KayKit: the hand-downloaded zips; models are .glb or .gltf (+ .bin + the atlas texture) inside. Prints every
+// model it finds, so picks can be made by name.
+type KayPack = keyof typeof KAYKIT;
+async function kaykitPacks(): Promise<Map<KayPack, { zip: JSZip; models: Map<string, string> }>> {
+  const out = new Map<KayPack, { zip: JSZip; models: Map<string, string> }>();
+  const zips = existsSync(DOWNLOADS) ? (await readdir(DOWNLOADS)).filter(f => f.toLowerCase().endsWith('.zip')) : [];
+  for (const [key, pack] of Object.entries(KAYKIT) as [KayPack, (typeof KAYKIT)[KayPack]][]) {
+    const file = zips.find(f => pack.match.test(f));
+    if (!file) { console.warn(`  ! KayKit ${key} bits not found: download it from ${pack.url} (CC0) into vendor-downloads/ (a .zip with "${key}" and "bits" in its name). Skipping.`); continue; }
+    const zip = await JSZip.loadAsync(await readFile(join(DOWNLOADS, file)));
+    const models = new Map<string, string>();
+    // prefer .glb, then .gltf; one entry per model name
+    for (const ext of ['glb', 'gltf']) for (const path of Object.keys(zip.files)) {
+      const m = new RegExp(`([^/]+)\\.${ext}$`, 'i').exec(path);
+      if (m && !models.has(m[1])) models.set(m[1], path);
+    }
+    console.log(`  KayKit ${key}: ${file} (${models.size} models): ${[...models.keys()].sort().join(', ')}`);
+    out.set(key, { zip, models });
+  }
+  return out;
+}
+
+async function kaykitModel(packs: Awaited<ReturnType<typeof kaykitPacks>>, pack: KayPack, pattern: string, name: string): Promise<{ bytes: Uint8Array; notes: string[]; file: string } | null> {
+  const p = packs.get(pack);
+  if (!p) return null;
+  const re = new RegExp(pattern, 'i');
+  const hit = [...p.models.entries()].find(([n]) => re.test(n));
+  if (!hit) return null;
+  const [model, path] = hit;
+  const entry = p.zip.file(path)!;
+  let doc: GltfDocument;
+  if (path.toLowerCase().endsWith('.glb')) doc = await quietIO().readBinary(await entry.async('uint8array'));
+  else {
+    const json = JSON.parse(await entry.async('string'));
+    const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+    const resources: Record<string, Uint8Array<ArrayBuffer>> = {};
+    for (const uri of [...(json.buffers ?? []), ...(json.images ?? [])].map((x: { uri?: string }) => x.uri).filter((u?: string): u is string => !!u && !u.startsWith('data:'))) {
+      const f = p.zip.file(dir + decodeURIComponent(uri)) ?? Object.values(p.zip.files).find(x => x.name.endsWith('/' + decodeURIComponent(uri).split('/').pop()));
+      if (!f) throw new Error(`${name}: ${path} needs ${uri}, which isn't in the zip`);
+      resources[uri] = new Uint8Array(await f.async('uint8array'));
+    }
+    doc = await quietIO().readJSON({ json, resources });
+  }
+  const r = await flatten(doc, { mode: 'atlas', name });
+  return { bytes: r.bytes, notes: r.notes, file: model };
 }
 
 // ---------- animals: convert, colour, measure ----------
@@ -333,7 +490,7 @@ async function animalBodies(failures: string[], gate: (label: string, bytes: Uin
     if (size.some(d => d > 4 || d < 0.03)) failures.push(`${pick.name}: implausible size ${size.join(' × ')} m`);
     bodies.push({
       name: pick.name, category: 'animal', file: out, source: pack.id, sourceFile: `${pick.file}.fbx`, sourceUrl: pack.url, author: pack.author,
-      licence: 'CC0-1.0', licenceEvidence: pack.licenceFile ? 'License.txt in the zip' : 'CC0 declared on the OpenGameArt page; no licence file in the zip',
+      licence: 'CC0-1.0', licenceEvidence: evidence(pack.evidence, pick.name, failures),
       aliases: pick.aliases,
       clips: report.animations.map(a => a.name),
       meshes: report.meshes.map(m => m.name),
@@ -349,7 +506,7 @@ async function animalBodies(failures: string[], gate: (label: string, bytes: Uin
 
 const FRONT_ROT: Record<Front, number> = { '+z': 0, '-z': Math.PI, '+x': -Math.PI / 2, '-x': Math.PI / 2 };
 // Measured from where each pack puts chair backs and bed heads: Quaternius models face +x, Kenney and ours +z.
-const SOURCE_FRONT: Record<Pick['source'], Front> = { quaternius: '+x', kenney: '+z', procedural: '+z' };
+const SOURCE_FRONT: Record<Pick['source'], Front> = { quaternius: '+x', kenney: '+z', procedural: '+z', shapespark: '+z', polypizza: '+z', kaykit: '+z' };
 
 function normalise(pick: Pick, report: InspectReport) {
   const b = report.bounds;
@@ -373,6 +530,37 @@ function normalise(pick: Pick, report: InspectReport) {
     offset: [r4(-rx * h), r4(-b.min[1] * v), r4(-rz * h)] as [number, number, number],
     size: [r4(rawW * h), r4(b.size[1] * v), r4(rawD * h)] as [number, number, number],
   };
+}
+
+// Where things placed `on` a surface rest: the highest upward-facing triangle under the middle of the
+// footprint (a ray straight down), in normalised metres. Lower than the model's top when it has a raised back or
+// rim (a kitchen counter's splash-back, a bookcase's cornice).
+async function restHeight(bytes: Uint8Array, report: InspectReport, n: ReturnType<typeof normalise>): Promise<number> {
+  const b = report.bounds!;
+  const cx = (b.min[0] + b.max[0]) / 2, cz = (b.min[2] + b.max[2]) / 2;
+  const doc = await quietIO().readBinary(bytes);
+  let best = -Infinity;
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    const m = node.getWorldMatrix();
+    for (const p of mesh.listPrimitives()) {
+      const P = p.getAttribute('POSITION');
+      if (!P) continue;
+      const idx = p.getIndices(), v = [0, 0, 0];
+      const pt = (i: number) => { P.getElement(i, v); return [m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14]]; };
+      const count = idx ? idx.getCount() / 3 : P.getCount() / 3;
+      for (let t = 0; t < count; t++) {
+        const [A, B, C] = [0, 1, 2].map(k => pt(idx ? idx.getScalar(t * 3 + k) : t * 3 + k));
+        const d = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]);
+        if (Math.abs(d) < 1e-12) continue;
+        const l1 = ((B[2] - C[2]) * (cx - C[0]) + (C[0] - B[0]) * (cz - C[2])) / d, l2 = ((C[2] - A[2]) * (cx - C[0]) + (A[0] - C[0]) * (cz - C[2])) / d;
+        if (l1 < 0 || l2 < 0 || l1 + l2 > 1) continue;
+        best = Math.max(best, l1 * A[1] + l2 * B[1] + (1 - l1 - l2) * C[1]);
+      }
+    }
+  }
+  return best === -Infinity ? n.size[1] : +((best - b.min[1]) * n.scale[1]).toFixed(3);
 }
 
 // Real-size check: the normalised model must match its target size and sit with its base centre on the
@@ -442,6 +630,9 @@ async function fromSources(): Promise<Catalog> {
   const quat = await quaterniusFiles();
   console.log('Kenney Furniture Kit');
   const kenney = await kenneyFiles();
+  console.log('KayKit packs');
+  const kaykit = await kaykitPacks();
+  console.log('Shapespark and Poly Pizza (downloaded once into .cache/)');
 
   // Use a real pack model for "generated" items when one exists.
   const realFor = (name: string): { source: 'quaternius' | 'kenney'; file: string } | null => {
@@ -464,21 +655,43 @@ async function fromSources(): Promise<Catalog> {
     }
 
     let bytes: Uint8Array;
-    let sourceUrl: string, author: string, sourceId: string;
+    let sourceUrl: string, author: string, sourceId: string, licenceEvidence: string, sourceFile = pick.file;
     if (pick.source === 'quaternius') {
       const get = quat.get(pick.file);
       if (!get) { failures.push(`${pick.name}: Quaternius has no ${pick.file}.obj`); continue; }
       bytes = await get();
       ({ url: sourceUrl, author, id: sourceId } = QUATERNIUS);
+      licenceEvidence = evidence(QUATERNIUS.evidence, pick.name, failures);
     } else if (pick.source === 'kenney') {
       if (!kenney) continue;
       const get = kenney.get(pick.file);
       if (!get) { notes.push(`${pick.name}: Kenney kit has no ${pick.file}.glb (skipped; pick another file in PICKS)`); continue; }
       bytes = await get();
       ({ url: sourceUrl, author, id: sourceId } = KENNEY);
+      licenceEvidence = evidence(KENNEY.evidence, pick.name, failures);
+    } else if (pick.source === 'shapespark') {
+      licenceEvidence = evidence(SHAPESPARK.evidence, pick.name, failures);
+      const r = await shapesparkModel(pick.pack as keyof typeof SHAPESPARK.packs, pick.file, pick.name);
+      bytes = r.bytes; notes.push(...r.notes);
+      ({ url: sourceUrl, author, id: sourceId } = SHAPESPARK);
+      sourceFile = `${SHAPESPARK.packs[pick.pack as keyof typeof SHAPESPARK.packs]}#${pick.file}`;
+    } else if (pick.source === 'polypizza') {
+      licenceEvidence = evidence(`polypizza/${pick.file}.txt`, pick.name, failures);
+      if (!existsSync(join(LICENSES, 'polypizza', `${pick.file}.txt`))) continue;
+      const r = await polyModel(pick.file, pick.name);
+      bytes = r.bytes; notes.push(...r.notes);
+      sourceUrl = `https://poly.pizza/m/${pick.file}`; author = POLYPIZZA[pick.file]?.author ?? 'unknown'; sourceId = `polypizza-${pick.file}`;
+    } else if (pick.source === 'kaykit') {
+      const pack = KAYKIT[pick.pack as KayPack];
+      licenceEvidence = evidence(pack.evidence, pick.name, failures);
+      const r = await kaykitModel(kaykit, pick.pack as KayPack, pick.file, pick.name);
+      if (!r) { notes.push(`${pick.name}: no KayKit ${pick.pack} model matches /${pick.file}/ (skipped)`); continue; }
+      bytes = r.bytes; notes.push(...r.notes); sourceFile = r.file;
+      ({ url: sourceUrl, author, id: sourceId } = pack);
     } else {
       bytes = await generate(pick.file);
       ({ url: sourceUrl, author, id: sourceId } = PROCEDURAL);
+      licenceEvidence = 'generated by packages/assets/generate.ts (ours, CC0)';
     }
 
     const report = await gate(pick.name, bytes);
@@ -487,6 +700,8 @@ async function fromSources(): Promise<Catalog> {
     const n = normalise(pick, report);
     const sizeProblems = realSizeProblems(pick, report, n);
     if (sizeProblems.length) failures.push(`${pick.name}: ${sizeProblems.join('; ')}`);
+    const rest = pick.surface ? pick.top ?? await restHeight(bytes, report, n) : undefined;
+    const surfaceHeight = rest !== undefined && n.size[1] - rest > 0.015 ? rest : undefined;
     // anchors are authored in raw model space; store them in the normalised frame layout uses
     const rawAnchors = pick.source === 'procedural' ? GENERATORS[pick.file].anchors : undefined;
     const anchors = rawAnchors && Object.fromEntries(Object.entries(rawAnchors).map(([k, [ax, ay, az]]) => {
@@ -501,19 +716,21 @@ async function fromSources(): Promise<Catalog> {
       aliases: pick.aliases,
       file,
       source: sourceId,
-      sourceFile: pick.source === 'procedural' ? `generated:${pick.file}` : pick.file,
+      sourceFile: pick.source === 'procedural' ? `generated:${pick.file}` : sourceFile,
       sourceUrl,
       author,
       licence: 'CC0-1.0',
-      licenceEvidence: pick.source === 'procedural' ? 'generated by packages/assets/generate.ts (ours, CC0)' : pick.source === 'kenney' ? 'License.txt in the Kenney zip' : 'CC0 declared on the OpenGameArt page',
+      licenceEvidence,
       tags: pick.tags,
       solid: pick.solid ?? true,
       surface: pick.surface ?? false,
+      ...(surfaceHeight !== undefined ? { surfaceHeight } : {}),
       triangles: report.triangleCount,
       materials: report.materials.colours.map(c => c.name),
       model: { scale: n.scale, rotationY: n.rotationY, offset: n.offset },
       size: n.size,
       ...(anchors ? { anchors } : {}),
+      ...(pick.mount !== undefined ? { mount: pick.mount } : {}),
     });
   }
 
@@ -526,8 +743,11 @@ async function fromSources(): Promise<Catalog> {
       licence: 'CC0-1.0', licenceEvidence: 'generated by packages/assets/generate.ts (ours, CC0)',
       tags: def.tags, solid: def.solid, surface: def.surface, triangles: g.parts.length * 12, materials: [],
       model: { scale: [1, 1, 1], rotationY: 0, offset: [0, 0, 0] }, size: g.size,
-      generator: name, params: Object.keys(def.params) as ('seats' | 'size')[],
+      generator: name,
+      params: [...(def.params.seats ? ['seats'] : []), ...(def.params.size ? ['size'] : []), ...Object.keys(def.params.named ?? {})],
+      ...(def.params.named ? { paramInfo: describeParams(def.params) } : {}),
       ...(def.mount !== undefined ? { mount: def.mount } : {}),
+      ...(def.wallPiece ? { wallPiece: def.wallPiece } : {}),
     });
   }
 

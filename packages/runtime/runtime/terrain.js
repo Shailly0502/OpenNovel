@@ -73,6 +73,28 @@ function windowTexture() {
   return tex;
 }
 
+// After dark: a 4 × 4 block of facade tiles, about half of them lit warm (seeded), as a colour map and a matching
+// glow map, so the city outside reads as evening or night without any light sources.
+function litWindowTextures(share) {
+  const rand = rng(77);
+  const make = lit => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = lit ? '#000000' : '#8a8f98'; g.fillRect(0, 0, 256, 256);
+    return { c, g };
+  };
+  const base = make(false), glow = make(true);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) {
+    const on = rand() < share, warm = rand() < 0.75 ? '#ffd49a' : '#f3efe2';
+    base.g.fillStyle = on ? warm : '#3b4552';
+    base.g.fillRect(i * 64 + 6, k * 64 + 10, 52, 34);
+    if (on) { glow.g.fillStyle = warm; glow.g.fillRect(i * 64 + 6, k * 64 + 10, 52, 34); }
+  }
+  const tex = c => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  return { map: tex(base.c), emissiveMap: tex(glow.c) };
+}
+
 const isCity = outside => /city|skyline|downtown|urban|town|street/i.test(outside ?? '');
 const isSchoolyard = outside => /school|yard|playground|playing field/i.test(outside ?? '');
 
@@ -108,9 +130,12 @@ export function createBackdrop(resolved, sky, scene3) {
   group.add(ground);
 
   if (city) {
-    // two rings of towers around the room, seeded; colours from pale stone to blue-grey glass
+    // two rings of towers around the room, seeded; colours from pale stone to blue-grey glass. After dark (evening,
+    // night) the towers are dusky and about half their windows glow warm.
+    const dark = { evening: { tone: 0.62, lit: 0.38 }, night: { tone: 0.32, lit: 0.4 } }[resolved.lights?.preset];
     const rand = rng(1234);
-    const tones = ['#c9ccd0', '#b7bec6', '#a4adb8', '#d6d2c9', '#9aa4b1', '#c3c7c2'].map(h => new THREE.Color(h));
+    const tones = ['#c9ccd0', '#b7bec6', '#a4adb8', '#d6d2c9', '#9aa4b1', '#c3c7c2'].map(h => new THREE.Color(h).multiplyScalar(dark?.tone ?? 1));
+    const tile = dark ? 4 : 1;                                   // the lit texture holds 4 × 4 windows
     const geos = [];
     const clear = Math.hypot(box.w, box.d) / 2 + 14;          // nothing closer than this to the building
     // near ring: mostly lower than the window, so the view goes over it; far ring: the skyline proper
@@ -126,7 +151,7 @@ export function createBackdrop(resolved, sky, scene3) {
           const face = Math.floor(i / 6);                     // +x, -x, +y, -y, +z, -z
           const across = face < 2 ? d : w;
           if (face === 2 || face === 3) uv.setXY(i, 0.02, 0.02);
-          else uv.setXY(i, (uv.getX(i) * across) / 4, (uv.getY(i) * h) / 3.5);
+          else uv.setXY(i, (uv.getX(i) * across) / 4 / tile + (dark ? a * 0.37 : 0), (uv.getY(i) * h) / 3.5 / tile);
         }
         g.rotateY(rad + (rand() - 0.5) * 0.3);
         g.translate(Math.sin(rad) * r, groundY + h / 2, Math.cos(rad) * r);
@@ -141,7 +166,11 @@ export function createBackdrop(resolved, sky, scene3) {
         geos.push(g);
       }
     }
-    const towers = new THREE.Mesh(mergeGeometries(geos, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, map: windowTexture() }));
+    const lit = dark ? litWindowTextures(dark.lit) : null;
+    const towers = new THREE.Mesh(mergeGeometries(geos, false), new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.85, map: lit ? lit.map : windowTexture(),
+      ...(lit ? { emissive: '#ffffff', emissiveMap: lit.emissiveMap, emissiveIntensity: 0.7 } : {}),
+    }));
     towers.name = 'backdrop-city';
     towers.userData.backdrop = true;
     group.add(towers);

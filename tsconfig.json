@@ -20,7 +20,8 @@
   "include": [
     "apps/**/*.ts",
     "packages/**/*.ts",
-    "db/**/*.ts"
+    "db/**/*.ts",
+    "scripts/**/*.ts"
   ],
   "exclude": [
     "node_modules",

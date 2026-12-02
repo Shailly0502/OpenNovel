@@ -13,10 +13,12 @@
 // ---------------- parts ----------------
 
 export type V3 = [number, number, number];
-export type PartFlag = 'glass' | 'glow';
+export type PartFlag = 'glass' | 'glow' | 'screen';   // screen: a display that's on (a soft glow, never near-black)
 export type Part =
-  | { kind: 'box'; min: V3; max: V3; color: string; rotY?: number; flag?: PartFlag }        // rotY turns it about its own centre
-  | { kind: 'cyl'; base: V3; radius: number; radiusTop?: number; height: number; color: string; segments?: number; flag?: PartFlag; axis?: 'y' | 'z' };   // axis z: lies along +z from base (a clock face)
+  | { kind: 'box'; min: V3; max: V3; color: string; rotY?: number; flag?: PartFlag; tint?: true }        // rotY turns it about its own centre
+  | { kind: 'cyl'; base: V3; radius: number; radiusTop?: number; height: number; color: string; segments?: number; flag?: PartFlag; tint?: true; axis?: 'y' | 'z' };   // axis z: lies along +z from base (a clock face)
+// `tint: true` marks the parts a scene's `tint` recolours (a chair's upholstery, a curtain's fabric); a model
+// with no marked parts gets the tint on its dominant material.
 
 export interface Seat { x: number; z: number; rot: number }   // a place to sit: position and the way a chair faces
 export interface Generated {
@@ -25,9 +27,16 @@ export interface Generated {
   seats?: Seat[];                  // where `around` puts chairs, in the model's frame
 }
 
+// Named settings a model takes in scene.json's `params` (a window's `open`, a curtain's `state`).
+export type NamedParam =
+  | { kind: 'number'; min: number; max: number; default: number; unit?: string }
+  | { kind: 'enum'; values: string[]; default: string };
+export type ParamValues = Record<string, number | string>;
+
 export interface ParamSpec {
   seats?: { min: number; max: number; default: number };
   size?: { min: [number, number]; max: [number, number]; default: [number, number] };   // [width, depth] or [width, height] for panels
+  named?: Record<string, NamedParam>;
 }
 
 export interface ParametricDef {
@@ -38,12 +47,18 @@ export interface ParametricDef {
   solid: boolean;
   surface: boolean;
   mount?: number;                  // wall-mounted: height of its bottom edge above the floor
+  // 'window': hangs over a window of the wall it's against (curtains, blinds), one per window, sized to it.
+  // 'opening': is a window itself; the compiler cuts its hole in the wall.
+  wallPiece?: 'window' | 'opening';
   params: ParamSpec;
-  build: (p: { seats?: number; size?: [number, number] }) => Generated;
+  build: (p: { seats?: number; size?: [number, number]; named: ParamValues }) => Generated;
 }
 
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: string, extra: Partial<Extract<Part, { kind: 'box' }>> = {}): Part =>
   ({ kind: 'box', min: [x0, y0, z0], max: [x1, y1, z1], color, ...extra });
+// A box centred at (cx, cy, cz) with the given dimensions, turned by rotY about its centre.
+const cbox = (cx: number, cy: number, cz: number, w: number, h: number, d: number, rotY: number, color: string, extra: Partial<Extract<Part, { kind: 'box' }>> = {}): Part =>
+  ({ kind: 'box', min: [cx - w / 2, cy - h / 2, cz - d / 2], max: [cx + w / 2, cy + h / 2, cz + d / 2], color, ...(rotY ? { rotY } : {}), ...extra });
 const cyl = (x: number, y: number, z: number, radius: number, height: number, color: string, extra: Partial<Extract<Part, { kind: 'cyl' }>> = {}): Part =>
   ({ kind: 'cyl', base: [x, y, z], radius, height, color, ...extra });
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -60,7 +75,7 @@ function conferenceTable({ seats = 8 }: { seats?: number }): Generated {
   const W = seats >= 8 ? 1.3 : seats >= 6 ? 1.15 : 1.0;
   const H = 0.74, top = 0.04;
   const parts: Part[] = [
-    box(-L / 2, H - top, -W / 2, L / 2, H, W / 2, OAK),
+    box(-L / 2, H - top, -W / 2, L / 2, H, W / 2, OAK, { tint: true }),
     // pedestals: a slab foot, a column and a top rail, a quarter in from each end
     ...[-1, 1].flatMap(s => {
       const x = s * (L / 2 - Math.min(0.5, L / 4));
@@ -91,8 +106,8 @@ function officeChair(): Generated {
     parts.push(cyl(Math.sin(a) * 0.29, 0, Math.cos(a) * 0.29, 0.025, 0.05, BLACK, { segments: 8 }));
   }
   parts.push(cyl(0, 0.08, 0, 0.03, 0.35, BLACK, { segments: 12 }));     // two materials only: frame and upholstery
-  parts.push(box(-0.25, 0.43, -0.23, 0.25, 0.5, 0.25, CHARCOAL));                      // seat
-  parts.push(box(-0.22, 0.56, -0.27, 0.22, 0.95, -0.22, CHARCOAL, { rotY: 0 }));        // back
+  parts.push(box(-0.25, 0.43, -0.23, 0.25, 0.5, 0.25, CHARCOAL, { tint: true }));        // seat
+  parts.push(box(-0.22, 0.56, -0.27, 0.22, 0.95, -0.22, CHARCOAL, { tint: true }));       // back
   parts.push(box(-0.03, 0.5, -0.26, 0.03, 0.58, -0.22, BLACK));                          // back stem
   for (const s of [-1, 1]) {
     parts.push(box(s * 0.27 - 0.015, 0.5, -0.02, s * 0.27 + 0.015, 0.66, 0.02, BLACK));  // arm post
@@ -105,7 +120,7 @@ function officeChair(): Generated {
 function credenza({ size = [1.8, 0.45] }: { size?: [number, number] }): Generated {
   const [L, D] = size, H = 0.72, leg = 0.12;
   const parts: Part[] = [
-    box(-L / 2, leg, -D / 2, L / 2, H, D / 2, WHITE),
+    box(-L / 2, leg, -D / 2, L / 2, H, D / 2, WHITE, { tint: true }),
     ...[-1, 1].flatMap(sx => [-1, 1].map(sz => box(sx * (L / 2 - 0.06) - 0.015, 0, sz * (D / 2 - 0.06) - 0.015, sx * (L / 2 - 0.06) + 0.015, leg, sz * (D / 2 - 0.06) + 0.015, OAK))),
     box(-L / 2 + 0.02, H, -D / 2 + 0.02, L / 2 - 0.02, H + 0.02, D / 2 - 0.02, OAK),   // oak top
   ];
@@ -117,7 +132,7 @@ function credenza({ size = [1.8, 0.45] }: { size?: [number, number] }): Generate
 function wallScreen({ size = [1.9, 1.07] }: { size?: [number, number] }): Generated {
   const [W, H] = size, D = 0.05;
   return {
-    parts: [box(-W / 2, 0, -D / 2, W / 2, H, D / 2 - 0.003, BLACK), box(-W / 2 + 0.02, 0.02, D / 2 - 0.003, W / 2 - 0.02, H - 0.02, D / 2, '#1e2a36')],
+    parts: [box(-W / 2, 0, -D / 2, W / 2, H, D / 2 - 0.003, BLACK), box(-W / 2 + 0.02, 0.02, D / 2 - 0.003, W / 2 - 0.02, H - 0.02, D / 2, '#1e2a36', { flag: 'screen' })],
     size: [W, H, D],
   };
 }
@@ -254,6 +269,110 @@ function wallClock(): Generated {
   };
 }
 
+// ---- windows and window coverings ----
+// These three are placed by the compiler at a window, not by the usual mounting search: their origin is on the
+// wall's inner face (z = 0; the 12 cm wall runs back to z = -0.12) at the bottom edge, and the room is +z.
+const FABRIC = '#d8d0c2', RAIL = '#5c5f63';
+const num = (v: number | string | undefined, d: number) => (typeof v === 'number' ? v : d);
+const str = (v: number | string | undefined, d: string) => (typeof v === 'string' ? v : d);
+
+// One leaf of a casement (or the sash of a sash window): frame members and a pane, as boxes in leaf space (u
+// from the hinge along the leaf, v up, t towards the room), turned about the hinge by `angle` into the room.
+function leaf(parts: Part[], hingeX: number, hingeZ: number, y0: number, s: 1 | -1, angle: number, lw: number, lh: number, color: string) {
+  const ux = s * Math.cos(angle), uz = Math.sin(angle);          // along the leaf
+  const tx = -s * Math.sin(angle), tz = Math.cos(angle);         // its face normal (towards the room when shut)
+  const rot = s === 1 ? -angle : angle;
+  const put = (u0: number, u1: number, v0: number, v1: number, t0: number, t1: number, c: string, flag?: PartFlag) => {
+    const uc = (u0 + u1) / 2, tc = (t0 + t1) / 2;
+    parts.push(cbox(hingeX + ux * uc + tx * tc, y0 + (v0 + v1) / 2, hingeZ + uz * uc + tz * tc, u1 - u0, v1 - v0, t1 - t0, rot, c, flag ? { flag } : {}));
+  };
+  const m = 0.045, T = 0.05;
+  put(0, m, 0, lh, -T, 0, color); put(lw - m, lw, 0, lh, -T, 0, color);
+  put(m, lw - m, 0, m, -T, 0, color); put(m, lw - m, lh - m, lh, -T, 0, color);
+  put(m, lw - m, m, lh - m, -T / 2 - 0.004, -T / 2 + 0.004, '#dfeaf0', 'glass');
+}
+
+// Window: a frame set into the wall, an inner sill board, and glazed leaves. `open` 0–1 swings casement leaves
+// into the room (0 shut, 1 at 90°) or slides the lower sash of a sash window up. Two leaves from 0.9 m wide.
+function windowPiece({ named: p }: { named: ParamValues }): Generated {
+  const W = num(p.width, 1.2), H = num(p.height, 1.5), open = Math.min(1, Math.max(0, num(p.open, 0))), type = str(p.type, 'casement');
+  const F = 0.05, zF0 = -0.09, zF1 = -0.03, frame = WHITE;
+  const parts: Part[] = [
+    box(-W / 2, 0, zF0, -W / 2 + F, H, zF1, frame), box(W / 2 - F, 0, zF0, W / 2, H, zF1, frame),
+    box(-W / 2 + F, H - F, zF0, W / 2 - F, H, zF1, frame), box(-W / 2 + F, 0, zF0, W / 2 - F, F, zF1, frame),
+    box(-W / 2 - 0.05, -0.03, -0.03, W / 2 + 0.05, 0, 0.14, frame),                // inner sill board
+  ];
+  const lh = H - 2 * F, inner = W - 2 * F;
+  if (type === 'sash') {
+    // upper sash fixed at the back, lower sash in front sliding up by `open`
+    const sh = lh / 2 + 0.02;
+    leaf(parts, -W / 2 + F, zF0 + 0.035, F + lh - sh, 1, 0, inner, sh, frame);
+    leaf(parts, -W / 2 + F, zF1, F + open * (lh - sh), 1, 0, inner, sh, frame);
+  } else {
+    const n = W > 0.9 ? 2 : 1, lw = inner / n, angle = open * Math.PI * 0.475;
+    leaf(parts, -W / 2 + F, zF1, F, 1, angle, lw, lh, frame);
+    if (n === 2) leaf(parts, W / 2 - F, zF1, F, -1, angle, lw, lh, frame);
+  }
+  return { parts, size: [W + 0.1, H, 0.17] };
+}
+
+// Curtains: a rod on wall brackets and two pleated panels. state: closed (meeting in the middle), half, or open
+// (gathered at the sides). `drop` is the fabric's length; the rod sits just above it. The fabric takes `tint`.
+function curtains({ named: p }: { named: ParamValues }): Generated {
+  const W = num(p.width, 2.2), drop = num(p.drop, 2.5), state = str(p.state, 'open');
+  const rodY = drop + 0.05, zRod = 0.1;
+  const parts: Part[] = [
+    box(-W / 2 - 0.08, rodY - 0.013, zRod - 0.013, W / 2 + 0.08, rodY + 0.013, zRod + 0.013, RAIL),
+    ...[-1, 1].flatMap(s => [
+      box(s * (W / 2) - 0.015, rodY - 0.03, 0, s * (W / 2) + 0.015, rodY + 0.03, 0.02, RAIL),     // wall plate
+      box(s * (W / 2) - 0.008, rodY - 0.008, 0.02, s * (W / 2) + 0.008, rodY + 0.008, zRod, RAIL),   // bracket arm
+      cbox(s * (W / 2 + 0.07), rodY, zRod, 0.03, 0.04, 0.04, 0, RAIL),                               // finial
+    ]),
+  ];
+  // each panel covers `cover` metres from its side; the fabric is 1.4× fuller than it is wide when closed
+  const half = W / 2, cover = state === 'closed' ? half : state === 'half' ? half / 2 : Math.max(0.16, Math.min(0.32, W * 0.11));
+  const fabric = half * 1.4, L = 0.08, n = Math.max(3, Math.round(fabric / L));
+  const fw = cover / n, phi = Math.acos(Math.min(1, fw / L)), seg = Math.max(fw, L);
+  for (const s of [-1, 1] as const) {
+    const x0 = s * half;                                           // the panel's outer edge
+    for (let k = 0; k < n; k++) {
+      const cx = x0 - s * (k + 0.5) * fw;
+      const up = k % 2 === 0;
+      const rot = (up ? -phi : phi) * s;
+      parts.push(cbox(cx, drop / 2, zRod, seg, drop, 0.012, rot, FABRIC, { tint: true }));
+    }
+  }
+  return { parts, size: [W + 0.2, rodY + 0.03, 0.14] };
+}
+
+// Blinds: a headrail and either venetian slats or a roller fabric, lowered fully (closed), halfway (half) or
+// raised (open: the slats stack under the headrail). Hung on the wall face over the window. Slats take `tint`.
+function blinds({ named: p }: { named: ParamValues }): Generated {
+  const W = num(p.width, 1.3), drop = num(p.drop, 1.6), state = str(p.state, 'closed'), type = str(p.type, 'venetian');
+  const z0 = 0.005, z1 = 0.045, head = 0.05, SLAT = '#e9e4da';
+  const top = drop - head;                                         // underside of the headrail
+  const parts: Part[] = [box(-W / 2, top, z0, W / 2, drop, z1, WHITE)];
+  const full = top - 0.02;
+  const shown = state === 'closed' ? full : state === 'half' ? full / 2 : 0;
+  let bottom: number;                                              // top of the bottom bar
+  if (type === 'roller') {
+    bottom = top - shown;
+    if (shown > 0.01) parts.push(box(-W / 2 + 0.01, bottom, (z0 + z1) / 2 - 0.002, W / 2 - 0.01, top, (z0 + z1) / 2 + 0.002, SLAT, { tint: true }));
+  } else {
+    const pitch = 0.035, total = Math.max(1, Math.round(full / pitch));
+    const lowered = Math.min(total, Math.floor(shown / pitch));
+    const stack = (total - lowered) * 0.0045;                      // raised slats bunch up under the headrail
+    if (stack > 0.002) parts.push(box(-W / 2 + 0.01, top - stack, z0 + 0.004, W / 2 - 0.01, top, z1 - 0.004, SLAT, { tint: true }));
+    for (let k = 0; k < lowered; k++) {
+      const y = top - stack - (k + 1) * pitch;
+      parts.push(box(-W / 2 + 0.01, y, z0 + 0.004, W / 2 - 0.01, y + 0.004, z1 - 0.004, SLAT, { tint: true }));
+    }
+    bottom = top - stack - lowered * pitch;
+  }
+  parts.push(box(-W / 2 + 0.005, bottom - 0.02, z0 + 0.002, W / 2 - 0.005, bottom, z1 - 0.002, WHITE));   // bottom bar
+  return { parts, size: [W, drop, z1] };
+}
+
 export const PARAMETRIC: Record<string, ParametricDef> = {
   'conference-table': {
     category: 'table', themes: ['modern-office'], aliases: ['meeting table', 'boardroom table', 'long table'], tags: ['table', 'conference', 'parametric'],
@@ -311,17 +430,79 @@ export const PARAMETRIC: Record<string, ParametricDef> = {
     category: 'lighting', themes: ['modern-office', 'school'], aliases: ['light panel', 'office light', 'led panel'], tags: ['lamp', 'ceiling'],
     solid: false, surface: false, params: {}, build: ceilingPanel,
   },
+  window: {
+    category: 'fixture', themes: ['generic'], aliases: ['open window', 'windows', 'casement window', 'sash window', 'opening window', 'glazing'], tags: ['window', 'wall-mounted', 'opens'],
+    solid: false, surface: false, mount: 0.9, wallPiece: 'opening', build: windowPiece,
+    params: { named: {
+      width: { kind: 'number', min: 0.5, max: 3, default: 1.2, unit: 'm' },
+      height: { kind: 'number', min: 0.5, max: 2.6, default: 1.5, unit: 'm' },
+      sill: { kind: 'number', min: 0, max: 1.5, default: 0.9, unit: 'm' },
+      open: { kind: 'number', min: 0, max: 1, default: 0 },
+      type: { kind: 'enum', values: ['casement', 'sash'], default: 'casement' },
+    } },
+  },
+  curtains: {
+    category: 'fixture', themes: ['generic'], aliases: ['curtain', 'drapes', 'draperies', 'drape', 'window curtains', 'rollable curtains'], tags: ['curtains', 'textile', 'window covering'],
+    solid: false, surface: false, mount: 0.02, wallPiece: 'window', build: curtains,
+    params: { named: {
+      width: { kind: 'number', min: 0.6, max: 12, default: 2.2, unit: 'm' },
+      drop: { kind: 'number', min: 0.5, max: 4, default: 2.5, unit: 'm' },
+      state: { kind: 'enum', values: ['open', 'half', 'closed'], default: 'open' },
+    } },
+  },
+  blinds: {
+    category: 'fixture', themes: ['generic'], aliases: ['blind', 'window blinds', 'venetian blinds', 'roller blind', 'roller blinds', 'shades', 'window shades'], tags: ['blinds', 'window covering'],
+    solid: false, surface: false, mount: 0.8, wallPiece: 'window', build: blinds,
+    params: { named: {
+      width: { kind: 'number', min: 0.4, max: 6, default: 1.3, unit: 'm' },
+      drop: { kind: 'number', min: 0.4, max: 3.5, default: 1.6, unit: 'm' },
+      state: { kind: 'enum', values: ['open', 'half', 'closed'], default: 'closed' },
+      type: { kind: 'enum', values: ['venetian', 'roller'], default: 'venetian' },
+    } },
+  },
 };
 
+// One line per named setting, for list_assets and error messages: "state open|half|closed", "open 0–1".
+export function describeParams(spec: ParamSpec): string[] {
+  return Object.entries(spec.named ?? {}).map(([k, v]) => v.kind === 'enum' ? `${k} ${v.values.join('|')}` : `${k} ${v.min}–${v.max}${v.unit ? ` ${v.unit}` : ''}`);
+}
+
+// Check a scene's `params` against a model's named settings: unknown names and bad values are errors, numbers
+// out of range are clamped with a note.
+export function checkParams(name: string, given: Record<string, unknown> | undefined): { values: ParamValues; errors: string[]; notes: string[] } {
+  const spec = PARAMETRIC[name]?.params.named ?? {};
+  const values: ParamValues = {}, errors: string[] = [], notes: string[] = [];
+  for (const [k, v] of Object.entries(given ?? {})) {
+    const p = spec[k];
+    if (!p) { errors.push(`"${name}" has no setting "${k}"${Object.keys(spec).length ? ` (it takes ${describeParams({ named: spec }).join('; ')})` : ' (it takes none)'}`); continue; }
+    if (p.kind === 'enum') {
+      if (typeof v !== 'string' || !p.values.includes(v)) errors.push(`"${name}" ${k} must be one of ${p.values.join(', ')}`);
+      else values[k] = v;
+    } else if (typeof v !== 'number' || !Number.isFinite(v)) errors.push(`"${name}" ${k} must be a number (${p.min}–${p.max})`);
+    else {
+      const c = Math.min(p.max, Math.max(p.min, v));
+      if (c !== v) notes.push(`${k} ${v} is outside ${p.min}–${p.max}; used ${c}`);
+      values[k] = c;
+    }
+  }
+  return { values, errors, notes };
+}
+
 // Resolve a parametric model with the scene's parameters (defaults filled in, values clamped).
-export function buildParametric(name: string, p: { seats?: number; size?: [number, number] } = {}): Generated {
+export function buildParametric(name: string, p: { seats?: number; size?: [number, number]; named?: ParamValues } = {}): Generated {
   const def = PARAMETRIC[name];
   if (!def) throw new Error(`no parametric model "${name}"`);
   const seats = def.params.seats ? Math.min(def.params.seats.max, Math.max(def.params.seats.min, p.seats ?? def.params.seats.default)) : undefined;
   const size = def.params.size
     ? (p.size ?? def.params.size.default).map((v, i) => Math.min(def.params.size!.max[i], Math.max(def.params.size!.min[i], v))) as [number, number]
     : undefined;
-  return def.build({ seats, size });
+  const named: ParamValues = {};
+  for (const [k, spec] of Object.entries(def.params.named ?? {})) {
+    const v = p.named?.[k];
+    named[k] = spec.kind === 'enum' ? (typeof v === 'string' && spec.values.includes(v) ? v : spec.default)
+      : typeof v === 'number' ? Math.min(spec.max, Math.max(spec.min, v)) : spec.default;
+  }
+  return def.build({ seats, size, named });
 }
 
 // ---------------- fixed generated models (.glb, written once by assets:pull) ----------------

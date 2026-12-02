@@ -7,8 +7,8 @@
 | `brief.<item>` | an item the user asked for is missing, or hidden from the hero camera | add an object with `briefRef: "<item>"` (a stand-in if nothing better, recorded in the brief's `standIn`); or move it into view, or change `hero.lookAt` / `hero.from` / `hero.behind` |
 | `briefCounts` | a count doesn't match (11 chairs instead of 12) | give exactly that many objects `briefRef: "<count name>"`; if they don't fit, use a bigger room or a smaller asset, never fewer |
 | `grounded` | something floats or sinks more than 2 cm | put small things `on` a surface; don't stack furniture |
-| `noOverlap` | furniture clips furniture, an animal or a wall | move one of the pair (another wall, `near` instead of `leftOf`), or pick a smaller asset |
-| `walkable` | no 1.0 m path from the door into the room and to every animal | move furniture away from the door; use fewer pieces |
+| `noOverlap` | furniture clips furniture, an animal or a wall (`build_world` already moves free-standing pieces; this is what it couldn't) | move one of the pair to another wall, or pick a smaller asset or a bigger room |
+| `walkable` | no 1.0 m path from the door into the room and to every animal (after `build_world` re-spaced what it could) | fewer or smaller pieces, or a bigger room |
 | `floorSpace` | furniture covers more than 35% of the floor | remove pieces or use a bigger room |
 | `animalSize` | an animal is more than ±30% off its real size | keep `scale` 0.7–1.3, or point its `briefRef` at an item that says it's big or small |
 | `heroClearance` | something large fills the near third of the hero shot (more than 15% of the frame), or is within 0.6 m of the camera | move it, or change `hero.from` / `hero.behind` / `hero.along` |

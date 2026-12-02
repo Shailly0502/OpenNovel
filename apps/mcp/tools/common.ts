@@ -6,7 +6,7 @@ import { db } from '../../../packages/storage/db.ts';
 
 export interface ToolContext {
   keyId: string;
-  worldsUrl: string;          // public base of /worlds/<sceneId>/ (http://localhost:3000 locally)
+  worldsUrl: string;          // public base of /worlds/<sceneId>/ (PUBLIC_URL: the tunnel or domain, else localhost)
 }
 
 export type Register = (server: McpServer, ctx: ToolContext) => void;

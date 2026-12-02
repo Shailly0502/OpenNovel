@@ -23,14 +23,17 @@ export interface CatalogAsset {
   tags: string[];                     // 'stylized-toy' hides a model from list_assets and search_assets
   solid: boolean;
   surface: boolean;
+  surfaceHeight?: number;             // where things `on` it rest, when lower than its top (a counter's raised back lip)
   triangles: number;
   materials: string[];                // material names
   model: { scale: [number, number, number]; rotationY: number; offset: [number, number, number] }; // per-axis scale to metres
   size: [number, number, number];     // metres after normalisation: width x, height y, depth z (front is +z)
   anchors?: Record<string, [number, number, number]>;
   generator?: string;                 // a parametric model from generate.ts (no file; built per scene)
-  params?: ('seats' | 'size')[];      // the scene parameters it takes
+  params?: string[];                  // the scene parameters it takes: 'seats', 'size', or names in `params` (open, state…)
+  paramInfo?: string[];               // the named ones with their ranges: "state open|half|closed"
   mount?: number;                     // wall-mounted: height of its bottom edge above the floor
+  wallPiece?: 'window' | 'opening';   // hangs over a window (curtains, blinds) / is a window (cuts its own hole)
 }
 
 export interface CatalogAnimal {
@@ -127,12 +130,27 @@ export function searchAssets(catalog: Catalog, query: string, opts: { theme?: Th
   return [...assets, ...animals].slice(0, opts.limit ?? 8);
 }
 
-// list_assets: the catalogue for a theme as one compact line per model, so Claude can plan in one call.
-export function listAssets(catalog: Catalog, opts: { theme?: Theme; category?: Category } = {}): string {
-  const line = (name: string, cat: string, size: string, aliases: string[], note = '') => `${name} | ${cat} | ${size} | ${aliases.slice(0, 4).join(', ')}${note}`;
-  const fmt = (s: number[]) => `${s.map(v => v.toFixed(2)).join('×')} m`;
-  const assets = catalog.assets.filter(a => offered(a, opts.theme) && (!opts.category || a.category === opts.category))
-    .map(a => line(a.name, a.category, fmt(a.size), a.aliases, [a.params?.includes('seats') ? ' | takes seats' : '', a.params?.includes('size') ? ' | takes size' : '', a.mount !== undefined ? ` | wall-mounted at ${a.mount} m` : ''].join('')));
-  const animals = (!opts.category || opts.category === 'animal') ? catalog.animals.map(b => line(b.name, 'animal', fmt(b.size), b.aliases)) : [];
-  return ['name | category | size (w×h×d) | aliases', ...assets, ...animals].join('\n');
+// list_assets: the catalogue for a theme as one compact line per model, so Claude can plan in one call. Grouped
+// by category (one header each) to save repeating it; animals only when asked for (category 'animal' or
+// animals: true), since most worlds have none.
+export function listAssets(catalog: Catalog, opts: { theme?: Theme; category?: Category; animals?: boolean } = {}): string {
+  const fmt = (s: number[]) => s.map(v => +v.toFixed(2)).join('×');
+  const notes = (a: CatalogAsset) => [
+    a.params?.includes('seats') ? 'seats' : '', a.params?.includes('size') ? 'size' : '', ...(a.paramInfo ?? []),
+    a.wallPiece === 'window' ? 'covers each window of its wall' : a.wallPiece === 'opening' ? 'a window: cuts its own hole' : a.mount !== undefined ? `wall ${a.mount} m` : '',
+  ].filter(Boolean);
+  const assets = catalog.assets.filter(a => offered(a, opts.theme) && (!opts.category || a.category === opts.category));
+  const out: string[] = ['name size(w×h×d m) aliases [takes]'];
+  for (const cat of [...new Set(assets.map(a => a.category))]) {
+    out.push(`# ${cat}`);
+    for (const a of assets.filter(x => x.category === cat)) {
+      const n = notes(a);
+      out.push(`${a.name} ${fmt(a.size)} ${a.aliases.slice(0, 2).join(', ')}${n.length ? ` [${n.join('; ')}]` : ''}`);
+    }
+  }
+  if (opts.animals || opts.category === 'animal') {
+    out.push('# animal');
+    for (const b of catalog.animals) out.push(`${b.name} ${fmt(b.size)} ${b.aliases.slice(0, 2).join(', ')}`);
+  } else if (!opts.category) out.push(`(${catalog.animals.length} animals: list_assets with animals: true)`);
+  return out.join('\n');
 }

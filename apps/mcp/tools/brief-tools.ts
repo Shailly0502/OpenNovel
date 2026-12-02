@@ -22,14 +22,14 @@ const NEXT_AFTER_GUIDE: Record<(typeof TOPICS)[number], string> = {
 
 export const getGuide: Register = server => server.registerTool('get_guide', {
   title: 'Get a handbook',
-  description: 'The handbook for one step of a build. "workflow" first; "brief" before save_brief; "interior-layout" (one room) or "multi-room-layout" (several connected rooms) before writing scene.json; "style" for finishes, light and tints; "fixing-tests" when test_world fails. ("exterior-layout" is for a later phase.)',
+  description: 'The handbook for one step: "brief" before save_brief; "interior-layout" (one room) or "multi-room-layout" (connected rooms) before scene.json; "style" (finishes, light, tints) and "fixing-tests" when needed. "workflow" repeats the steps in more detail.',
   inputSchema: z.object({ topic: z.enum(TOPICS) }),
   annotations: READ_ONLY,
 }, async ({ topic }) => reply(await readFile(join(GUIDES, `${topic}.md`), 'utf8'), NEXT_AFTER_GUIDE[topic]));
 
 export const saveBrief: Register = (server, ctx) => server.registerTool('save_brief', {
   title: 'Save the brief',
-  description: 'Validate and store the brief: the user\'s request as a checklist (title, space, theme, place, timeOfDay, outside, items, counts, mood, heroShot). Items the user asked for are source "user" and must show in the world; items you chose are source "inferred" with a why. Returns sceneId and the live link (progress now, the world once published). Pass sceneId to save corrections to the same scene. get_guide("brief") has the format.',
+  description: 'Validate and store the brief (format: get_guide("brief")). Returns sceneId and the live link (progress now, the world once published). Pass sceneId to save corrections to the same scene.',
   inputSchema: z.object({ brief: z.record(z.string(), z.unknown()), sceneId: SceneId.optional() }),
 }, async ({ brief, sceneId }) => {
   const parsed = Brief.safeParse(brief);
