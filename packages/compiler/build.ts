@@ -32,6 +32,9 @@ import { layoutScene, geometryChecks, resolveOpenings, LayoutError, EYE_HEIGHT, 
 import type { GeometryCheck, RoomScene, LayoutResult, OutdoorLayout } from './layout.ts';
 import { WALL_T } from './floorplan.ts';
 import { solveFloorplan } from './floorplan.ts';
+import type { PlannedStair } from './floorplan.ts';
+import { SLAB } from './stairs.ts';
+import type { Rect as StairRect } from './stairs.ts';
 import { computeCameras } from './cameras.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -137,11 +140,12 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   }
 
   // 2. the rooms: one, or a building's floor plan
-  interface RoomJob { id: string; type: string; size: [number, number, number]; x: number; z: number; y?: number; walls: string; floor: string; openings: PlanOpening[]; capacity?: number }
+  interface RoomJob { id: string; type: string; size: [number, number, number]; x: number; z: number; y?: number; level?: number; walls: string; floor: string; openings: PlanOpening[]; capacity?: number }
   let jobs: RoomJob[];
   let planConnections: ReturnType<typeof solveFloorplan>['connections'] = [];
+  let planStairs: PlannedStair[] = [];
   // exteriors: the building's kit and options; its outside is built once its openings are known
-  let site: { kit: KitDef; R: number; veranda: number; roof: RoofKind; H: number; ids: string[]; walls: string } | null = null;
+  let site: { kit: KitDef; R: number; veranda: number; roof: RoofKind; roofs: Record<string, RoofKind | undefined>; H: number; ids: string[]; walls: string } | null = null;
   const pieces = catalog.kitPieces ?? {};
   const palette = loadPalette(brief.theme);
   const fixes0: string[] = [];
@@ -158,19 +162,37 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
       const roof = bld.roof ?? kit.roof.default;
       const roofErrors = [roof, ...bld.rooms.map(r => r.roof)].filter((k): k is RoofKind => !!k && !kit.roof.kinds.includes(k));
       if (roofErrors.length) return fail([`building.roof: the ${kit.name} kit has ${kit.roof.kinds.join(', ')} roofs (not ${[...new Set(roofErrors)].join(', ')}).`], warnings);
+      if (kit.roof.over === 'platform' && bld.rooms.some(r => (r.level ?? 0) > 0)) return fail([`building.rooms: the ${kit.name} kit builds one-storey halls under one roof; leave out level (or use another kit).`], warnings);
       const wallsF = bld.walls ?? kit.defaults.walls ?? 'plain', floorF = bld.floor ?? kit.defaults.floor ?? 'wood';
-      // a kit whose roofs come in fixed sizes: rooms snap to the nearest size those roofs fit, so the kit's own
-      // roof is the rule and a stretched or generated one the exception (a size given within 1 m of one snaps too:
-      // the sizes come in 2 m steps, so only a size past the kit's range keeps its own)
+      // a kit whose roofs come in fixed sizes: rooms snap to a size those roofs fit, so the kit's own roof is the
+      // rule and a stretched or generated one the exception. A size the user gave (the room's briefRef is a user
+      // item) never comes out smaller inside: it snaps up to the next fit, or keeps its size under a generated roof
+      // if that adds more than 1 m. Other sizes snap to the nearest fit either way (a given one within 1 m: the
+      // sizes come in 2 m steps, so only a size past the kit's range keeps its own).
       const fits = roofFitSizes(kit, pieces);
+      const userItems = new Set(brief.items.filter(i => i.source === 'user').map(i => i.id));
       const sized = bld.rooms.map(r => {
         let [w, d] = r.size ?? defaultRoomSize(r.type, r.capacity);
+        let roofOf = r.roof;
         if (fits && (r.roof ?? roof) === 'kit') {
+          const userSize = !!r.size && !!r.briefRef && userItems.has(r.briefRef);
+          const options = fits.flatMap(([fw, fd]) => [[fw, fd], [fd, fw]] as [number, number][]);
           let best: { w: number; d: number; e: number } | null = null;
-          for (const [fw, fd] of fits) for (const [x, y] of [[fw, fd], [fd, fw]]) { const e = Math.max(Math.abs(x - w), Math.abs(y - d)); if (!best || e < best.e) best = { w: x, d: y, e }; }
-          if (best && best.e > 1e-3 && (!r.size || best.e <= 1.0 + 1e-6)) { fixes0.push(`${r.id}: ${w} × ${d} m -> ${best.w} × ${best.d} m inside, so the ${kit.name} kit's own roof fits it`); [w, d] = [best.w, best.d]; }
+          for (const [x, y] of options) {
+            if (userSize && (x < w - 1e-3 || y < d - 1e-3)) continue;
+            const e = Math.max(Math.abs(x - w), Math.abs(y - d));
+            if (!best || e < best.e) best = { w: x, d: y, e };
+          }
+          const limit = r.size ? 1.0 + 1e-6 : Infinity;
+          if (best && best.e <= 1e-3) { /* already fits */ }
+          else if (best && best.e <= limit) { fixes0.push(`${r.id}: ${w} × ${d} m -> ${best.w} × ${best.d} m inside, so the ${kit.name} kit's own roof fits it`); [w, d] = [best.w, best.d]; }
+          else if (userSize) {
+            // the size the user asked for stays; a generated roof in the kit's colours covers it
+            roofOf = kit.roof.kinds.includes('gable') ? 'gable' : kit.roof.kinds.find(k => k !== 'kit') ?? r.roof;
+            if (roofOf !== r.roof) fixes0.push(`${r.id}: kept at the ${w} × ${d} m the user asked for (no ${kit.name} roof fits within 1 m larger), under a generated ${roofOf} roof`);
+          }
         }
-        return { ...r, size: [w, d] as [number, number] };
+        return { ...r, size: [w, d] as [number, number], ...(roofOf ? { roof: roofOf } : {}) };
       });
       let planned: RoomJob[];
       if (sized.length === 1) {
@@ -182,6 +204,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
         warnings.push(...plan.warnings);
         planned = plan.rooms.map(r => ({ ...r, capacity: sized.find(x => x.id === r.id)!.capacity }));
         planConnections = plan.connections;
+        planStairs = plan.stairs;
       }
       // outside doors are open doorways onto the yard (steps lead up to them); a one-room building without one
       // gets it in the middle of the side facing the yard
@@ -204,9 +227,10 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
         return fail([`the ${buildingId} stands on a ${P.w.toFixed(1)} × ${P.d.toFixed(1)} m platform (rooms, walls${veranda ? ' and veranda' : ''}), which doesn't fit ${at === 'center' ? 'in' : `at the ${at} of`} the ${W} × ${D} m walkable area with room to walk round; make exterior.walkable.size bigger, or the rooms${veranda ? ' or the veranda' : ''} smaller.`], warnings);
       }
       const dx = cx - P.x, dz = cz - P.z;
-      jobs.push(...planned.map(j => ({ ...j, x: Math.round((j.x + dx) * 1000) / 1000, z: Math.round((j.z + dz) * 1000) / 1000, y: R })));
+      jobs.push(...planned.map(j => ({ ...j, x: Math.round((j.x + dx) * 1000) / 1000, z: Math.round((j.z + dz) * 1000) / 1000, y: Math.round((R + (j.level ?? 0) * (H + SLAB)) * 1000) / 1000 })));
       planConnections = planConnections.map(c => ({ ...c, x: Math.round((c.x + dx) * 1000) / 1000, z: Math.round((c.z + dz) * 1000) / 1000 }));
-      site = { kit, R, veranda, roof, H, ids: planned.map(j => j.id), walls: wallsF };
+      planStairs = planStairs.map(st => shiftStair(st, dx, dz, R));
+      site = { kit, R, veranda, roof, roofs: Object.fromEntries(sized.map(r => [r.id, r.roof as RoofKind | undefined])), H, ids: planned.map(j => j.id), walls: wallsF };
     }
   } else if (scene.room) {
     const r = scene.room;
@@ -217,8 +241,10 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     const plan = solveFloorplan({ ...b, height: b.height ?? 3.0, walls: b.walls ?? 'plain', floor: b.floor ?? 'wood' } as Parameters<typeof solveFloorplan>[0]);
     if (plan.errors.length) return fail(plan.errors.map(e => `building: ${e}`), warnings);
     warnings.push(...plan.warnings);
-    jobs = plan.rooms.map(r => ({ ...r, capacity: scene.building!.rooms.find(x => x.id === r.id)!.capacity }));
+    const Hb = b.height ?? 3.0;
+    jobs = plan.rooms.map(r => ({ ...r, y: Math.round(r.level * (Hb + SLAB) * 1000) / 1000, capacity: scene.building!.rooms.find(x => x.id === r.id)!.capacity }));
     planConnections = plan.connections;
+    planStairs = plan.stairs;
   }
   const roomOfObject = new Map<string, string>([...scene.objects, ...scene.animals].map(t => [t.id, t.room ?? 'room']));
   if (ext) {
@@ -363,7 +389,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   if (site && bld && ext) {
     const [W, D] = ext.walkable.size;
     const roomJobs = jobs.filter(j => site!.ids.includes(j.id));
-    const rooms: ShellRoom[] = roomJobs.map(j => ({ id: j.id, x: j.x, z: j.z, w: j.size[0], d: j.size[2], h: j.size[1], roof: bld.rooms.find(r => r.id === j.id)?.roof }));
+    const rooms: ShellRoom[] = roomJobs.map(j => ({ id: j.id, x: j.x, z: j.z, w: j.size[0], d: j.size[2], h: j.size[1], roof: site.roofs[j.id], ...(j.level ? { level: j.level } : {}) }));
     const map = new Map(roomJobs.map(j => [j.id, j.openings]));
     const plan = planShell(site.kit, pieces, rooms, map);
     for (const j of roomJobs) j.openings = map.get(j.id)!;
@@ -572,7 +598,24 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
   const outdoor = new Map<string, OutdoorLayout>();
   for (const job of jobs) {
     try {
-      const run = (o?: OutdoorLayout) => layoutScene(subScene(job), catalog, { sizedFromBrief, perObject, copies, roomId: job.id, capacity: job.capacity, fixed: fixed.get(job.id), seed: input.seed ?? brief.title, outdoor: o });
+      // stairs: the flight and its foot in the lower room, the hole and the top in the upper one, kept free of furniture
+      const toRoom = (r: StairRect, id: string) => ({ id, x: r.x - job.x, z: r.z - job.z, w: r.w, d: r.d });
+      // each end also keeps a way to it clear: the end grown 1.5 m into the room on its open sides (not into the
+      // stair, past the room's walls), so furniture just outside still leaves a 1.0 m path beside the stair
+      const approach = (end: StairRect, st: PlannedStair, id: string) => {
+        const hx = job.size[0] / 2, hz = job.size[2] / 2, e = toRoom(end, id), b = toRoom(st.box, id);
+        let x0 = e.x - e.w / 2, x1 = e.x + e.w / 2, z0 = e.z - e.d / 2, z1 = e.z + e.d / 2;
+        const touches = (side: 'w' | 'e' | 'n' | 's') => side === 'w' ? Math.abs(x0 - (b.x + b.w / 2)) < 1e-3 : side === 'e' ? Math.abs(x1 - (b.x - b.w / 2)) < 1e-3 : side === 'n' ? Math.abs(z0 - (b.z + b.d / 2)) < 1e-3 : Math.abs(z1 - (b.z - b.d / 2)) < 1e-3;
+        const G = 1.5;
+        if (!touches('w')) x0 = Math.max(-hx, x0 - G);
+        if (!touches('e')) x1 = Math.min(hx, x1 + G);
+        if (!touches('n')) z0 = Math.max(-hz, z0 - G);
+        if (!touches('s')) z1 = Math.min(hz, z1 + G);
+        return { id, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, approach: true };
+      };
+      const keepOut = planStairs.flatMap(st => st.lower === job.id ? [{ ...toRoom(st.box, `(the stairs up to ${st.upper})`), ceilingHole: true }, { ...toRoom(st.foot, `(the foot of the stairs)`), entry: true }, approach(st.foot, st, '(the way to the stairs)')]
+        : st.upper === job.id ? [toRoom(st.box, `(the stairwell from ${st.lower})`), { ...toRoom(st.top, `(the top of the stairs)`), entry: true }, approach(st.top, st, '(the way from the stairs)')] : []);
+      const run = (o?: OutdoorLayout) => layoutScene(subScene(job), catalog, { sizedFromBrief, perObject, copies, roomId: job.id, capacity: job.capacity, fixed: fixed.get(job.id), seed: input.seed ?? brief.title, outdoor: o, keepOut });
       let o = job.id === 'yard' ? outdoorFor() : undefined;
       let L = run(o);
       if (o && ext && o.paths.length < ext.paths.length) { o = outdoorFor(L); L = run(o); }
@@ -589,7 +632,10 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     }
   }
   // fast geometry checks per room (own frame), merged
-  const perRoom = jobs.map(job => ({ job, checks: geometryChecks({ size: job.size, objects: laid.get(job.id)!.objects, animals: laid.get(job.id)!.animals, openings: laid.get(job.id)!.openings, outdoor: outdoor.get(job.id) }) }));
+  // (a stair's foot and top count as ways in: the 1.0 m path reaches them)
+  const stairEnds = (id: string) => planStairs.flatMap(st => st.lower === id ? [st.foot] : st.upper === id ? [st.top] : []).map(r => { const j = jobs.find(x => x.id === id)!; return { x: r.x - j.x, z: r.z - j.z }; });
+  const stairBoxes = (id: string) => planStairs.filter(st => st.lower === id || st.upper === id).map(st => { const j = jobs.find(x => x.id === id)!; return { x: st.box.x - j.x, z: st.box.z - j.z, w: st.box.w, d: st.box.d, rot: 0 }; });
+  const perRoom = jobs.map(job => ({ job, checks: geometryChecks({ size: job.size, objects: laid.get(job.id)!.objects, animals: laid.get(job.id)!.animals, openings: laid.get(job.id)!.openings, outdoor: outdoor.get(job.id), entries: stairEnds(job.id), stairBlocks: stairBoxes(job.id) }) }));
   for (const name of ['floating', 'overlapping', 'blockedPath', 'floorSpace'] as GeometryCheck['name'][]) {
     const results = perRoom.map(r => ({ job: r.job, c: r.checks.find(c => c.name === name)! }));
     const bad = results.filter(r => !r.c.pass);
@@ -652,7 +698,7 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     }
   }
   const rooms: ResolvedRoom[] = jobs.map(job => ({
-    id: job.id, type: job.type, position: [job.x, job.y ?? 0, job.z], size: job.size,
+    id: job.id, type: job.type, position: [job.x, job.y ?? 0, job.z], size: job.size, ...(job.level ? { level: job.level } : {}),
     ...(job.type === 'yard' ? { outdoor: true, shape: ext!.walkable.shape } : {}),
     walls: job.walls as ResolvedRoom['walls'], floor: job.floor as ResolvedRoom['floor'], openings: laid.get(job.id)!.openings,
     ...(briefRooms.find(r => r.id === job.id) ? { briefRef: briefRooms.find(r => r.id === job.id)!.briefRef } : {}),
@@ -672,7 +718,8 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     const sub = { ...subScene(job), hero };
     const keyIds = Object.values(mustShow).flat().filter(id => roomOfObject.get(id) === job.id);
     // outdoors the building can be looked at, and its platform (with the building on it) blocks like furniture
-    const shellLocal = shell && job.id === 'yard' ? [objects.find(o => o.id === shell!.id)!] : [];
+    // (and what stands on its roof: a spire's top must fit the hero shot)
+    const shellLocal = shell && job.id === 'yard' ? objects.filter(o => o.id === shell!.id || onRoof.some(r => r.id === o.id)) : [];
     const blocks = shell && job.id === 'yard' ? [{ id: buildingId!, x: shell.platform.x, z: shell.platform.z, w: shell.platform.w, d: shell.platform.d, h: shell.height }] : [];
     const c = computeCameras({ scene: sub, size: job.size, objects: [...L.objects, ...shellLocal], animals: L.animals, openings: L.openings, door: L.door, keyIds, blocks, round: job.type === 'yard' && ext!.walkable.shape === 'round' });
     const out = Object.fromEntries(Object.entries(c.cameras).map(([k, cam]) => [k, { ...cam, position: shift(cam.position, job), target: shift(cam.target, job) }])) as Record<keyof typeof c.cameras, ResolvedCamera>;
@@ -690,20 +737,32 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     // orbit-2 outdoors: a high view from behind the gate across the whole area (the edge, what's in it, the hall)
     const [W, D] = ext.walkable.size, n = OUTWARD[ext.edge.entrance], span = Math.max(W, D);
     const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
-    cameras['orbit-2'] = { position: [r4(n[0] * (W / 2 + 2)), r4(span * 0.55), r4(n[1] * (D / 2 + 2))], target: [0, 0, r4(-n[1] * D * 0.05)], fov: 60 };
+    // (no higher than 16.5 m: from higher up, views just under the horizon pass over the far hills)
+    cameras['orbit-2'] = { position: [r4(n[0] * (W / 2 + 2)), r4(Math.min(span * 0.55, 16.5)), r4(n[1] * (D / 2 + 2))], target: [0, 0, r4(-n[1] * D * 0.05)], fov: 60 };
     // inside the hall: the brief check looks from here at what stands in it
     const hallJob = jobs.find(j => j.id === shell?.doors[0]?.room);
     if (hallJob) cameras.inside = camsFor(hallJob, { from: 'door', lookAt: 'center', fov: 60 }).cameras.hero;
   }
-  if (inside) {
-    // orbit-2 for a building: a cutaway overview from above, ceilings hidden, so the whole plan reads
-    const x0 = Math.min(...jobs.map(j => j.x - j.size[0] / 2)), x1 = Math.max(...jobs.map(j => j.x + j.size[0] / 2));
-    const z0 = Math.min(...jobs.map(j => j.z - j.size[2] / 2)), z1 = Math.max(...jobs.map(j => j.z + j.size[2] / 2));
-    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, span = Math.max(x1 - x0, z1 - z0);
+  const storeys = ext ? new Set(jobs.filter(j => j.type !== 'yard').map(j => j.level ?? 0)).size > 1 : false;
+  if (inside || storeys) {
+    // orbit-2 for a building: a cutaway overview from above, ceilings hidden, so the whole plan reads; with
+    // storeys, orbit-2 is the ground floor (everything above its ceiling cut away) and floor-1, floor-2 the others
+    // (outdoors orbit-2 stays the view over the area: only the upper storeys get a cutaway, roof and all cut off)
     const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
-    // nearly top-down (like a floor plan, north up), so walls don't hide what stands against them; tipped a
-    // little to the south so walls and furniture still read in depth
-    cameras['orbit-2'] = { position: [r4(cx), r4((scene.building!.height ?? 3.0) + span * 1.3), r4(cz + (z1 - z0) * 0.12)], target: [r4(cx), 0, r4(cz)], fov: 55, cutaway: true };
+    const indoor = jobs.filter(j => j.type !== 'yard');
+    const levels = [...new Set(indoor.map(j => j.level ?? 0))].sort((a, b) => a - b);
+    for (const lv of levels) {
+      const js = indoor.filter(j => (j.level ?? 0) === lv);
+      const x0 = Math.min(...js.map(j => j.x - j.size[0] / 2)), x1 = Math.max(...js.map(j => j.x + j.size[0] / 2));
+      const z0 = Math.min(...js.map(j => j.z - j.size[2] / 2)), z1 = Math.max(...js.map(j => j.z + j.size[2] / 2));
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, span = Math.max(x1 - x0, z1 - z0);
+      const y = js[0].y ?? 0, top = y + js[0].size[1];
+      // nearly top-down (like a floor plan, north up), so walls don't hide what stands against them; tipped a
+      // little to the south so walls and furniture still read in depth
+      const cam: ResolvedCamera = { position: [r4(cx), r4(top + span * 1.3), r4(cz + (z1 - z0) * 0.12)], target: [r4(cx), r4(y), r4(cz)], fov: 55, cutaway: true, ...(levels.length > 1 ? { clipY: r4(top + 0.02) } : {}) };
+      if (lv === levels[0]) { if (!ext) cameras['orbit-2'] = cam; }
+      else (cameras as Record<string, ResolvedCamera>)[`floor-${lv}`] = cam;
+    }
   }
   const entranceDoor = laid.get(entrance.id)!.door;
 
@@ -712,7 +771,8 @@ export async function buildWorld(input: { scene: unknown; brief: unknown; outDir
     style: { theme: brief.theme, palette },
     outside: brief.outside ?? 'none',
     rooms,
-    connections: planConnections.map(c => ({ from: c.from, to: c.to, via: c.via, position: [c.x, 0, c.z] as Vec3, width: c.width, axis: c.axis })),
+    connections: planConnections.map(c => ({ from: c.from, to: c.to, via: c.via, position: [c.x, jobs.find(j => j.id === c.from)?.y ?? 0, c.z] as Vec3, width: c.width, axis: c.axis })),
+    ...(planStairs.length ? { stairs: planStairs.map(st => ({ id: st.id, lower: st.lower, upper: st.upper, kind: st.kind, box: st.box, parts: st.parts, foot: st.foot, top: st.top, entry: st.entry, exit: st.exit, wall: st.wall, risers: st.risers, rise: st.rise, going: st.going, width: st.width, y0: st.parts[0].y0, y1: st.parts[st.parts.length - 1].y1 })) } : {}),
     objects, animals,
     lights: { preset: scene.lights.preset, sources: lights },
     cameras,
@@ -833,4 +893,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   console.log(result.text);
   if (result.ok) console.log(`\nWorld folder: ${result.outDir}`);
   process.exit(result.ok ? 0 : 1);
+}
+
+// A planned stair moved with its building (plan -> world) and raised by its floor height.
+function shiftStair(st: PlannedStair, dx: number, dz: number, dy: number): PlannedStair {
+  const m = <T extends StairRect>(r: T): T => ({ ...r, x: Math.round((r.x + dx) * 1000) / 1000, z: Math.round((r.z + dz) * 1000) / 1000 });
+  return { ...st, box: m(st.box), foot: m(st.foot), top: m(st.top), parts: st.parts.map(p => ({ ...m(p), y0: Math.round((p.y0 + dy) * 1000) / 1000, y1: Math.round((p.y1 + dy) * 1000) / 1000 })) };
 }

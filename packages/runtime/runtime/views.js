@@ -1,5 +1,6 @@
 // Named cameras for screenshots: 'hero' | 'orbit-1' | 'orbit-2' | 'walk' | 'spawn'. A camera marked `cutaway`
-// (a building's overview) hides the ceilings while it's in use.
+// (a building's overview) hides the ceilings while it's in use; one with `clipY` (a storey of several) also cuts
+// away everything above that height.
 
 // Cameras are authored for landscape. On a portrait phone the same vertical fov shows a sliver of the room,
 // so widen it until the horizontal view matches what a square screen would show (capped at 100°).
@@ -26,7 +27,7 @@ export function createViews(resolved, cam, world) {
       cam.lookAt(...c.target);
       cam.updateMatrixWorld(true);
       world.view = name;
-      api.onCutaway?.(!!c.cutaway);
+      api.onCutaway?.(!!c.cutaway, c.clipY);
       api.onChange?.(name);
       return name;
     },

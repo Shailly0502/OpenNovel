@@ -168,7 +168,8 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
 
       // 6. the screenshots show the real look, ambient occlusion included; stats are a whole AO frame
       await page.evaluate(() => (window as any).__world.setAO(true));
-      for (const view of ['hero', 'orbit-1', 'orbit-2']) {
+      const extraViews = await page.evaluate(() => ['floor-1', 'floor-2'].filter(v => (window as any).__world.views?.includes(v))) as string[];
+      for (const view of ['hero', 'orbit-1', 'orbit-2', ...extraViews]) {
         await page.evaluate(v => (window as any).__world.setView(v), view);
         await frames(2);
         const file = join(qaDir, `${view}.png`);

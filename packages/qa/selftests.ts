@@ -15,6 +15,7 @@ export const REQUIRED_CHECKS = [
   'budgets',          // draw calls < 100, triangles < 300k (rooms)
   'noVoid',           // windows: sky dome around every camera; downward views through windows meet scenery
   'roomsConnected',   // buildings: rooms apart, doorways lined up on both sides, every room reachable on foot
+  'stairs',           // stairs: risers ≤ 0.19 m, treads ≥ 0.25 m, 2.0 m headroom, foot and top reached on foot
   'noErrors',         // no console or page errors, no failed model loads
 ] as const;
 // Exteriors add these (docs/ARCHITECTURE.md, Verification).
@@ -59,6 +60,7 @@ export function nextHint(name: string, c: Check): string {
     case 'animalSize': return 'Keep the animal\'s scale within 0.7–1.3, or point its briefRef at a brief item that says it is big or small, then call build_world again.';
     case 'roomsConnected': return /overlap/.test(c.detail) ? 'This is likely our bug (the floor plan), not yours: call build_world again once; if it still fails, tell the user.' : 'Clear the doorways (keep furniture away from them) so every room can be reached, then call build_world again.';
     case 'containment': case 'edgeVisible': return 'This is likely our bug (the edge or collision), not yours: call build_world again once; if it still fails, tell the user.';
+    case 'stairs': return /walk to the foot|step off/.test(c.detail) ? 'Keep furniture away from the foot and the top of the stairs (1.2 m clear), then call build_world again.' : 'This is likely our bug (the stairs), not yours: call build_world again once; if it still fails, tell the user.';
     case 'noVoid': return 'This is likely our bug (the backdrop or sky), not yours: call build_world again once; if it still fails, tell the user.';
     case 'budgets': return 'Trim only things you added yourself (source inferred), then call build_world again. Never remove or reduce what the user asked for; if it still fails, tell the user it is a limit of the tool.';
     case 'load': case 'noErrors': return 'This is likely our bug, not yours: call build_world again once; if it still fails, tell the user.';

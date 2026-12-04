@@ -106,19 +106,19 @@
     },
     "sofa": {
       "position": [
-        -2.92,
+        -6.1596,
         0.15,
-        -8.9696
+        -5.73
       ],
-      "rotationY": 0
+      "rotationY": 1.5708
     },
     "coffee-table": {
       "position": [
-        -0.504,
+        -3.7912,
         0.15,
-        -8.9696
+        -6.2995
       ],
-      "rotationY": 0
+      "rotationY": 1.5708
     },
     "rug": {
       "position": [
@@ -130,11 +130,11 @@
     },
     "lamp": {
       "position": [
-        -1.1313,
+        -4.754,
         0.15,
-        -7.6318
+        -5.7509
       ],
-      "rotationY": 0
+      "rotationY": 1.5708
     },
     "counter-1": {
       "position": [
@@ -168,6 +168,22 @@
       ],
       "rotationY": 0
     },
+    "bed": {
+      "position": [
+        -0.0375,
+        3.2,
+        -5.88
+      ],
+      "rotationY": -1.5708
+    },
+    "wardrobe": {
+      "position": [
+        -6.2225,
+        3.2,
+        -5.53
+      ],
+      "rotationY": 1.5708
+    },
     "house": {
       "position": [
         0,
@@ -199,7 +215,7 @@
       ],
       "target": [
         0,
-        1.38,
+        2.6,
         -6.73
       ],
       "fov": 60
@@ -238,7 +254,7 @@
       ],
       "target": [
         0,
-        1.38,
+        2.6,
         -6.73
       ],
       "fov": 60
@@ -255,6 +271,21 @@
         -6.73
       ],
       "fov": 60
+    },
+    "floor-1": {
+      "position": [
+        -2.92,
+        15.88,
+        -6.058
+      ],
+      "target": [
+        -2.92,
+        3.2,
+        -6.73
+      ],
+      "fov": 55,
+      "cutaway": true,
+      "clipY": 6.02
     }
   },
   "results": {
@@ -272,6 +303,7 @@
     "heroBrightness": true,
     "noVoid": true,
     "roomsConnected": true,
+    "stairs": true,
     "containment": true,
     "edgeVisible": true,
     "noErrors": true

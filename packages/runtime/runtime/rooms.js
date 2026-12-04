@@ -122,8 +122,28 @@ export function buildingBox(resolved) {
   return { x0, x1, z0, z1, w: x1 - x0, d: z1 - z0, h, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 }
 
+// A rectangle (x0..x1, z0..z1) less some holes (centre-size rects), as rectangles.
+function subtractRects(a, holes) {
+  let out = [a];
+  for (const h of holes) {
+    const hx0 = h.x - h.w / 2, hx1 = h.x + h.w / 2, hz0 = h.z - h.d / 2, hz1 = h.z + h.d / 2;
+    const next = [];
+    for (const r of out) {
+      if (hx1 <= r.x0 || hx0 >= r.x1 || hz1 <= r.z0 || hz0 >= r.z1) { next.push(r); continue; }
+      if (hz0 > r.z0) next.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: hz0 });
+      if (hz1 < r.z1) next.push({ x0: r.x0, x1: r.x1, z0: hz1, z1: r.z1 });
+      const z0 = Math.max(r.z0, hz0), z1 = Math.min(r.z1, hz1);
+      if (hx0 > r.x0) next.push({ x0: r.x0, x1: hx0, z0, z1 });
+      if (hx1 < r.x1) next.push({ x0: hx1, x1: r.x1, z0, z1 });
+    }
+    out = next;
+  }
+  return out;
+}
+
 export function buildRooms(THREE, resolved, scene3, style) {
   const pal = resolved.style.palette;
+  const stairs = resolved.stairs ?? [];
   const mats = {
     door: style.surface('door', pal.door),
     trim: style.surface('trim', pal.trim),
@@ -135,6 +155,7 @@ export function buildRooms(THREE, resolved, scene3, style) {
   const parts = { door: [], trim: [], frame: [], ceiling: [], glass: [] };
   const wallParts = new Map();          // one material per wall finish
   const floorParts = new Map();         // one material per floor finish
+  const ceilingParts = new Map();       // one mesh per storey (the cutaway of an upper storey keeps the ones below)
   const push = (map, key, g) => { if (!map.has(key)) map.set(key, []); map.get(key).push(g); };
   const tile = 1.0;
 
@@ -144,6 +165,8 @@ export function buildRooms(THREE, resolved, scene3, style) {
     const [ox, oy, oz] = room.position;
     const at = g => g.translate(ox, oy, oz);         // room frame -> world
     const wallKey = room.walls;
+    const below = resolved.rooms.filter(r => !r.outdoor && (r.level ?? 0) === (room.level ?? 0) - 1);
+    const drop = below.length ? Math.max(0, oy - Math.max(...below.map(r => r.position[1] + r.size[1]))) : 0;
     for (const wall of Object.keys(WALLS)) {
       const f = wallFrame(wall, room.size);
       const L = f.length;
@@ -186,6 +209,8 @@ export function buildRooms(THREE, resolved, scene3, style) {
         }
       }
       if (cursor < L / 2 + T) push(wallParts, wallKey, at(wallBox(THREE, f, cursor, L / 2 + T, 0, H, 0, T, tile)));
+      // an upper storey's walls reach down to the top of the walls below (through the floor between them)
+      if (drop > 0) push(wallParts, wallKey, at(wallBox(THREE, f, -L / 2 - T, L / 2 + T, -drop, 0, 0, T, tile)));
 
       // slim skirting with gaps at doorways
       let s = -L / 2;
@@ -195,9 +220,106 @@ export function buildRooms(THREE, resolved, scene3, style) {
         s = o.center + o.width / 2 + 0.06;
       }
     }
-    push(floorParts, room.floor, new THREE.PlaneGeometry(W + 0.02, D + 0.02).rotateX(-Math.PI / 2).translate(ox, oy, oz));
+    // the floor and the ceiling slab, less the stairwells through them (a stair's hole in the room above's floor)
+    const holesUp = stairs.filter(st => st.upper === room.id).map(st => st.box);
+    const holesDown = stairs.filter(st => st.lower === room.id).map(st => st.box);
+    for (const c of subtractRects({ x0: ox - W / 2 - 0.01, x1: ox + W / 2 + 0.01, z0: oz - D / 2 - 0.01, z1: oz + D / 2 + 0.01 }, holesUp)) {
+      push(floorParts, room.floor, new THREE.PlaneGeometry(c.x1 - c.x0, c.z1 - c.z0).rotateX(-Math.PI / 2).translate((c.x0 + c.x1) / 2, oy, (c.z0 + c.z1) / 2));
+    }
     // the ceiling is a closed slab (its underside is the ceiling), so sunlight only comes in through windows
-    parts.ceiling.push(new THREE.BoxGeometry(W + 2 * T, 0.1, D + 2 * T).translate(ox, oy + H + 0.05, oz));
+    for (const c of subtractRects({ x0: ox - W / 2 - T, x1: ox + W / 2 + T, z0: oz - D / 2 - T, z1: oz + D / 2 + T }, holesDown)) {
+      push(ceilingParts, room.level ?? 0, new THREE.BoxGeometry(c.x1 - c.x0, 0.1, c.z1 - c.z0).translate((c.x0 + c.x1) / 2, oy + H + 0.05, (c.z0 + c.z1) / 2));
+    }
+  }
+
+  // stairs: solid blocks for the steps and the landing (the lower room's wall finish, treads in its floor finish), a
+  // solid balustrade between the two flights of a dog-leg, the stairwell's lining through the floor, railings on
+  // every open side
+  for (const st of stairs) {
+    const lower = resolved.rooms.find(r => r.id === st.lower), upper = resolved.rooms.find(r => r.id === st.upper);
+    const finish = lower.floor, yUp = upper.position[1], yCeil = lower.position[1] + lower.size[1];
+    const B = st.box, bx0 = B.x - B.w / 2, bx1 = B.x + B.w / 2, bz0 = B.z - B.d / 2, bz1 = B.z + B.d / 2;
+    const box = (x0, y0, z0, x1, y1, z1) => new THREE.BoxGeometry(Math.max(0.005, x1 - x0), Math.max(0.005, y1 - y0), Math.max(0.005, z1 - z0)).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    const UPV = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
+    // a railing from (ax, ya, az) to (bx, yb, bz): a rail 0.95 m above the walking line, posts about every 0.9 m
+    const rail = (ax, az, bx, bz, ya, yb = ya) => {
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 0.05) return;
+      const pitch = Math.atan2(yb - ya, len), along = Math.hypot(len, yb - ya);
+      parts.frame.push(new THREE.BoxGeometry(along + 0.05, 0.05, 0.05).rotateZ(pitch).rotateY(-Math.atan2(bz - az, bx - ax)).translate((ax + bx) / 2, (ya + yb) / 2 + 0.95, (az + bz) / 2));
+      const posts = Math.max(1, Math.round(len / 0.9));
+      for (let k = 0; k <= posts; k++) { const t = k / posts, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ya + (yb - ya) * t; parts.frame.push(box(x - 0.02, y, z - 0.02, x + 0.02, y + 0.95, z + 0.02)); }
+    };
+    // solid steps and landing in the lower room's wall finish (plastered), each topped by a tread in its floor finish
+    for (const p of st.parts) {
+      const px0 = p.x - p.w / 2, px1 = p.x + p.w / 2, pz0 = p.z - p.d / 2, pz1 = p.z + p.d / 2;
+      if (!p.dir) {
+        push(wallParts, lower.walls, box(px0, st.y0, pz0, px1, p.y0 - 0.02, pz1));
+        push(floorParts, finish, box(px0, p.y0 - 0.02, pz0, px1, p.y0, pz1));
+        continue;
+      }
+      const up = UPV[p.dir];
+      const len = up[0] ? p.w : p.d, n = Math.max(1, Math.round(len / st.going)), g = len / n, rise = (p.y1 - p.y0) / n;
+      for (let i = 0; i < n; i++) {
+        // step i: from the flight's low end, i treads along; its top i + 1 risers up
+        const a = -len / 2 + i * g, b = a + g, top = p.y0 + (i + 1) * rise;
+        const [x0, x1, z0, z1] = up[0] ? (up[0] > 0 ? [p.x + a, p.x + b, pz0, pz1] : [p.x - b, p.x - a, pz0, pz1])
+          : (up[1] > 0 ? [px0, px1, p.z + a, p.z + b] : [px0, px1, p.z - b, p.z - a]);
+        push(wallParts, lower.walls, box(x0, st.y0, z0, x1, top - 0.02, z1));
+        push(floorParts, finish, box(x0, top - 0.02, z0, x1, top, z1));
+        parts.trim.push(up[0] ? box(up[0] > 0 ? p.x + a : p.x - a - 0.02, top - 0.03, pz0, up[0] > 0 ? p.x + a + 0.02 : p.x - a, top + 0.002, pz1)
+          : box(px0, top - 0.03, up[1] > 0 ? p.z + a : p.z - a - 0.02, px1, top + 0.002, up[1] > 0 ? p.z + a + 0.02 : p.z - a));   // a nosing
+      }
+    }
+    // a dog-leg's two flights have a solid balustrade between them, 0.9 m above the higher flight (stepped with it):
+    // it also guards the drop beside the top of the second flight
+    if (st.kind === 'dog-leg') {
+      const [f1, , f2] = st.parts;
+      const runsZ = f1.dir === 'north' || f1.dir === 'south';
+      const [l, r] = runsZ ? (f1.x < f2.x ? [f1, f2] : [f2, f1]) : (f1.z < f2.z ? [f1, f2] : [f2, f1]);
+      const up2 = UPV[f2.dir], len = runsZ ? f2.d : f2.w, n = Math.max(1, Math.round(len / st.going)), g = len / n, rise = (f2.y1 - f2.y0) / n;
+      for (let i = 0; i < n; i++) {
+        const a = -len / 2 + i * g, b = a + g, top = f2.y0 + (i + 1) * rise + 0.9;
+        if (runsZ) { const [z0, z1] = up2[1] > 0 ? [f2.z + a, f2.z + b] : [f2.z - b, f2.z - a]; push(wallParts, lower.walls, box(l.x + l.w / 2, st.y0, z0, r.x - r.w / 2, top, z1)); }
+        else { const [x0, x1] = up2[0] > 0 ? [f2.x + a, f2.x + b] : [f2.x - b, f2.x - a]; push(wallParts, lower.walls, box(x0, st.y0, l.z + l.d / 2, x1, top, r.z - r.d / 2)); }
+      }
+    }
+    // railings on the stair's open sides: the sides on the edge of the stair that don't stand against a wall of the
+    // lower room (a flight's long sides, sloping with it; any side of the landing)
+    const L0x = lower.position[0] - lower.size[0] / 2, L1x = lower.position[0] + lower.size[0] / 2;
+    const L0z = lower.position[2] - lower.size[2] / 2, L1z = lower.position[2] + lower.size[2] / 2;
+    const near = (a, b) => Math.abs(a - b) < 0.02;
+    for (const p of st.parts) {
+      const px0 = p.x - p.w / 2, px1 = p.x + p.w / 2, pz0 = p.z - p.d / 2, pz1 = p.z + p.d / 2;
+      const up = p.dir ? UPV[p.dir] : null;
+      const sides = [
+        { onEdge: near(pz0, bz0), wall: near(pz0, L0z), alongX: true, c: pz0 },
+        { onEdge: near(pz1, bz1), wall: near(pz1, L1z), alongX: true, c: pz1 },
+        { onEdge: near(px0, bx0), wall: near(px0, L0x), alongX: false, c: px0 },
+        { onEdge: near(px1, bx1), wall: near(px1, L1x), alongX: false, c: px1 },
+      ];
+      for (const sd of sides) {
+        if (!sd.onEdge || sd.wall) continue;
+        if (up && (up[0] !== 0) !== sd.alongX) continue;         // a flight's ends: where you step on and off
+        if (!up) { sd.alongX ? rail(px0, sd.c, px1, sd.c, p.y0) : rail(sd.c, pz0, sd.c, pz1, p.y0); continue; }
+        // sloping: low end to high end
+        if (sd.alongX) { const [xa, xb] = up[0] > 0 ? [px0, px1] : [px1, px0]; rail(xa, sd.c, xb, sd.c, p.y0, p.y1); }
+        else { const [za, zb] = up[1] > 0 ? [pz0, pz1] : [pz1, pz0]; rail(sd.c, za, sd.c, zb, p.y0, p.y1); }
+      }
+    }
+    // the stairwell's lining between the lower ceiling and the upper floor
+    for (const [x0, z0, x1, z1] of [[bx0, bz0, bx1, bz0 + 0.02], [bx0, bz1 - 0.02, bx1, bz1], [bx0, bz0, bx0 + 0.02, bz1], [bx1 - 0.02, bz0, bx1, bz1]]) {
+      push(wallParts, upper.walls, box(x0, yCeil, z0, x1, yUp, z1));
+    }
+    // railings: round the hole upstairs (all but where you step off), and the stair's open sides below
+    const exitP = st.parts[st.parts.length - 1];
+    const side = { north: [bx0, bz0, bx1, bz0], south: [bx0, bz1, bx1, bz1], west: [bx0, bz0, bx0, bz1], east: [bx1, bz0, bx1, bz1] };
+    for (const [name, [ax, az, bx, bz]] of Object.entries(side)) {
+      if (name !== st.exit) { rail(ax, az, bx, bz, yUp); continue; }
+      // the exit side: railing only beside the strip you step off by
+      if (az === bz) { if (exitP.x - exitP.w / 2 > ax + 0.05) rail(ax, az, exitP.x - exitP.w / 2, az, yUp); if (exitP.x + exitP.w / 2 < bx - 0.05) rail(exitP.x + exitP.w / 2, az, bx, az, yUp); }
+      else { if (exitP.z - exitP.d / 2 > az + 0.05) rail(ax, az, ax, exitP.z - exitP.d / 2, yUp); if (exitP.z + exitP.d / 2 < bz - 0.05) rail(ax, exitP.z + exitP.d / 2, ax, bz, yUp); }
+    }
   }
 
   const meshes = [];
@@ -227,6 +349,13 @@ export function buildRooms(THREE, resolved, scene3, style) {
       ? style.surface('wall-shoji', '#ffffff', { roughness: 0.92, map: shojiTexture(THREE, pal.walls.shoji ?? '#f1ebdc', pal.trim ?? '#6e4b33') })
       : style.surface(`wall-${finish}`, pal.walls[finish] ?? pal.walls.plain, { roughness: 0.96 });   // matte
     const mesh = toMesh(list, material, 'room-wall', 'wall');
+    mesh.castShadow = mesh.receiveShadow = true;
+  }
+  for (const [lv, list] of ceilingParts) {
+    const mesh = toMesh(list, mats.ceiling, 'room-ceiling', 'ceiling');
+    mesh.geometry.computeBoundingBox();
+    // hidden in the cutaway overview; a storey's cutaway keeps the ceilings below it (the lower rooms' tops)
+    Object.assign(mesh.userData, { ceiling: true, ceilingTop: mesh.geometry.boundingBox.max.y, level: lv });
     mesh.castShadow = mesh.receiveShadow = true;
   }
   for (const [key, list] of Object.entries(parts)) {

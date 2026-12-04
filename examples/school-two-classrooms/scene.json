@@ -5,12 +5,18 @@
       { "id": "class-a", "type": "classroom", "capacity": 24, "briefRef": "classroom-a", "openings": [ { "wall": "north", "kind": "window", "count": 3 } ] },
       { "id": "class-b", "type": "classroom", "capacity": 24, "briefRef": "classroom-b", "openings": [ { "wall": "north", "kind": "window", "count": 3 } ] },
       { "id": "corridor", "type": "corridor", "size": [20, 2.8], "floor": "tile", "briefRef": "corridor", "openings": [ { "wall": "west", "kind": "door" }, { "wall": "south", "kind": "window", "count": 4 } ] },
-      { "id": "stairwell", "type": "stairwell", "floor": "tile" }
+      { "id": "stairwell", "type": "stairwell", "floor": "tile", "briefRef": "staircase" },
+      { "id": "landing", "type": "stairwell", "floor": "tile", "level": 1 },
+      { "id": "corridor-up", "type": "corridor", "size": [20, 2.8], "floor": "tile", "level": 1, "openings": [ { "wall": "south", "kind": "window", "count": 4 } ] },
+      { "id": "class-c", "type": "classroom", "capacity": 24, "level": 1, "briefRef": "upstairs", "openings": [ { "wall": "north", "kind": "window", "count": 3 } ] }
     ],
     "connections": [
       { "from": "class-a", "to": "corridor", "via": "door" },
       { "from": "class-b", "to": "corridor", "via": "door" },
-      { "from": "corridor", "to": "stairwell", "via": "opening" }
+      { "from": "corridor", "to": "stairwell", "via": "opening" },
+      { "from": "stairwell", "to": "landing", "via": "stairs" },
+      { "from": "landing", "to": "corridor-up", "via": "opening" },
+      { "from": "class-c", "to": "corridor-up", "via": "door" }
     ]
   },
   "objects": [
@@ -25,7 +31,9 @@
     { "id": "desk-b", "room": "class-b", "asset": "student-desk", "grid": {}, "facing": "board-b", "briefRef": "desk-sets" },
     { "id": "cubbies-b", "room": "class-b", "asset": "cubbies", "against": "west" },
     { "id": "lockers", "room": "corridor", "asset": "lockers", "row": "north", "count": 4, "spacing": 0.05, "briefRef": "lockers" },
-    { "id": "stairs", "room": "stairwell", "asset": "staircase", "against": "north", "briefRef": "staircase" }
+    { "id": "board-c", "room": "class-c", "asset": "blackboard", "against": "east" },
+    { "id": "desk-c", "room": "class-c", "asset": "student-desk", "grid": {}, "facing": "board-c" },
+    { "id": "lockers-up", "room": "corridor-up", "asset": "lockers", "row": "north", "count": 3, "spacing": 0.05 }
   ],
   "lights": { "preset": "noon", "sources": [ { "kind": "ceiling-panels" } ] },
   "hero": { "room": "class-a", "from": "cubbies-a", "lookAt": "board-a" }

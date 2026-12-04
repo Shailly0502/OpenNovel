@@ -91,8 +91,12 @@ export async function boot({ scene: resolved, brief, canvas }) {
   // named views (hero, orbits) show the world only; the label card comes back once the visitor moves or looks
   let inputsAtView = 0;
   // the building overview looks in from above: ceilings and ceiling fittings hide while it's on
-  views.onCutaway = on => scene3.traverse(o => { if (o.isMesh && o.userData.ceiling) o.visible = !on; });
-  views.onChange = () => { controls.syncFromCamera(); hotspots.hide(); inputsAtView = controls.inputs; };
+  views.onCutaway = (on, clipY) => {
+    // a storey's cutaway (clipY) keeps the ceilings of the storeys below: they are the tops of the rooms down there
+    scene3.traverse(o => { if (o.isMesh && o.userData.ceiling) o.visible = !on || (clipY !== undefined && o.userData.ceilingTop !== undefined && o.userData.ceilingTop < clipY - 0.5); });
+    renderer.clippingPlanes = on && clipY !== undefined ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), clipY)] : [];
+  };
+  views.onChange = () => { collision.level = collision.levelFor(cam.position.x, cam.position.z, cam.position.y); controls.syncFromCamera(); hotspots.hide(); inputsAtView = controls.inputs; };
   selfTests.attach({ room, props, animals, collision });
 
   views.set('spawn');

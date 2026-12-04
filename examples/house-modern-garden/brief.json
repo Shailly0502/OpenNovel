@@ -1,16 +1,17 @@
 {
-  "title": "Modern house with a front garden, morning",
+  "title": "Two-storey modern house with a front garden, morning",
   "space": "exterior",
   "theme": "generic",
   "place": { "type": "house-garden" },
   "timeOfDay": "morning",
   "outside": "countryside",
   "items": [
-    { "id": "house",  "what": "a modern single-storey house",    "source": "user" },
+    { "id": "house",  "what": "a modern two-storey house",       "source": "user" },
     { "id": "trees",  "what": "trees in the garden",             "source": "user" },
     { "id": "bench",  "what": "a garden bench",                  "source": "inferred", "why": "somewhere to sit in the garden" },
     { "id": "sofa",   "what": "a sofa in the living room",       "source": "inferred", "why": "seen through the open door, it reads as a home" },
-    { "id": "kitchen-counter", "what": "kitchen counters",       "source": "inferred", "why": "the house has a kitchen" }
+    { "id": "kitchen-counter", "what": "kitchen counters",       "source": "inferred", "why": "the house has a kitchen" },
+    { "id": "bedroom", "what": "a bedroom upstairs with a double bed", "source": "inferred", "why": "a two-storey house sleeps upstairs" }
   ],
   "mood": "fresh, clean lines, green garden",
   "heroShot": { "looking": "from the garden gate up the path to the front door, trees either side" }

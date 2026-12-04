@@ -353,6 +353,7 @@
     "heroBrightness": true,
     "noVoid": true,
     "roomsConnected": true,
+    "stairs": true,
     "containment": true,
     "edgeVisible": true,
     "noErrors": true

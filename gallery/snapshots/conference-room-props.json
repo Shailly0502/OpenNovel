@@ -663,6 +663,7 @@
     "heroBrightness": true,
     "noVoid": true,
     "roomsConnected": true,
+    "stairs": true,
     "noErrors": true
   }
 }

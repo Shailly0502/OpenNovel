@@ -97,7 +97,7 @@ export async function createInteractions({ THREE, cam, scene3, resolved, roots, 
     model.traverse(m => { if (m.isMesh) { m.castShadow = !m.userData.seeThrough; m.receiveShadow = true; } });
     it.root.add(model);
     if (glowing) glow(it.root);
-    if (o.generator === 'door') collision.setMoving(o.id, leafFootprint(o, it.value));
+    if (o.generator === 'door') collision.setMoving(o.id, leafFootprint(o, it.value), resolved.rooms.find(r => r.id === o.room)?.level ?? 0);
   }
 
   // where a door's leaf stands (world footprint for collision). A shut outside door needs none (beyond it is

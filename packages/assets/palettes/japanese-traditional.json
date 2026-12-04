@@ -18,7 +18,13 @@
     "maple-red": "#b5452f",
     "black": "#262422",
     "leaf": "#5e8a4c",
-    "autumn": "#c8743a"
+    "autumn": "#c8743a",
+    "off-white": "#e8e5de",
+    "pale-grey": "#c3c2be",
+    "light-grey": "#d2d1cc",
+    "mid-grey": "#9b9b97",
+    "dark-grey": "#6b6c6a",
+    "warm-grey": "#b0aa9f"
   },
   "walls": {
     "plain": "#e6ddc9",

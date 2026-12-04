@@ -20,7 +20,12 @@
     "warm-accent": "#d9a24a",
     "soft-green": "#86c08a",
     "soft-blue": "#8eaad1",
-    "light-oak": "#dccaa9"
+    "light-oak": "#dccaa9",
+    "off-white": "#e8e5de",
+    "pale-grey": "#c3c2be",
+    "dark-grey": "#6b6c6a",
+    "warm-grey": "#b0aa9f",
+    "stone": "#8f897e"
   },
   "walls": {
     "plain": "#ebe9e3",

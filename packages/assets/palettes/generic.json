@@ -19,7 +19,12 @@
     "glass": "#bfd3da",
     "steel": "#a9aeb2",
     "soft-green": "#88bf8a",
-    "soft-blue": "#90add3"
+    "soft-blue": "#90add3",
+    "off-white": "#e8e5de",
+    "pale-grey": "#c3c2be",
+    "dark-grey": "#6b6c6a",
+    "warm-grey": "#b0aa9f",
+    "stone": "#8f897e"
   },
   "walls": {
     "plain": "#ebe8e1",

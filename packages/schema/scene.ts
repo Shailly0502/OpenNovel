@@ -157,6 +157,7 @@ const LightSource = z.strictObject({
 });
 
 const ROOF = z.enum(ROOF_KINDS);
+export const MAX_LEVEL = 2;                    // up to three storeys
 const BuildingRoom = z.strictObject({
   id: Id,
   type: RoomTypeText.default('room'),
@@ -167,6 +168,7 @@ const BuildingRoom = z.strictObject({
   openings: z.array(Opening).default([]),      // windows and outside doors on its outer walls
   briefRef: BriefRef.optional(),               // the room itself is a brief item ("a corridor")
   roof: ROOF.optional(),                       // exteriors: this room's roof, when not the building's (a tower's flat top)
+  level: z.number().int().min(0).max(MAX_LEVEL).default(0),   // storey: 0 ground, 1 first floor, 2 second floor
 });
 
 export const Scene = z.strictObject({
@@ -217,7 +219,8 @@ export const Scene = z.strictObject({
     // a connection is a plain doorway by default; `door` hangs a generated hinged door in it (briefRef / interact
     // directly on the connection mean the same)
     connections: z.array(z.strictObject({
-      from: Id, to: Id, via: z.enum(['door', 'opening']).default('door'),
+      // `stairs` joins rooms on neighbouring levels: the flight stands in the lower room, under a hole in the upper's floor
+      from: Id, to: Id, via: z.enum(['door', 'opening', 'stairs']).default('door'),
       door: z.strictObject({
         style: z.enum(['plain', 'glass']).optional(),
         briefRef: BriefRef.optional(),
@@ -267,8 +270,19 @@ export const Scene = z.strictObject({
       for (const k of ['from', 'to'] as const) if (!roomIds.has(c[k])) ctx.addIssue({ code: 'custom', path: ['building', 'connections', i, k], message: `"${c[k]}" is not a room id` });
       if (c.from === c.to) ctx.addIssue({ code: 'custom', path: ['building', 'connections', i], message: 'a room cannot connect to itself' });
       if ((c.door || c.briefRef || c.interact) && c.via === 'opening') ctx.addIssue({ code: 'custom', path: ['building', 'connections', i], message: 'a door hangs in a doorway: use via "door" (an opening has no door)' });
+      const lf = scene.building!.rooms.find(r => r.id === c.from)?.level ?? 0, lt = scene.building!.rooms.find(r => r.id === c.to)?.level ?? 0;
+      if (c.via === 'stairs') {
+        if (Math.abs(lf - lt) !== 1) ctx.addIssue({ code: 'custom', path: ['building', 'connections', i], message: `stairs join rooms one level apart ("${c.from}" is on level ${lf}, "${c.to}" on level ${lt})` });
+        if (c.door || c.briefRef || c.interact) ctx.addIssue({ code: 'custom', path: ['building', 'connections', i], message: 'stairs have no door' });
+      } else if (lf !== lt) ctx.addIssue({ code: 'custom', path: ['building', 'connections', i, 'via'], message: `"${c.from}" (level ${lf}) and "${c.to}" (level ${lt}) are on different levels: join them with via "stairs"` });
     });
-    if ((!ext || scene.building.rooms.length > 1) && !scene.building.rooms.some(r => r.openings.some(o => o.kind === 'door' && !o.to))) {
+    scene.building.rooms.forEach((r, i) => {
+      if (r.level > 0 && r.openings.some(o => o.kind === 'door' && !o.to)) ctx.addIssue({ code: 'custom', path: ['building', 'rooms', i, 'openings'], message: `"${r.id}" is on level ${r.level}: outside doors go on level 0 (the visitor walks in at the ground)` });
+    });
+    for (let lv = 1; lv <= MAX_LEVEL; lv++) {
+      if (scene.building.rooms.some(r => r.level === lv) && !scene.building.rooms.some(r => r.level === lv - 1)) ctx.addIssue({ code: 'custom', path: ['building', 'rooms'], message: `there are rooms on level ${lv} but none on level ${lv - 1}: upper floors stand on the one below` });
+    }
+    if ((!ext || scene.building.rooms.length > 1) && !scene.building.rooms.some(r => r.level === 0 && r.openings.some(o => o.kind === 'door' && !o.to))) {
       ctx.addIssue({ code: 'custom', path: ['building', 'rooms'], message: 'one room needs an outside door (openings: [{ "wall": …, "kind": "door" }]): the visitor enters through it' });
     }
     const inRoom = (r: string | undefined, path: (string | number)[]) => {
@@ -474,7 +488,7 @@ export interface ResolvedLight {
   room: string;
 }
 
-export interface ResolvedCamera { position: Vec3; target: Vec3; fov: number; cutaway?: boolean }   // cutaway: ceilings hidden (building overview)
+export interface ResolvedCamera { position: Vec3; target: Vec3; fov: number; cutaway?: boolean; clipY?: number }   // cutaway: ceilings hidden (building overview); clipY: everything above cut away (one storey of several)
 
 export interface ResolvedRoom {
   id: string;
@@ -487,6 +501,17 @@ export interface ResolvedRoom {
   floor: (typeof FLOOR_FINISHES)[number] | (typeof GROUND_FINISHES)[number];
   openings: ResolvedOpening[];   // `center` is along the wall in the room's own frame
   briefRef?: string;
+  level?: number;            // storey (0, the ground, when left out); position[1] is its floor height
+}
+
+// Stairs between storeys: the flight stands in `lower`, under a hole (`box`) in `upper`'s floor. `parts` are what you
+// walk on, in climbing order: flights rise from y0 to y1 heading `dir`, landings are flat (dir null). `foot` and `top`
+// are the floor kept clear where you step on and off; `entry` / `exit` the box's sides you step on and off at.
+export interface ResolvedStair {
+  id: string; lower: string; upper: string; kind: 'straight' | 'dog-leg';
+  box: ResolvedRect; parts: (ResolvedRect & { y0: number; y1: number; dir: Wall | null })[];
+  foot: ResolvedRect; top: ResolvedRect; entry: Wall; exit: Wall; wall: Wall;
+  risers: number; rise: number; going: number; width: number; y0: number; y1: number;
 }
 
 // An exterior (scene.json `exterior`), resolved: world coordinates, the yard centred on the origin.
@@ -526,10 +551,11 @@ export interface ResolvedScene {
   outside: string;           // what the windows look out on (the brief's `outside`): city, garden, none…
   rooms: ResolvedRoom[];      // one room, or a building's rooms (world coordinates)
   connections: { from: string; to: string; via: 'door' | 'opening'; position: Vec3; width: number; axis: 'x' | 'z' }[];   // axis: the doorway runs along x (north/south wall) or z
+  stairs?: ResolvedStair[];
   objects: ResolvedObject[];
   animals: ResolvedAnimal[];
   lights: { preset: (typeof LIGHT_PRESETS)[number]; sources: ResolvedLight[] };
-  cameras: Record<'spawn' | 'hero' | 'orbit-1' | 'orbit-2' | 'walk', ResolvedCamera> & { inside?: ResolvedCamera };   // inside: an exterior's hall, seen from its doorway
+  cameras: Record<'spawn' | 'hero' | 'orbit-1' | 'orbit-2' | 'walk', ResolvedCamera> & { inside?: ResolvedCamera; 'floor-1'?: ResolvedCamera; 'floor-2'?: ResolvedCamera };   // inside: an exterior's hall, seen from its doorway; floor-N: the upper storeys' cutaways
   mustShow: Record<string, string[]>;          // brief item id -> ids of the objects/animals that show it
   // the catalogue things a mustShow item names ("laptops, notepads and pens"): each needs one of these ids
   mustShowParts?: Record<string, { thing: string; ids: string[] }[]>;

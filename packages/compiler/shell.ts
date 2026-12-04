@@ -7,6 +7,10 @@
 //   3. The pieces (buildShell): a wall, window or door piece per slot, corner pieces at outer corners, the roof
 //      (the kit's own pieces when they fit the room, else generated from the outline in the kit's colours), and
 //      the plinth, veranda deck, railing and steps up to each outside door.
+// Storeys (a room's `level`): each storey's outline gets its own pieces, one storey pitch (the room height + the
+// floor slab) above the one below, on a band of the plinth's stone that covers the floor between them. A room with
+// nothing above gets its roof; one partly under the storey above gets a flat terrace over the rest; one fully under
+// it gets none (things `on` it stand on the roof of the room above).
 // No kit means a plain outside (the rooms' own walls) with a generated roof. Nothing here knows what kind of
 // building it is: a house, a church and a temple hall differ only in their kit, rooms and options.
 import type { Part, V3, RoofColours } from '../assets/generate.ts';
@@ -16,9 +20,11 @@ import { pieceKey } from '../assets/kits.ts';
 import type { CatalogKitPiece } from '../assets/search.ts';
 import type { PlanOpening, Wall } from '../schema/scene.ts';
 import { WALL_T } from './floorplan.ts';
+import { SLAB } from './stairs.ts';
 
 type Pieces = Record<string, CatalogKitPiece>;
-export interface ShellRoom { id: string; x: number; z: number; w: number; d: number; h: number; roof?: RoofKind }
+export interface ShellRoom { id: string; x: number; z: number; w: number; d: number; h: number; roof?: RoofKind; level?: number }
+const lvOf = (r: ShellRoom) => r.level ?? 0;
 export interface Rect { x: number; z: number; w: number; d: number }
 export interface Instance { file: string; position: V3; rotationY: number; scale: V3 }
 
@@ -29,7 +35,7 @@ const DECK_T = 0.08;
 
 // ---- 1. outline ----
 
-interface Segment { wall: Wall; line: number; s0: number; s1: number; convex: [boolean, boolean] }
+interface Segment { wall: Wall; line: number; s0: number; s1: number; convex: [boolean, boolean]; level: number }
 interface Slot { seg: number; s: number; width: number; kind: 'wall' | 'window' | 'door'; room?: string }
 
 // Where the pieces' wall line runs, out from a room's inner face: through the room's wall, then as far as the
@@ -40,12 +46,12 @@ export function wallLineOffset(kit: KitDef, pieces: Pieces): number {
   return r3(WALL_T + Math.min(d0, WALL_T + 0.2));
 }
 
-function outline(rects: Rect[]): Segment[] {
+function outline(rects: Rect[], level = 0): Segment[] {
   const xs = [...new Set(rects.flatMap(r => [r3(r.x - r.w / 2), r3(r.x + r.w / 2)]))].sort((a, b) => a - b);
   const zs = [...new Set(rects.flatMap(r => [r3(r.z - r.d / 2), r3(r.z + r.d / 2)]))].sort((a, b) => a - b);
   const inside = (x: number, z: number) => rects.some(r => Math.abs(x - r.x) < r.w / 2 - 1e-6 && Math.abs(z - r.z) < r.d / 2 - 1e-6);
   const cell = (i: number, j: number) => i >= 0 && j >= 0 && i < xs.length - 1 && j < zs.length - 1 && inside((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2);
-  const raw: Omit<Segment, 'convex'>[] = [];
+  const raw: Omit<Segment, 'convex' | 'level'>[] = [];
   for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
     if (!cell(i, j)) continue;
     if (!cell(i, j - 1)) raw.push({ wall: 'north', line: zs[j], s0: xs[i], s1: xs[i + 1] });
@@ -55,7 +61,7 @@ function outline(rects: Rect[]): Segment[] {
   }
   // merge touching pieces of the same line
   raw.sort((a, b) => a.wall.localeCompare(b.wall) || a.line - b.line || a.s0 - b.s0);
-  const merged: Omit<Segment, 'convex'>[] = [];
+  const merged: Omit<Segment, 'convex' | 'level'>[] = [];
   for (const s of raw) {
     const last = merged[merged.length - 1];
     if (last && last.wall === s.wall && Math.abs(last.line - s.line) < 1e-6 && Math.abs(last.s1 - s.s0) < 1e-6) last.s1 = s.s1;
@@ -68,7 +74,7 @@ function outline(rects: Rect[]): Segment[] {
       const a = end + dir * 0.01, b = s.line - (ax ? n[1] : n[0]) * 0.01;
       return !inside(ax ? a : b, ax ? b : a);
     };
-    return { ...s, convex: [probe(s.s0, -1), probe(s.s1, 1)] as [boolean, boolean] };
+    return { ...s, convex: [probe(s.s0, -1), probe(s.s1, 1)] as [boolean, boolean], level };
   });
 }
 
@@ -94,7 +100,9 @@ export interface ShellPlan {
 export function planShell(kit: KitDef, pieces: Pieces, rooms: ShellRoom[], openings: Map<string, PlanOpening[]>): ShellPlan {
   const warnings: string[] = [];
   const off = wallLineOffset(kit, pieces);
-  const segments = outline(rooms.map(r => ({ x: r.x, z: r.z, w: r.w + 2 * off, d: r.d + 2 * off })));
+  // each storey's own outline (an upper storey stands inside the one below)
+  const levels = [...new Set(rooms.map(lvOf))].sort((a, b) => a - b);
+  const segments = levels.flatMap(lv => outline(rooms.filter(r => lvOf(r) === lv).map(r => ({ x: r.x, z: r.z, w: r.w + 2 * off, d: r.d + 2 * off })), lv));
   const slots: Slot[] = [];
   segments.forEach((seg, i) => {
     const L = seg.s1 - seg.s0, n = Math.max(1, Math.round(L / kit.module)), step = L / n;
@@ -125,7 +133,7 @@ export function planShell(kit: KitDef, pieces: Pieces, rooms: ShellRoom[], openi
       const [lo, hi] = ALONG_X(wall) ? [r.x - r.w / 2, r.x + r.w / 2] : [r.z - r.d / 2, r.z + r.d / 2];
       const free = slots.filter(sl => {
         const seg = segments[sl.seg];
-        if (seg.wall !== wall || Math.abs(seg.line - line) > 1e-3 || sl.kind !== 'wall') return false;
+        if (seg.level !== lvOf(r) || seg.wall !== wall || Math.abs(seg.line - line) > 1e-3 || sl.kind !== 'wall') return false;
         const half = (win.hole!.width * sl.width) / moduleW / 2 + 0.1;
         return sl.s - half >= lo && sl.s + half <= hi;
       }).sort((a, b) => a.s - b.s);
@@ -200,7 +208,8 @@ export interface ShellResult {
 
 // How far pieces stand out past the wall line (window boxes and sills count), the solid wall band round each
 // room, and the platform (plinth and deck) under the whole building: the walls' box plus the veranda.
-function footprint(kit: KitDef, pieces: Pieces, rooms: ShellRoom[], veranda: number, off: number) {
+function footprint(kit: KitDef, pieces: Pieces, allRooms: ShellRoom[], veranda: number, off: number) {
+  const rooms = allRooms.filter(r => lvOf(r) === 0);     // the ground storey stands on the platform
   const piece = (name: string | undefined) => (name && kit.pack ? pieces[pieceKey(kit.pack, name)] : undefined);
   const usePieces = !!(kit.pack && kit.pieces && piece(kit.pieces.wall[0]));
   const outer = usePieces ? Math.max(0.05, ...[...kit.pieces!.wall, ...kit.pieces!.window, kit.pieces!.door].map(n => piece(n)?.max[2] ?? 0)) : kit.posts ? kit.posts.radius : 0;
@@ -224,7 +233,11 @@ export function buildShell(s: ShellSpec): ShellResult {
   const H = Math.max(...rooms.map(r => r.h));
   const fpr = footprint(kit, pieces, rooms, s.veranda, off);
   const usePieces = fpr.usePieces && !plan.warnings.includes('kit-missing');
-  const { outer, lineRects, walls, P } = fpr;
+  const { outer, walls, P } = fpr;
+  const base = rooms.filter(r => lvOf(r) === 0);
+  const lineOf = (r: ShellRoom): Rect => ({ x: r.x, z: r.z, w: r.w + 2 * off, d: r.d + 2 * off });
+  const lineRects = base.map(lineOf);
+  const pitch = H + SLAB, yOf = (lv: number) => R + lv * pitch;
   const px0 = P.x - P.w / 2, px1 = P.x + P.w / 2, pz0 = P.z - P.d / 2, pz1 = P.z + P.d / 2;
   const pl = kit.plinth;
 
@@ -239,7 +252,7 @@ export function buildShell(s: ShellSpec): ShellResult {
     }
   }
   const deckTop = R, deckBot = Math.max(0, R - DECK_T);
-  for (const c of subtract({ x0: px0, x1: px1, z0: pz0, z1: pz1 }, rooms.map(r => ({ x0: r.x - r.w / 2, x1: r.x + r.w / 2, z0: r.z - r.d / 2, z1: r.z + r.d / 2 })))) {
+  for (const c of subtract({ x0: px0, x1: px1, z0: pz0, z1: pz1 }, base.map(r => ({ x0: r.x - r.w / 2, x1: r.x + r.w / 2, z0: r.z - r.d / 2, z1: r.z + r.d / 2 })))) {
     parts.push(box(c.x0, deckBot, c.z0, c.x1, deckTop, c.z1, s.veranda > 0 ? pl.deck : pl.stone));
   }
   if (s.veranda > 0) {
@@ -311,8 +324,9 @@ export function buildShell(s: ShellSpec): ShellResult {
       const p = piece(name);
       if (!p) continue;
       const sc: V3 = [r3(sl.width / (p.max[0] - p.min[0])), r3(plan.sy), 1];
-      inst.push({ file: p.file, position: [r3(x), R, r3(z)], rotationY: r3(Math.atan2(n[0], n[1])), scale: sc });
-      if (sl.kind === 'window' && kit.pieces!.windowFill && piece(kit.pieces!.windowFill)) inst.push({ file: piece(kit.pieces!.windowFill)!.file, position: [r3(x), R, r3(z)], rotationY: r3(Math.atan2(n[0], n[1])), scale: sc });
+      const y = r3(yOf(seg.level));
+      inst.push({ file: p.file, position: [r3(x), y, r3(z)], rotationY: r3(Math.atan2(n[0], n[1])), scale: sc });
+      if (sl.kind === 'window' && kit.pieces!.windowFill && piece(kit.pieces!.windowFill)) inst.push({ file: piece(kit.pieces!.windowFill)!.file, position: [r3(x), y, r3(z)], rotationY: r3(Math.atan2(n[0], n[1])), scale: sc });
     }
     const cp = piece(kit.pieces!.corner);
     if (cp) for (const seg of plan.segments) for (const [end, convex] of [[seg.s0, seg.convex[0]], [seg.s1, seg.convex[1]]] as [number, boolean][]) {
@@ -324,7 +338,7 @@ export function buildShell(s: ShellSpec): ShellResult {
       const cx = (cp.min[0] + cp.max[0]) / 2, cz = (cp.min[2] + cp.max[2]) / 2;
       let best = 0, bd = -Infinity;
       for (const th of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { const wx = cx * Math.cos(th) + cz * Math.sin(th), wz = -cx * Math.sin(th) + cz * Math.cos(th); const sc = wx * side + wz * n[1]; if (sc > bd + 1e-6) { bd = sc; best = th; } }
-      inst.push({ file: cp.file, position: [r3(x), R, r3(z)], rotationY: r3(best), scale: [1, r3((H + 0.1) / cp.max[1]), 1] });
+      inst.push({ file: cp.file, position: [r3(x), r3(yOf(seg.level)), r3(z)], rotationY: r3(best), scale: [1, r3((H + 0.1) / cp.max[1]), 1] });
     }
   } else if (kit.posts) {
     const { radius, colour, beam } = kit.posts;
@@ -344,6 +358,17 @@ export function buildShell(s: ShellSpec): ShellResult {
     roofBase = R + H + beam.height;
     // a dark filler between each room's ceiling slab and the roof, so no gap shows
     for (const r of lineRects) parts.push(box(r.x - r.w / 2, wallTop, r.z - r.d / 2, r.x + r.w / 2, roofBase, r.z + r.d / 2, beam.colour));
+  }
+
+  // the band between storeys: under each upper storey's walls, from the top of the walls below to its floor, a
+  // little proud of the pieces, round the outer corners
+  for (const seg of plan.segments.filter(g => g.level > 0)) {
+    const n = OUT[seg.wall], ax = ALONG_X(seg.wall), sg = ax ? n[1] : n[0];
+    const out = (usePieces ? outer : WALL_T * 0.5) + 0.04, inn = off - WALL_T;
+    const a = seg.s0 - (seg.convex[0] ? out : 0), b = seg.s1 + (seg.convex[1] ? out : 0);
+    const c0 = seg.line - sg * inn, c1 = seg.line + sg * out;
+    const [y0, y1] = [yOf(seg.level) - SLAB + 0.08, yOf(seg.level) + 0.02];
+    parts.push(ax ? box(a, y0, Math.min(c0, c1), b, y1, Math.max(c0, c1), pl.stone) : box(Math.min(c0, c1), y0, a, Math.max(c0, c1), y1, b, pl.stone));
   }
 
   // roofs
@@ -366,8 +391,8 @@ export function buildShell(s: ShellSpec): ShellResult {
     parts.push(box(px0, roofBase - 0.22, pz0, px0 + 0.24, roofBase, pz1, eb), box(px1 - 0.24, roofBase - 0.22, pz0, px1, roofBase, pz1, eb));
     for (const c of subtract({ x0: px0, x1: px1, z0: pz0, z1: pz1 }, lineRects.map(r => ({ x0: r.x - r.w / 2, x1: r.x + r.w / 2, z0: r.z - r.d / 2, z1: r.z + r.d / 2 })))) parts.push(box(c.x0, roofBase - 0.03, c.z0, c.x1, roofBase, c.z1, colours.under));
   }
-  const roofFor = (kind: RoofKind, rect: Rect, id: string | null) => {
-    const res = roofParts(kind, rect, roofBase, kit, pieces, colours, plan.sy, s.wallColour);
+  const roofFor = (kind: RoofKind, rect: Rect, id: string | null, y0 = roofBase) => {
+    const res = roofParts(kind, rect, y0, kit, pieces, colours, plan.sy, s.wallColour);
     parts.push(...res.parts); inst.push(...res.pieces); warnings.push(...res.warnings);
     top = Math.max(top, res.top);
     if (id) extents[id] = res.extent;
@@ -377,12 +402,43 @@ export function buildShell(s: ShellSpec): ShellResult {
     const stand = roofFor(s.roof, { x: P.x, z: P.z, w: P.w, d: P.d }, null);
     for (const r of rooms) { roofTops[r.id] = stand; roofClear[r.id] = r3(Math.min(P.w, P.d) / 2); }
   } else {
-    rooms.forEach((r, i) => { roofTops[r.id] = roofFor(r.roof ?? s.roof, lineRects[i], r.id); });
+    // a room's roof sits on its own storey's walls; the storey above covers some rooms (all or part)
+    const roofBaseOf = (lv: number) => roofBase + lv * pitch;
+    const box2 = (r: Rect): Box2 => ({ x0: r.x - r.w / 2, x1: r.x + r.w / 2, z0: r.z - r.d / 2, z1: r.z + r.d / 2 });
+    const covered = new Map<string, ShellRoom[]>();                 // room -> the rooms right above it
+    const standArea: Record<string, Rect> = {};                     // the part of the roof things stand on
+    for (const r of rooms) {
+      const lr = lineOf(r), lv = lvOf(r);
+      const above = rooms.filter(u => lvOf(u) === lv + 1 && overlap(box2(lineOf(u)), box2(lr)));
+      if (!above.length) { roofTops[r.id] = roofFor(r.roof ?? s.roof, lr, r.id, roofBaseOf(lv)); standArea[r.id] = lr; continue; }
+      covered.set(r.id, above);
+      const rest = subtract(box2(lr), above.map(u => box2(lineOf(u)))).filter(c => (c.x1 - c.x0) > 0.3 && (c.z1 - c.z0) > 0.3);
+      if (!rest.length) continue;
+      // a flat terrace over the part left open: a parapet only along the storey's outer edge
+      const level = rooms.filter(u => lvOf(u) === lv).map(u => box2(lineOf(u)));
+      const outside = (x: number, z: number) => !level.some(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1);
+      const y0 = roofBaseOf(lv), t = 0.18;
+      for (const c of rest) {
+        const e = { n: outside((c.x0 + c.x1) / 2, c.z0 - 0.01), s: outside((c.x0 + c.x1) / 2, c.z1 + 0.01), w: outside(c.x0 - 0.01, (c.z0 + c.z1) / 2), e: outside(c.x1 + 0.01, (c.z0 + c.z1) / 2) };
+        const x0 = c.x0 - (e.w ? 0.1 : 0), x1 = c.x1 + (e.e ? 0.1 : 0), z0 = c.z0 - (e.n ? 0.1 : 0), z1 = c.z1 + (e.s ? 0.1 : 0);
+        parts.push(box(x0, y0, z0, x1, y0 + 0.2, z1, colours.tile));
+        if (e.n) parts.push(box(x0, y0 + 0.2, z0, x1, y0 + 0.55, z0 + t, colours.edge));
+        if (e.s) parts.push(box(x0, y0 + 0.2, z1 - t, x1, y0 + 0.55, z1, colours.edge));
+        if (e.w) parts.push(box(x0, y0 + 0.2, z0, x0 + t, y0 + 0.55, z1, colours.edge));
+        if (e.e) parts.push(box(x1 - t, y0 + 0.2, z0, x1, y0 + 0.55, z1, colours.edge));
+      }
+      const big = rest.sort((p, q) => (q.x1 - q.x0) * (q.z1 - q.z0) - (p.x1 - p.x0) * (p.z1 - p.z0))[0];
+      standArea[r.id] = { x: (big.x0 + big.x1) / 2, z: (big.z0 + big.z1) / 2, w: big.x1 - big.x0, d: big.z1 - big.z0 };
+      roofTops[r.id] = [r3(standArea[r.id].x), r3(y0 + 0.2), r3(standArea[r.id].z)];
+      extents[r.id] = extentOf(lr, 0.1);
+      top = Math.max(top, y0 + 0.55);
+    }
     // how much of each roof is clear round its standing spot: within its own walls and out from under the
     // other rooms' roofs (a neighbour's eaves and gable overhang reach over a lower roof)
-    rooms.forEach((r, i) => {
+    rooms.forEach(r => {
+      if (!roofTops[r.id]) return;
       const [cx, , cz] = roofTops[r.id];
-      let h = Math.min(lineRects[i].w, lineRects[i].d) / 2;
+      let h = Math.min(standArea[r.id].w, standArea[r.id].d) / 2;
       for (const [id, e] of Object.entries(extents)) {
         if (id === r.id || roofTops[id][1] <= roofTops[r.id][1]) continue;   // only what rises above this roof's standing level
         const gx = Math.max(e.x0 - cx, cx - e.x1), gz = Math.max(e.z0 - cz, cz - e.z1);
@@ -390,6 +446,14 @@ export function buildShell(s: ShellSpec): ShellResult {
       }
       roofClear[r.id] = r3(h);
     });
+    // a room under the storey above, roof and all: what stands on it stands on the roof of the room above its middle
+    const topOf = (r: ShellRoom): ShellRoom => {
+      const above = covered.get(r.id);
+      if (!above || roofTops[r.id]) return r;
+      const mid = above.find(u => Math.abs(r.x - u.x) <= u.w / 2 && Math.abs(r.z - u.z) <= u.d / 2) ?? above[0];
+      return topOf(mid);
+    };
+    for (const r of rooms) if (!roofTops[r.id]) { const t = topOf(r); roofTops[r.id] = roofTops[t.id]; roofClear[r.id] = roofClear[t.id]; }
   }
 
   return { parts, pieces: inst, platform: { ...P, y: R }, walls, steps, passages, doors, roofTops, roofClear, height: r3(top), warnings };
@@ -537,6 +601,7 @@ function subtract(a: Box2, holes: Box2[]): Box2[] {
   return out;
 }
 
+const overlap = (a: Box2, b: Box2) => a.x0 < b.x1 - 1e-6 && b.x0 < a.x1 - 1e-6 && a.z0 < b.z1 - 1e-6 && b.z0 < a.z1 - 1e-6;
 function hash(s: string): number { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
 
 // ---- the floor plan's side: room sizes that suit a kit's roofs ----

@@ -10,9 +10,13 @@
     "id": "house", "kit": "modern", "at": "north", "briefRef": "house",
     "rooms": [
       { "id": "living", "type": "living-room", "size": [7.6, 5.6], "openings": [ { "wall": "south", "kind": "door" }, { "wall": "south", "kind": "window", "count": 2 }, { "wall": "west", "kind": "window", "count": 1 } ] },
-      { "id": "kitchen", "type": "kitchen", "size": [5.6, 5.6], "openings": [ { "wall": "south", "kind": "window", "count": 1 }, { "wall": "east", "kind": "window", "count": 1 } ] }
+      { "id": "kitchen", "type": "kitchen", "size": [5.6, 5.6], "openings": [ { "wall": "south", "kind": "window", "count": 1 }, { "wall": "east", "kind": "window", "count": 1 } ] },
+      { "id": "bedroom", "type": "bedroom", "size": [7.6, 5.6], "level": 1, "openings": [ { "wall": "south", "kind": "window", "count": 2 }, { "wall": "west", "kind": "window", "count": 1 } ] }
     ],
-    "connections": [ { "from": "living", "to": "kitchen", "via": "opening" } ]
+    "connections": [
+      { "from": "living", "to": "kitchen", "via": "opening" },
+      { "from": "living", "to": "bedroom", "via": "stairs" }
+    ]
   },
   "objects": [
     { "id": "oak", "asset": "tree-oak", "scatter": { "count": 3, "area": "edge" }, "briefRef": "trees" },
@@ -20,13 +24,15 @@
     { "id": "shrub", "asset": "shrub", "scatter": { "count": 6, "area": "edge" } },
     { "id": "bench", "asset": "bench", "under": "oak-1", "briefRef": "bench" },
 
-    { "id": "sofa", "room": "living", "asset": "sofa", "against": "north", "briefRef": "sofa" },
+    { "id": "sofa", "room": "living", "asset": "sofa", "against": "west", "briefRef": "sofa" },
     { "id": "coffee-table", "room": "living", "asset": "coffee-table", "near": "sofa" },
     { "id": "rug", "room": "living", "asset": "rug", "at": "center" },
     { "id": "lamp", "room": "living", "asset": "floor-lamp", "rightOf": "sofa" },
     { "id": "counter", "room": "kitchen", "asset": "kitchen-counter", "row": "north", "count": 2, "spacing": 0, "briefRef": "kitchen-counter" },
     { "id": "fridge", "room": "kitchen", "asset": "fridge", "against": "east" },
-    { "id": "table", "room": "kitchen", "asset": "round-table", "at": "center" }
+    { "id": "table", "room": "kitchen", "asset": "round-table", "at": "center" },
+    { "id": "bed", "room": "bedroom", "asset": "bed-double", "against": "east", "briefRef": "bedroom" },
+    { "id": "wardrobe", "room": "bedroom", "asset": "wardrobe-2", "against": "west" }
   ],
   "lights": { "preset": "morning" },
   "hero": { "from": "entrance", "lookAt": "house" }

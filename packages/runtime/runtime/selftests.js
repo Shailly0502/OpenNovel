@@ -87,7 +87,10 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
   // Visible from the hero camera = some point on the target's surface is inside the hero frame and the first
   // thing a ray to it hits belongs to the target.
   function visibleFromHero(targetObjects, hc, opts = {}) {
-    const view = opts.cutaway ? h => blocksView(h) && !h.object.userData.ceiling : blocksView;
+    // a cutaway sees through ceilings, and through everything above its clip height (the storeys above)
+    // in a cutaway the ceilings hide, except those below the storey shown (boot.js onCutaway)
+    const hidden = u => u.ceiling && !(opts.clipY !== undefined && u.ceilingTop !== undefined && u.ceilingTop < opts.clipY - 0.5);
+    const view = opts.cutaway ? h => blocksView(h) && !hidden(h.object.userData) && !(opts.clipY !== undefined && h.point.y > opts.clipY) : blocksView;
     const label = opts.cutaway ? 'the overview' : 'the hero shot';
     const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(hc.projectionMatrix, hc.matrixWorldInverse));
     const samples = surfaceSamples(targetObjects);
@@ -122,8 +125,11 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
       if (absent.length) { results[name] = { pass: false, detail: `${item.what}: no ${absent.join(', no ')} in the world (each thing the user asked for needs its own object with briefRef "${item.id}")` }; continue; }
       let v = visibleFromHero(targets, hc);
       // in a building, something in another room can't be in the hero shot: the cutaway overview must show it
-      if (!v.pass && resolved.cameras['orbit-2']?.cutaway) {
-        const over = visibleFromHero(targets, heroCamera('orbit-2'), { cutaway: true });
+      // (with storeys, each storey's cutaway: orbit-2 the ground, floor-1 and floor-2 the others)
+      for (const name of ['orbit-2', 'floor-1', 'floor-2']) {
+        const c = resolved.cameras[name];
+        if (v.pass || !c?.cutaway) continue;
+        const over = visibleFromHero(targets, heroCamera(name), { cutaway: true, clipY: c.clipY });
         if (over.pass) v = over;
       }
       // in an exterior, what stands inside the hall is checked from the hall's doorway
@@ -302,7 +308,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     const sp = resolved.cameras.spawn.position;
     if (reach.size && ![parts.collision.cell(sp[0], sp[2]), ...parts.collision.ring(sp[0], sp[2], 0.5)].some(k => reach.has(k))) problems.push('the spawn point is cut off from the 1.0 m path');
     for (const c of resolved.animals) {
-      const ring = parts.collision.ring(c.position[0], c.position[2], Math.max(...c.footprint) / 2 + 0.6);
+      const ring = parts.collision.ring(c.position[0], c.position[2], Math.max(...c.footprint) / 2 + 0.6, roomOfId.get(c.id)?.level ?? 0);
       if (!ring.some(k => reach.has(k))) problems.push(`can't walk up to ${c.id}`);
     }
     const unreached = resolved.rooms.filter(r => ![...reach].some(k => inRoom(parts.collision.centre(k), r)));
@@ -310,7 +316,8 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     return { pass: problems.length === 0, detail: problems.join('; ') || (resolved.rooms.length > 1 ? `a 1.0 m path from spawn reaches all ${resolved.rooms.length} rooms, the door and every animal` : 'a 1.0 m path from spawn reaches the door and every animal') };
   }
 
-  const inRoom = ([x, z], r, margin = 0) => Math.abs(x - r.position[0]) <= r.size[0] / 2 - margin && Math.abs(z - r.position[2]) <= r.size[2] / 2 - margin;
+  // a collision cell centre [x, z, level] inside room r (on r's storey)
+  const inRoom = ([x, z, lv = 0], r, margin = 0) => lv === (r.level ?? 0) && Math.abs(x - r.position[0]) <= r.size[0] / 2 - margin && Math.abs(z - r.position[2]) <= r.size[2] / 2 - margin;
 
   // Buildings: rooms apart, doorways lined up on both sides, every room reachable on foot.
   function roomsConnected() {
@@ -320,6 +327,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
       const a = R[i], b = R[j];
       if (a.outdoor || b.outdoor) continue;           // a hall stands inside the yard
+      if ((a.level ?? 0) !== (b.level ?? 0)) continue; // one above the other
       const ox = Math.min(a.position[0] + a.size[0] / 2, b.position[0] + b.size[0] / 2) - Math.max(a.position[0] - a.size[0] / 2, b.position[0] - b.size[0] / 2);
       const oz = Math.min(a.position[2] + a.size[2] / 2, b.position[2] + b.size[2] / 2) - Math.max(a.position[2] - a.size[2] / 2, b.position[2] - b.size[2] / 2);
       if (ox > -0.2 && oz > -0.2) problems.push(`${a.id} and ${b.id} overlap (their walls run into each other)`);
@@ -345,6 +353,47 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
       return { pass: problems.length === 0, detail: problems.join('; ') || `the ${indoor.map(r => r.id).join(', ')} can be reached from the yard: up the steps and through ${resolved.exterior.passages.length === 1 ? 'the doorway' : `${resolved.exterior.passages.length} doorways`}${resolved.connections.length ? `, ${resolved.connections.length} doorways inside lined up` : ''}` };
     }
     return { pass: problems.length === 0, detail: problems.join('; ') || `${R.length} rooms, ${resolved.connections.length} doorways lined up, every room reachable` };
+  }
+
+  // Stairs between storeys: risers no higher than 0.19 m, treads at least 0.25 m deep, 2.0 m clear above every
+  // flight, the flights meet both floors, and the visitor can walk onto the foot and off at the top.
+  function stairsCheck() {
+    const S = resolved.stairs ?? [];
+    const problems = [];
+    const sp = resolved.cameras.spawn.position;
+    const reach = parts.collision.floodBody(sp[0], sp[2]);
+    const UPV = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
+    let minHead = Infinity;
+    for (const st of S) {
+      const lo = roomById(resolved, st.lower), hi = roomById(resolved, st.upper);
+      if (!lo || !hi) { problems.push(`${st.id} joins a room that isn't there`); continue; }
+      if (st.rise > 0.19 + 1e-3) problems.push(`${st.id}: risers ${cm(st.rise)} cm high (at most 19 cm)`);
+      if (Math.abs(st.y0 - lo.position[1]) > 0.01 || Math.abs(st.y1 - hi.position[1]) > 0.01) problems.push(`${st.id} doesn't meet both floors (${st.y0.toFixed(2)}–${st.y1.toFixed(2)} m, floors at ${lo.position[1].toFixed(2)} and ${hi.position[1].toFixed(2)} m)`);
+      if (Math.abs(st.risers * st.rise - (st.y1 - st.y0)) > 0.02) problems.push(`${st.id}: ${st.risers} risers of ${cm(st.rise)} cm don't add up to the climb`);
+      for (const f of st.parts.filter(q => q.dir)) {
+        const steps = Math.round((f.y1 - f.y0) / st.rise);
+        const len = UPV[f.dir][0] ? f.w : f.d;
+        if (steps > 0 && len / steps < 0.25 - 1e-3) problems.push(`${st.id}: treads ${cm(len / steps)} cm deep (at least 25 cm)`);
+        // the lowest thing above the flight: the upper room's ceiling, or another stair standing on the upper floor
+        for (let t = 0.05; t < 1; t += 0.1) for (const u of [-0.4, 0, 0.4]) {
+          const up = UPV[f.dir], side = [-up[1], up[0]];
+          const x = f.x + up[0] * (t - 0.5) * len + side[0] * u * (up[0] ? f.d : f.w);
+          const z = f.z + up[1] * (t - 0.5) * len + side[1] * u * (up[0] ? f.d : f.w);
+          const h = parts.collision.stairHeight(x, z) ?? f.y0;
+          let ceil = hi.position[1] + hi.size[1];
+          for (const o of S) if (o !== st && o.lower === hi.id && Math.abs(x - o.box.x) < o.box.w / 2 && Math.abs(z - o.box.z) < o.box.d / 2) ceil = Math.min(ceil, o.y0);
+          const lowerCeil = lo.position[1] + lo.size[1];
+          if (!(Math.abs(x - st.box.x) < st.box.w / 2 - 1e-3 && Math.abs(z - st.box.z) < st.box.d / 2 - 1e-3)) ceil = Math.min(ceil, lowerCeil);
+          minHead = Math.min(minHead, ceil - h);
+        }
+      }
+      const lvLo = lo.level ?? 0, lvHi = hi.level ?? 0;
+      if (!reach.has(parts.collision.cell(st.foot.x, st.foot.z, lvLo))) problems.push(`can't walk to the foot of ${st.id} in ${lo.id}`);
+      if (!reach.has(parts.collision.cell(st.top.x, st.top.z, lvHi))) problems.push(`can't step off ${st.id} at the top in ${hi.id}`);
+    }
+    if (minHead < 2.0 - 1e-3) problems.push(`only ${minHead.toFixed(2)} m headroom above a flight (at least 2.0 m)`);
+    if (!S.length) return { pass: true, detail: 'no stairs' };
+    return { pass: problems.length === 0, detail: problems.join('; ') || S.map(st => `${st.id}: ${st.kind}, ${st.risers} risers of ${cm(st.rise)} cm, treads ${cm(st.going)} cm`).join('; ') + `; ${minHead.toFixed(2)} m headroom; foot and top reached on foot` };
   }
 
   const resolvedAnimal = id => resolved.animals.find(c => c.id === id);
@@ -476,6 +525,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     let rays = 0, misses = 0;
     for (const [name, c] of Object.entries(resolved.cameras)) {
       if (sky && Math.hypot(c.position[0] - sky.position.x, c.position[1], c.position[2] - sky.position.z) > r - 1) problems.push(`the ${name} camera is outside the sky dome`);
+      if (c.cutaway) continue;                       // a storey's cutaway looks straight down at the building
       const origin = new THREE.Vector3(...c.position);
       for (let k = 0; k < 16; k++) for (const pitch of [-0.04, -0.25]) {
         const a = (k / 16) * Math.PI * 2, dir = new THREE.Vector3(Math.sin(a), Math.tan(pitch), Math.cos(a)).normalize();
@@ -631,6 +681,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
       results.heroBrightness = heroBrightness();
       results.noVoid = noVoid();
       results.roomsConnected = roomsConnected();
+      results.stairs = stairsCheck();
       if (resolved.exterior) { results.containment = containment(); results.edgeVisible = edgeVisible(); }
       results.noErrors = { pass: world.errors.length === 0, detail: world.errors.slice(0, 5).join(' | ') || 'no errors' };
       return results;

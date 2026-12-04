@@ -90,6 +90,8 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
   // heroClearance (docs: "something large fills the near third of the hero shot"): estimate the share of the frame
   // each solid thing in the near third covers (its width × height over distance², against the frame's size)
   const heights = new Map([...objects.map(o => [o.id, o.size[1]] as const), ...animals.map(a => [a.id, a.height] as const), ...blocks.map(b => [b.id, b.h] as const)]);
+  // how wide each thing looks (a tree by its crown, not the trunk it collides with)
+  const wide = new Map(objects.map(o => [o.id, Math.max(o.size[0], o.size[2], o.footprint?.[0] ?? 0, o.footprint?.[1] ?? 0)] as const));
   const vfov = (fov * Math.PI) / 180, frame = 2 * Math.tan(hfov / 2) * 2 * Math.tan(vfov / 2);
   const nearFill = (x: number, z: number) => {
     const toTarget = Math.hypot(target[0] - x, target[2] - z);
@@ -100,7 +102,7 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
       if (d > toTarget / 3) continue;
       const a = Math.atan2(f.x - x, f.z - z);
       if (Math.abs(Math.atan2(Math.sin(a - look), Math.cos(a - look))) > hfov / 2 + 0.3) continue;   // behind or beside
-      worst = Math.max(worst, (Math.max(f.w, f.d) * (heights.get(f.id) ?? 1)) / (d * d) / frame);
+      worst = Math.max(worst, ((wide.get(f.id) ?? Math.max(f.w, f.d)) * (heights.get(f.id) ?? 1)) / (d * d) / frame);
     }
     return worst;
   };
@@ -135,7 +137,12 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
     return Math.abs(Math.atan2(Math.sin(to - look), Math.cos(to - look))) < hfov / 2 * 0.92;
   };
   const keyPoints = keyIds.map(id => objById.get(id)?.position ?? animalById.get(id)?.position).filter((p): p is Vec3 => !!p);
-  const keyScore = (x: number, z: number) => keyPoints.reduce((s, p) => s + (inFrame(x, z, p[0], p[2]) ? 0 : 3), 0);
+  // and up and down: the top of each mustShow item standing up high (a spire on a tower) inside the frame, looking at
+  // the target (things on the ground show well enough by their foot: a tree's crown may leave the frame)
+  const keyTops = keyIds.map((id): Vec3 | null => { const o = objById.get(id); return o && o.position[1] > 1.0 ? [o.position[0], o.position[1] + o.size[1], o.position[2]] : null; }).filter((p): p is Vec3 => !!p);
+  const pitchTo = (x: number, z: number, p: Vec3) => Math.atan2(p[1] - EYE_HEIGHT, Math.max(0.1, Math.hypot(p[0] - x, p[2] - z)));
+  const inFrameV = (x: number, z: number, p: Vec3, ty = target[1]) => Math.abs(pitchTo(x, z, p) - pitchTo(x, z, [target[0], ty, target[2]])) < vfov / 2 * 0.92;
+  const keyScore = (x: number, z: number) => keyPoints.reduce((s, p) => s + (inFrame(x, z, p[0], p[2]) ? 0 : 3), 0) + keyTops.reduce((s, p) => s + (inFrameV(x, z, p) ? 0 : 1), 0);
   let pick: { x: number; z: number; score: number } | null = null;
   let fallback = { x: 0, z: 0, clear: -Infinity };
   for (let x = -hx + 0.3; x <= hx - 0.3 + 1e-6; x += 0.1) for (let z = -hz + 0.3; z <= hz - 0.3 + 1e-6; z += 0.1) {
@@ -170,8 +177,16 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
   }
   if (!pick && !alongAt) warnings.push(`No spot for the hero camera has ${scene.hero.behind ?? scene.hero.from} in view with nothing large right in front of it; using the most open spot. Remove or move furniture, or change hero.`);
   const heroAt = alongAt ?? pick ?? fallback;
+  // a mustShow item's top above the frame (a tall tower close up): look up just enough to take it in
+  let lookY = target[1];
+  for (const p of keyTops) {
+    if (inFrameV(heroAt.x, heroAt.z, p, lookY)) continue;
+    const d = Math.max(0.1, Math.hypot(target[0] - heroAt.x, target[2] - heroAt.z));
+    const want = pitchTo(heroAt.x, heroAt.z, p) - vfov / 2 * 0.85;
+    if (want > pitchTo(heroAt.x, heroAt.z, [target[0], lookY, target[2]])) lookY = Math.min(EYE_HEIGHT + Math.tan(Math.min(want, 0.6)) * d, p[1]);
+  }
   // looking down a table, stand a little taller so the nearest chair sits low in the frame
-  const hero: ResolvedCamera = { position: [r4(heroAt.x), alongAt ? 1.75 : EYE_HEIGHT, r4(heroAt.z)], target: target.map(r4) as Vec3, fov };
+  const hero: ResolvedCamera = { position: [r4(heroAt.x), alongAt ? 1.75 : EYE_HEIGHT, r4(heroAt.z)], target: [r4(target[0]), r4(lookY), r4(target[2])], fov };
   const heroPos = hero.position;
 
   // orbits: two opposite high corners looking at the middle of the room

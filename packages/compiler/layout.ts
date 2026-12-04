@@ -161,6 +161,10 @@ export interface LayoutOptions {
   fixed?: Map<string, { wall: Wall; center: number; y: number; covers?: boolean }>;
   seed?: string;                                                                       // seeds scattered props and small turns (sceneId)
   outdoor?: OutdoorLayout;
+  // floor kept free of solid things (stairs, a stairwell), room frame; ceilingHole: the stairwell above it too (no
+  // ceiling lights there); entry: a way in like a doorway (the foot or the top of a stair: the 1.0 m path reaches it)
+  // approach: the way to a stair's end (kept free of furniture, walked through)
+  keepOut?: { id: string; x: number; z: number; w: number; d: number; ceilingHole?: boolean; entry?: boolean; approach?: boolean }[];
 }
 
 // An exterior's walkable area: rectangle or round (the ellipse inside the size); blocks are fixed solids (a hall's
@@ -199,11 +203,17 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
 
   // every doorway keeps the floor in front of it clear; the main door is the outside one if the room has it
   const doorways = openings.filter(o => o.kind !== 'window');
-  if (!doorways.length) throw new LayoutError(`room ${roomId} has no door or opening`);
-  const doorOpening = doorways.find(o => o.kind === 'door' && !o.to) ?? doorways[0];
-  const doorFrame = wallFrame(doorOpening.wall, size);
-  const doorPoint: V2 = { x: doorFrame.centre.x + doorFrame.t.x * doorOpening.center, z: doorFrame.centre.z + doorFrame.t.z * doorOpening.center };
-  const doorInside: V2 = { x: doorPoint.x + doorFrame.n.x * 0.9, z: doorPoint.z + doorFrame.n.z * 0.9 };
+  const entries: V2[] = (opts.keepOut ?? []).filter(k => k.entry).map(k => ({ x: k.x, z: k.z }));
+  // the stair itself (and the hole upstairs): the 1.0 m path goes round it, onto it only at the foot
+  const stairBlocks = (opts.keepOut ?? []).filter(k => !k.entry && !k.approach).map(k => ({ x: k.x, z: k.z, w: k.w, d: k.d, rot: 0 }));
+  if (!doorways.length && !entries.length) throw new LayoutError(`room ${roomId} has no door or opening`);
+  // a room reached only by stairs: its way in is the stair's end (and its "door" wall the one nearest it)
+  const doorOpening = doorways.find(o => o.kind === 'door' && !o.to) ?? doorways[0] ?? null;
+  const nearestWall = (p: V2): Wall => ([['west', p.x + hx], ['east', hx - p.x], ['north', p.z + hz], ['south', hz - p.z]] as [Wall, number][]).sort((a, b) => a[1] - b[1])[0][0];
+  const doorFrame = doorOpening ? wallFrame(doorOpening.wall, size) : null;
+  const doorPoint: V2 = doorOpening && doorFrame ? { x: doorFrame.centre.x + doorFrame.t.x * doorOpening.center, z: doorFrame.centre.z + doorFrame.t.z * doorOpening.center } : entries[0];
+  const doorInside: V2 = doorFrame ? { x: doorPoint.x + doorFrame.n.x * 0.9, z: doorPoint.z + doorFrame.n.z * 0.9 } : entries[0];
+  const doorWall: Wall = doorOpening ? doorOpening.wall : nearestWall(entries[0]);
   const doorZones: Body[] = doorways.map((o, k) => {
     const f = wallFrame(o.wall, size);
     const px = f.centre.x + f.t.x * o.center, pz = f.centre.z + f.t.z * o.center;
@@ -213,6 +223,7 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
   const out = opts.outdoor;
   for (const b of out?.blocks ?? []) doorZones.push({ id: b.id, kind: 'object', solid: true, parent: null, y: 0, h: 3, x: b.x, z: b.z, rot: 0, w: b.w + 0.2, d: b.d + 0.2 });
   for (const c of out?.clear ?? []) doorZones.push({ id: c.id, kind: 'object', solid: true, parent: null, y: 0, h: 3, x: c.x, z: c.z, rot: c.rot, w: c.w, d: c.d });
+  for (const k of opts.keepOut ?? []) doorZones.push({ id: k.id, kind: 'object', solid: true, parent: null, y: 0, h: 3, x: k.x, z: k.z, rot: 0, w: k.w, d: k.d });
   const firstWindow = openings.find(o => o.kind === 'window');
   const windowInside = (): V2 => {
     if (!firstWindow) return { x: 0, z: 0 };
@@ -891,7 +902,7 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
     const pathProblem = (): string | null => {
       const objects = [...bodies.values()].filter(b => b.kind === 'object').map(b => ({ id: b.id, position: [b.x, b.y, b.z], rotationY: b.rot, size: [b.w, b.h, b.d], solid: b.solid && b.parent === null && !b.mounted, parent: b.parent, mounted: b.mounted, surfaceY: null }) as unknown as ResolvedObject);
       const animals = [...bodies.values()].filter(b => b.kind === 'animal').map(b => ({ id: b.id, position: [b.x, 0, b.z], rotationY: b.rot, footprint: [b.w, b.d], height: b.h }) as unknown as ResolvedAnimal);
-      const c = geometryChecks({ size, objects, animals, openings, outdoor: out }).find(x => x.name === 'blockedPath')!;
+      const c = geometryChecks({ size, objects, animals, openings, outdoor: out, entries, stairBlocks }).find(x => x.name === 'blockedPath')!;
       return c.pass ? null : c.detail;
     };
     const shift = (u: { members: string[] }, dx: number, dz: number) => { for (const id of u.members) { const b = bodies.get(id)!; b.x += dx; b.z += dz; } };
@@ -956,12 +967,19 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
     const before = new Map([...bodies.values()].map(b => [b.id, { x: b.x, z: b.z }]));
     const moving = new Set(units.flatMap(u => u.members));
     const still = [...bodies.values()].filter(b => b.kind === 'object' && b.solid && b.parent === null && !b.mounted && !moving.has(b.id));
-    const grid = occupancy(size, [...still, ...(out?.blocks ?? []).map(k => ({ x: k.x, z: k.z, w: k.w, d: k.d, rot: 0 }))], 0.1, PATH_CLEARANCE, out?.round);
+    const grid = occupancy(size, [...still, ...(out?.blocks ?? []).map(k => ({ x: k.x, z: k.z, w: k.w, d: k.d, rot: 0 })), ...stairBlocks], 0.1, PATH_CLEARANCE, out?.round);
     const doorways = openings.filter(o => o.kind !== 'window');
-    const inside = (o: ResolvedOpening) => { const f = wallFrame(o.wall, size); return grid.cell(f.centre.x + f.t.x * o.center + f.n.x * 0.7, f.centre.z + f.t.z * o.center + f.n.z * 0.7); };
+    const inside = (o: ResolvedOpening) => {     // (as in geometryChecks: the free spot nearest the doorway's middle)
+      const f = wallFrame(o.wall, size);
+      const at = (s: number) => grid.cell(f.centre.x + f.t.x * (o.center + s) + f.n.x * 0.7, f.centre.z + f.t.z * (o.center + s) + f.n.z * 0.7);
+      for (let s = 0; s <= o.width / 2 + 1e-6; s += 0.1) for (const k of s ? [at(s), at(-s)] : [at(0)]) if (grid.free(k)) return k;
+      return at(0);
+    };
     const main = doorways.find(o => o.kind === 'door' && !o.to) ?? doorways[0];
+    const ends = [...doorways.filter(o => o !== main).map(inside), ...entries.map(p => grid.cell(p.x, p.z))];
+    const from = main ? inside(main) : ends.shift();
     const route = new Set<number>();
-    for (const o of doorways) if (o !== main) for (const k of grid.path(inside(main), inside(o))) route.add(k);
+    if (from !== undefined) for (const e of ends) for (const k of grid.path(from, e)) route.add(k);
     const routePts = [...route].map(k => grid.centre(k));
     const onRoute = (b: Body) => {
       const B = grow(b), c = Math.cos(B.rot), s = Math.sin(B.rot);
@@ -1043,7 +1061,21 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
       // a grid of 1.2 × 0.3 m panels flush with the ceiling, about one per 2.4 m each way
       const nx = Math.max(1, Math.round(size[0] / 2.4)), nz = Math.max(1, Math.round(size[2] / 2.4));
       const panels: Vec3[] = [];
-      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) panels.push([r4(-hx + (size[0] * (i + 0.5)) / nx), r4(size[1] - 0.04), r4(-hz + (size[2] * (k + 0.5)) / nz)]);
+      // none over a stairwell (the panel's half size + 0.15 m clear of the hole)
+      const holes = (opts.keepOut ?? []).filter(k => k.ceilingHole);
+      const inHole = (x: number, z: number) => holes.some(h => Math.abs(x - h.x) < h.w / 2 + 0.75 && Math.abs(z - h.z) < h.d / 2 + 0.3);
+      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+        const x = r4(-hx + (size[0] * (i + 0.5)) / nx), z = r4(-hz + (size[2] * (k + 0.5)) / nz);
+        if (!inHole(x, z)) panels.push([x, r4(size[1] - 0.04), z]);
+      }
+      if (!panels.length) {
+        // all of the grid over the hole: one panel at the free spot nearest the room's middle
+        const spots: [number, number][] = [];
+        for (let x = -hx + 0.75; x <= hx - 0.75 + 1e-6; x += 0.25) for (let z = -hz + 0.3; z <= hz - 0.3 + 1e-6; z += 0.25) if (!inHole(x, z)) spots.push([x, z]);
+        spots.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+        if (spots.length) panels.push([r4(spots[0][0]), r4(size[1] - 0.04), r4(spots[0][1])]);
+      }
+      if (!panels.length) continue;    // a room that is all stairwell: lit by the rooms around it
       lights.push({ kind: s.kind, position: panels[0], panels, room: roomId });
       continue;
     }
@@ -1095,7 +1127,7 @@ export function layoutScene(scene: RoomScene, catalog: Catalog, opts: LayoutOpti
     };
   });
 
-  return { objects, animals, openings, lights, door: { position: [r4(doorPoint.x), 0, r4(doorPoint.z)], wall: doorOpening.wall }, warnings, fixes };
+  return { objects, animals, openings, lights, door: { position: [r4(doorPoint.x), 0, r4(doorPoint.z)], wall: doorWall }, warnings, fixes };
 }
 
 function landmarkPoint(at: string, bodies: Map<string, Body>, doorInside: V2, windowInside: () => V2): V2 {
@@ -1139,7 +1171,9 @@ export class LayoutError extends Error {}
 export interface GeometryCheck { name: 'floating' | 'overlapping' | 'blockedPath' | 'floorSpace'; pass: boolean; detail: string }
 
 // One room, in its own frame (centred on the origin), with all its doorways.
-export function geometryChecks(r: { size: Vec3; objects: ResolvedObject[]; animals: ResolvedAnimal[]; openings: ResolvedOpening[]; outdoor?: OutdoorLayout }): GeometryCheck[] {
+// entries: other ways in, inside the room (the foot or top of a stair); stairBlocks: the stairs and the holes over
+// them, which the path goes round
+export function geometryChecks(r: { size: Vec3; objects: ResolvedObject[]; animals: ResolvedAnimal[]; openings: ResolvedOpening[]; outdoor?: OutdoorLayout; entries?: V2[]; stairBlocks?: { x: number; z: number; w: number; d: number; rot: number }[] }): GeometryCheck[] {
   const checks: GeometryCheck[] = [];
   const size = r.size;
   const out = r.outdoor;
@@ -1178,15 +1212,25 @@ export function geometryChecks(r: { size: Vec3; objects: ResolvedObject[]; anima
 
   // blocked paths: a 1.0 m wide path (footprints grown by 0.5 m) from inside the door must reach the room and every animal
   const blockBodies = (out?.blocks ?? []).map(k => ({ x: k.x, z: k.z, w: k.w, d: k.d, rot: 0 }));
-  const grid = occupancy(size, [...solids.filter(b => b.kind === 'object'), ...blockBodies], 0.1, PATH_CLEARANCE, out?.round);
+  const grid = occupancy(size, [...solids.filter(b => b.kind === 'object'), ...blockBodies, ...(r.stairBlocks ?? [])], 0.1, PATH_CLEARANCE, out?.round);
   const doorways = r.openings.filter(o => o.kind !== 'window');
-  const inside = (o: ResolvedOpening) => { const f = wallFrame(o.wall, size); return grid.cell(f.centre.x + f.t.x * o.center + f.n.x * 0.7, f.centre.z + f.t.z * o.center + f.n.z * 0.7); };
+  // 0.7 m in from a doorway: its middle, or the free spot nearest it across the doorway's width (a stair's side can
+  // run past one half of it)
+  const inside = (o: ResolvedOpening) => {
+    const f = wallFrame(o.wall, size);
+    const at = (s: number) => grid.cell(f.centre.x + f.t.x * (o.center + s) + f.n.x * 0.7, f.centre.z + f.t.z * (o.center + s) + f.n.z * 0.7);
+    for (let s = 0; s <= o.width / 2 + 1e-6; s += 0.1) for (const k of s ? [at(s), at(-s)] : [at(0)]) if (grid.free(k)) return k;
+    return at(0);
+  };
   const main = doorways.find(o => o.kind === 'door' && !o.to) ?? doorways[0];
-  const start = inside(main);
+  const entries = r.entries ?? [];
+  const start = main ? inside(main) : grid.cell(entries[0].x, entries[0].z);
+  const from = main ? `the ${main.wall} ${main.kind}` : 'the stairs';
   const reach = grid.flood(start);
   const unreachable: string[] = [];
-  if (!grid.free(start)) unreachable.push('the doorway itself is blocked');
-  for (const o of doorways) if (o !== main && !reach.has(inside(o))) unreachable.push(`can't walk from the ${main.wall} ${main.kind} to the ${o.kind}${o.to ? ` to ${o.to}` : ''} on the ${o.wall} wall`);
+  if (!grid.free(start)) unreachable.push(main ? 'the doorway itself is blocked' : 'the end of the stairs is blocked');
+  for (const o of doorways) if (o !== main && !reach.has(inside(o))) unreachable.push(`can't walk from ${from} to the ${o.kind}${o.to ? ` to ${o.to}` : ''} on the ${o.wall} wall`);
+  for (const p of entries) if (!reach.has(grid.cell(p.x, p.z))) unreachable.push(`can't walk from ${from} to the stairs`);
   for (const c of r.animals) {
     const ring = grid.ring(c.position[0], c.position[2], Math.max(...c.footprint) / 2 + PATH_CLEARANCE + 0.1);
     if (!ring.some(k => reach.has(k))) unreachable.push(`can't walk from the ${out ? 'gate' : 'door'} to ${c.id}`);

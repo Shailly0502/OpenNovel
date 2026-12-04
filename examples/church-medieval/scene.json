@@ -1,6 +1,6 @@
 {
   "exterior": {
-    "walkable": { "shape": "rectangle", "size": [26, 30] },
+    "walkable": { "shape": "rectangle", "size": [26, 38] },
     "ground": "grass",
     "edge": { "kind": "garden-wall", "entrance": "south" },
     "vista": "countryside",
@@ -9,13 +9,19 @@
   "building": {
     "id": "church", "kit": "medieval-brick", "at": "north", "briefRef": "church",
     "rooms": [
-      { "id": "nave", "type": "nave", "size": [6, 12], "openings": [ { "wall": "east", "kind": "window", "count": 3 }, { "wall": "west", "kind": "window", "count": 3 } ] },
-      { "id": "tower", "type": "tower", "size": [4.4, 4.4], "roof": "flat", "openings": [ { "wall": "south", "kind": "door" } ] }
+      { "id": "nave", "type": "nave", "size": [7, 13], "openings": [ { "wall": "east", "kind": "window", "count": 3 }, { "wall": "west", "kind": "window", "count": 3 } ] },
+      { "id": "tower", "type": "tower", "size": [6.5, 6], "roof": "flat", "openings": [ { "wall": "south", "kind": "door" } ] },
+      { "id": "tower-1", "type": "tower", "size": [6.5, 6], "level": 1, "roof": "flat", "openings": [ { "wall": "south", "kind": "window" }, { "wall": "east", "kind": "window" } ] },
+      { "id": "tower-2", "type": "belfry", "size": [6.5, 6], "level": 2, "roof": "flat", "openings": [ { "wall": "south", "kind": "window" }, { "wall": "east", "kind": "window" }, { "wall": "west", "kind": "window" } ] }
     ],
-    "connections": [ { "from": "tower", "to": "nave", "via": "opening" } ]
+    "connections": [
+      { "from": "tower", "to": "nave", "via": "opening" },
+      { "from": "tower", "to": "tower-1", "via": "stairs" },
+      { "from": "tower-1", "to": "tower-2", "via": "stairs" }
+    ]
   },
   "objects": [
-    { "id": "spire", "asset": "church-spire", "on": "tower", "briefRef": "spire" },
+    { "id": "spire", "asset": "church-spire", "on": "tower-2", "briefRef": "spire" },
     { "id": "oak", "asset": "tree-oak", "scatter": { "count": 4, "area": "edge" }, "briefRef": "trees" },
     { "id": "tree", "asset": "tree", "scatter": { "count": 3, "area": "edge" }, "briefRef": "trees" },
     { "id": "shrub", "asset": "shrub", "scatter": { "count": 5, "area": "edge" } },

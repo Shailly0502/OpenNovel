@@ -480,13 +480,229 @@
       ],
       "rotationY": 0
     },
-    "stairs": {
+    "lockers-up-1": {
       "position": [
-        -6.9,
-        0,
-        -5.52
+        -1.75,
+        3.25,
+        -1.155
       ],
       "rotationY": 0
+    },
+    "lockers-up-2": {
+      "position": [
+        -4.7,
+        3.25,
+        -1.155
+      ],
+      "rotationY": 0
+    },
+    "lockers-up-3": {
+      "position": [
+        1.75,
+        3.25,
+        -1.155
+      ],
+      "rotationY": 0
+    },
+    "board-c": {
+      "position": [
+        4.43,
+        4.1,
+        -6.14
+      ],
+      "rotationY": -1.5708
+    },
+    "desk-c-1": {
+      "position": [
+        1.975,
+        3.25,
+        -9.79
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-2": {
+      "position": [
+        1.975,
+        3.25,
+        -8.49
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-3": {
+      "position": [
+        1.975,
+        3.25,
+        -7.19
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-4": {
+      "position": [
+        1.975,
+        3.25,
+        -5.89
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-5": {
+      "position": [
+        1.975,
+        3.25,
+        -4.59
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-6": {
+      "position": [
+        1.975,
+        3.25,
+        -3.29
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-7": {
+      "position": [
+        0.575,
+        3.25,
+        -9.79
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-8": {
+      "position": [
+        0.575,
+        3.25,
+        -8.49
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-9": {
+      "position": [
+        0.575,
+        3.25,
+        -7.19
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-10": {
+      "position": [
+        0.575,
+        3.25,
+        -5.89
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-11": {
+      "position": [
+        0.575,
+        3.25,
+        -4.59
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-12": {
+      "position": [
+        0.575,
+        3.25,
+        -3.29
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-13": {
+      "position": [
+        -0.825,
+        3.25,
+        -9.79
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-14": {
+      "position": [
+        -0.825,
+        3.25,
+        -8.49
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-15": {
+      "position": [
+        -0.825,
+        3.25,
+        -7.19
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-16": {
+      "position": [
+        -0.825,
+        3.25,
+        -5.89
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-17": {
+      "position": [
+        -0.825,
+        3.25,
+        -4.59
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-18": {
+      "position": [
+        -0.825,
+        3.25,
+        -3.29
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-19": {
+      "position": [
+        -2.225,
+        3.25,
+        -9.79
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-20": {
+      "position": [
+        -2.225,
+        3.25,
+        -8.49
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-21": {
+      "position": [
+        -2.225,
+        3.25,
+        -7.19
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-22": {
+      "position": [
+        -2.225,
+        3.25,
+        -5.89
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-23": {
+      "position": [
+        -2.225,
+        3.25,
+        -4.59
+      ],
+      "rotationY": 1.5708
+    },
+    "desk-c-24": {
+      "position": [
+        -2.225,
+        3.25,
+        -3.29
+      ],
+      "rotationY": 1.5708
     }
   },
   "cameras": {
@@ -541,7 +757,8 @@
         -4.62
       ],
       "fov": 55,
-      "cutaway": true
+      "cutaway": true,
+      "clipY": 3.02
     },
     "walk": {
       "position": [
@@ -555,6 +772,21 @@
         0
       ],
       "fov": 60
+    },
+    "floor-1": {
+      "position": [
+        0,
+        32.25,
+        -3.1752
+      ],
+      "target": [
+        0,
+        3.25,
+        -4.62
+      ],
+      "fov": 55,
+      "cutaway": true,
+      "clipY": 6.27
     }
   },
   "results": {
@@ -575,6 +807,7 @@
     "heroBrightness": true,
     "noVoid": true,
     "roomsConnected": true,
+    "stairs": true,
     "noErrors": true
   }
 }

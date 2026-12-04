@@ -11,7 +11,8 @@
     { "id": "corridor", "what": "corridor joining them", "source": "user" },
     { "id": "staircase", "what": "staircase", "source": "user" },
     { "id": "blackboards", "what": "a blackboard in each classroom", "source": "inferred", "why": "every classroom has one" },
-    { "id": "lockers", "what": "lockers in the corridor", "source": "inferred", "why": "school corridor" }
+    { "id": "lockers", "what": "lockers in the corridor", "source": "inferred", "why": "school corridor" },
+    { "id": "upstairs", "what": "a third classroom upstairs", "source": "inferred", "why": "the staircase leads to an upper floor" }
   ],
   "counts": { "desk-sets": 48 },
   "mood": "bright, quiet before class",

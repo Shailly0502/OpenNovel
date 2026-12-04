@@ -527,7 +527,21 @@ async function kitPiece(z: { zip: JSZip; models: Map<string, string> }, pack: Ki
   }
   const r = await flatten(doc, { mode: src.bake === 'atlas' ? 'atlas' : 'mean', name: `kit-${name}`, maxColours: 8 });
   notes.push(...r.notes);
-  return r.bytes;
+  return src.neutral ? neutralGreys(r.bytes) : r.bytes;
+}
+
+// Every colour made a neutral grey of the same lightness (linear luminance), except glass: see-through materials
+// and near-white tints (the lightest channel above 0.85 in sRGB).
+async function neutralGreys(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await quietIO().readBinary(bytes);
+  const srgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+  for (const m of doc.getRoot().listMaterials()) {
+    const [r, g, b, a] = m.getBaseColorFactor();
+    if (m.getAlphaMode() === 'BLEND' || Math.min(srgb(r), srgb(g), srgb(b)) > 0.85) continue;
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    m.setBaseColorFactor([y, y, y, a]);
+  }
+  return quietIO().writeBinary(doc);
 }
 
 // Bounds, and the window or door hole: the largest empty region of the piece seen from the front (2 cm cells;

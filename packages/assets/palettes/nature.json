@@ -17,7 +17,13 @@
     "autumn": "#d08a3c",
     "blossom": "#e8b7c0",
     "white": "#eeece5",
-    "charcoal": "#3c3b38"
+    "charcoal": "#3c3b38",
+    "off-white": "#e8e5de",
+    "pale-grey": "#c3c2be",
+    "light-grey": "#d2d1cc",
+    "mid-grey": "#9b9b97",
+    "dark-grey": "#6b6c6a",
+    "warm-grey": "#b0aa9f"
   },
   "walls": {
     "plain": "#e5e0d3",

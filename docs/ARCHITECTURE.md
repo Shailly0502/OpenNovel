@@ -108,7 +108,7 @@ Claude writes `scene.json` with relations ("chairs around the table"); our layou
 | Kind | What it is | Phase |
 | --- | --- | --- |
 | `room` | One interior: `type` (free text: conference-room, classroom, office, kitchen, nave, temple-hall…; known types get a default size from `packages/schema/room-types.json`) with ceiling height, `shape` (rectangle, long, L, double-height), optional columns and stairs | 1 |
-| `building` | Several rooms connected by corridors and doors, laid out as a floor plan (a room graph) | 2 |
+| `building` | Several rooms connected by corridors and doors, laid out as a floor plan (a room graph); up to three storeys joined by stairs | 2 |
 | `exterior` | A limited walkable outdoor area with natural edges and a backdrop beyond; holds at most one enterable `building` (with an `id`, a `kit`, optional `roof` and `plinth`); villages add plots | 3–4 |
 
 **Building kits (the outside of a building).** A building in an exterior names a `kit` (`packages/assets/kits/<id>.json`): wall, window, door, corner and roof pieces from a modular CC0 pack (Medieval Village MegaKit for old-style, Kenney Building Kit for modern), or generated pieces (posts and beams, a curved roof), plus the colours of what we generate for it. `assets:pull` extracts, flat-colours (one colour per material), turns and measures the pieces (bounds and the window or door hole). The compiler's shell builder (`packages/compiler/shell.ts`) walks the floor plan's outline, cuts each wall into module slots, snaps doors and windows into them (rewriting the openings to the pieces' holes), and adds the roof (the pack's own in fixed sizes or tiles, or generated from the outline), the plinth, steps and veranda. Kits whose roofs come in fixed sizes resize rooms to fit them, so a stretched or generated roof is the exception. A kit without pieces (`plain`) gives plain walls in the rooms' finish. Nothing in the code knows what a house, church or temple is; one-off structures (a spire) are catalogue assets placed `on` a room's roof. Complete ready-made buildings are background scenery only.
@@ -132,6 +132,8 @@ Claude writes `scene.json` with relations ("chairs around the table"); our layou
 ```
 
 The floor-plan solver places rooms on a grid so connected rooms share a wall, cuts doors where they connect, and rejects overlaps.
+
+**Storeys.** A room's `level` (0 ground, 1, 2; at most three storeys, each the building's height plus a 0.25 m floor) puts it on a floor; rooms on a level stand inside the floor below (no overhangs, no basements), and outside doors are on level 0. A connection `via: "stairs"` joins rooms one level apart: the flight stands in the lower room against a wall, under a hole with a railing in the upper room's floor; straight when the room is long enough, else two flights with a half landing (`packages/compiler/stairs.ts`: risers ≤ 0.185 m, treads 0.25 m, flights 1.3 m wide, 1.2 m clear at the foot and the top). The solver places each level in turn (the first upper room over the floor below, the rest beside it, supported), then the stairs clear of doorways and of each other; layout keeps furniture off the stairs, their ends and a way to them. The collision grid has a layer per level joined at the stairs, and the visitor's floor follows the stair height. Outdoors, the shell gives each storey its own wall pieces on a stone band, a roof on each room with nothing above it, and a flat terrace on the open part of a room partly under the storey above. Cameras add a cutaway per upper storey (`floor-1`, `floor-2`: everything above it clipped away; indoors `orbit-2` is the ground floor).
 
 **Exteriors: limited worlds**
 
@@ -278,6 +280,7 @@ The catalogue records each model's `interactions`; `list_assets` sums them up at
 | `heroBrightness` | all | The hero shot is too dark or blown out, or a mustShow item is near-black |
 | `heroClearance` | all | Something large fills the near third of the hero shot |
 | `roomsConnected` | buildings | A room can't be reached through doors, a door doesn't line up with an opening, or rooms overlap |
+| `stairs` | buildings with storeys | A riser is over 0.19 m, a tread under 0.25 m, less than 2.0 m headroom above a flight, a flight doesn't meet both floors, or the foot or the top can't be reached on foot |
 | `containment` | exteriors | The reader can leave the walkable area |
 | `edgeVisible` | exteriors | A stretch of boundary has no visible edge object (an invisible wall) |
 | `noVoid` | exteriors, windows | Any view shows empty space instead of sky or scenery |

@@ -40,12 +40,27 @@ For several connected rooms, scene.json has a `building` instead of a `room`. Ou
 - A doorway is a plain gap unless the user wants a door: `{ "from": "conf", "to": "coffee", "via": "door", "door": { "style": "glass", "briefRef": "door", "interact": { "type": "toggle" } } }` hangs a hinged door (plain or glass) in it, on the `from` room's side; `interact` only if the user asked to open it.
 - Up to 12 rooms. A corridor with rooms along it works best.
 
+## Upper floors
+
+- A room's `level`: 0 the ground (default), 1 the first floor, 2 the second (at most three storeys). Every storey is the building's `height`. Rooms on a level stand inside the floor below (no overhangs); outside doors only on level 0.
+- Stairs join rooms one level apart: `{ "from": "stairwell", "to": "landing", "via": "stairs" }` (`from` the lower room). The flight stands in the lower room against a wall, under a hole with a railing in the upper room's floor: one straight flight when the room is long enough (about 6.9 m for a 3 m storey), else two flights with a half landing (about 4.6 × 2.7 m), so a stairwell of 4 × 6 m works. No door, `briefRef` or `interact` on stairs; give the stairwell room the `briefRef`.
+- Rooms on the same level join with `door` / `opening` as usual; a room reached only by stairs is fine.
+- Keep furniture away from the foot and the top of the stairs: `build_world` keeps them clear and reports what it moved.
+- The overview shows the ground floor; `floor-1` / `floor-2` show the storeys above (everything over them cut away).
+
+```json
+"rooms": [ …, { "id": "stairwell", "type": "stairwell", "briefRef": "staircase" },
+  { "id": "landing", "type": "stairwell", "level": 1 },
+  { "id": "class-c", "type": "classroom", "capacity": 24, "level": 1 } ],
+"connections": [ …, { "from": "stairwell", "to": "landing", "via": "stairs" }, { "from": "class-c", "to": "landing", "via": "door" } ]
+```
+
 ## Objects
 
 Every object and animal has `room`; relations stay inside it. Free-standing pieces that crowd a room are spaced out by `build_world` itself (it reports what it moved).
 
 - Classrooms: `blackboard` `against` a wall without windows, `student-desk` with `grid: {}` and `facing` the board (fills the room to its `capacity`, aisles and doorways kept clear), the teacher's `desk` `rightOf` the board, `cubbies` against the back wall, a `wall-clock` against the front wall.
-- `staircase` `against` a stairwell wall (no upper floor yet).
+- A `staircase` prop only for stairs that lead nowhere you can go; real stairs are a `stairs` connection (above).
 - Brief items in rooms other than `hero.room` are checked from the overview (a top-down cutaway): keep them out from under tall pieces.
 
 School pieces: student-desk, blackboard, whiteboard, wall-clock, lockers (size), cubbies (size), staircase (size), desk, bookcase-books, plant-tall, office-chair, chair-modern.

@@ -24,12 +24,15 @@ export const KIT_PACKS = {
     bake: 'atlas' as const,
     // its walls run along z with x across; turned so they run along x (the shell builder's frame)
     turn: -90,
+    // its greys are lavender (they'd snap to a blue swatch): made neutral grey, lightness kept (glass stays)
+    neutral: true,
   },
   'medieval-village': {
     label: 'Quaternius Medieval Village MegaKit', author: 'Quaternius', url: 'https://quaternius.com/packs/medievalvillagemegakit.html',
     match: /^Medieval Village MegaKit.*\.zip$/i, folder: /\/glTF\/([^/]+)\.gltf$/i, evidence: 'quaternius/medieval-village-megakit.txt',
     bake: 'material' as const,
     turn: 0,
+    neutral: false,
   },
 } as const;
 export type KitPack = keyof typeof KIT_PACKS;
