@@ -12,9 +12,11 @@ interface Input {
   openings: ResolvedOpening[];
   door: { position: Vec3; wall: Wall };
   keyIds?: string[];          // objects and animals that show the brief's mustShow items
+  blocks?: { id: string; x: number; z: number; w: number; d: number; h: number }[];   // outdoors: fixed solids (a hall's platform and the hall on it)
+  round?: boolean;            // outdoors: the walkable area is the ellipse inside size
 }
 
-export function computeCameras({ scene, size, objects, animals, openings, door, keyIds = [] }: Input): { cameras: Record<'spawn' | 'hero' | 'orbit-1' | 'orbit-2' | 'walk', ResolvedCamera>; warnings: string[] } {
+export function computeCameras({ scene, size, objects, animals, openings, door, keyIds = [], blocks = [], round = false }: Input): { cameras: Record<'spawn' | 'hero' | 'orbit-1' | 'orbit-2' | 'walk', ResolvedCamera>; warnings: string[] } {
   const warnings: string[] = [];
   const hx = size[0] / 2, hz = size[2] / 2, H = size[1];
   const fov = scene.hero.fov;
@@ -36,6 +38,7 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
     const c = animalById.get(id);
     if (c) return [c.position[0], c.height * 0.6, c.position[2]];
     const o = objById.get(id);
+    if (o?.structure) return [o.position[0], Math.min(o.size[1] * 0.4, 3.2), o.position[2]];   // a hall: its doorway and posts, not its roof
     if (o) return [o.position[0], o.position[1] + o.size[1] * 0.6, o.position[2]];
     return [0, 1.0, 0];
   };
@@ -43,9 +46,10 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
   // spawn: just inside the door, facing the room, moved aside if an animal lies there
   // same blocking as runtime/collision.js: furniture and animals, grown by the visitor's radius
   const grid = occupancy(size, [
-    ...objects.filter(o => o.solid).map(o => ({ x: o.position[0], z: o.position[2], w: o.size[0], d: o.size[2], rot: o.rotationY })),
+    ...objects.filter(o => o.solid).map(o => ({ x: o.position[0], z: o.position[2], w: o.footprint?.[0] ?? o.size[0], d: o.footprint?.[1] ?? o.size[2], rot: o.rotationY })),
     ...animals.map(c => ({ x: c.position[0], z: c.position[2], w: c.footprint[0], d: c.footprint[1], rot: c.rotationY })),
-  ]);
+    ...blocks.map(b => ({ x: b.x, z: b.z, w: b.w, d: b.d, rot: 0 })),
+  ], 0.1, PLAYER_RADIUS, round);
   // nearest free spot to "0.8 m inside the door": a small grid of depths × offsets along the wall
   const options: [number, number, number][] = [];
   for (const d of [0.8, 0.5, 1.1, 1.4, 1.8]) for (const s of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.6, -1.6]) {
@@ -78,13 +82,14 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
   // mustShow items inside the frame.
   const hfov = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (16 / 9));
   const footprints = [
-    ...objects.filter(o => o.solid).map(o => ({ id: o.id, x: o.position[0], z: o.position[2], w: o.size[0], d: o.size[2], rot: o.rotationY })),
+    ...objects.filter(o => o.solid).map(o => ({ id: o.id, x: o.position[0], z: o.position[2], w: o.footprint?.[0] ?? o.size[0], d: o.footprint?.[1] ?? o.size[2], rot: o.rotationY })),
     ...animals.map(c => ({ id: c.id, x: c.position[0], z: c.position[2], w: c.footprint[0], d: c.footprint[1], rot: c.rotationY })),
+    ...blocks.map(b => ({ id: b.id, x: b.x, z: b.z, w: b.w, d: b.d, rot: 0 })),
   ];
   const clearance = (x: number, z: number) => Math.min(Infinity, ...footprints.map(f => distToFootprint(x, z, f)));
   // heroClearance (docs: "something large fills the near third of the hero shot"): estimate the share of the frame
   // each solid thing in the near third covers (its width × height over distance², against the frame's size)
-  const heights = new Map([...objects.map(o => [o.id, o.size[1]] as const), ...animals.map(a => [a.id, a.height] as const)]);
+  const heights = new Map([...objects.map(o => [o.id, o.size[1]] as const), ...animals.map(a => [a.id, a.height] as const), ...blocks.map(b => [b.id, b.h] as const)]);
   const vfov = (fov * Math.PI) / 180, frame = 2 * Math.tan(hfov / 2) * 2 * Math.tan(vfov / 2);
   const nearFill = (x: number, z: number) => {
     const toTarget = Math.hypot(target[0] - x, target[2] - z);
@@ -135,6 +140,7 @@ export function computeCameras({ scene, size, objects, animals, openings, door, 
   let fallback = { x: 0, z: 0, clear: -Infinity };
   for (let x = -hx + 0.3; x <= hx - 0.3 + 1e-6; x += 0.1) for (let z = -hz + 0.3; z <= hz - 0.3 + 1e-6; z += 0.1) {
     if (Math.hypot(target[0] - x, target[2] - z) < 2) continue;
+    if (round && (x / (hx - 0.3)) ** 2 + (z / (hz - 0.3)) ** 2 > 1) continue;
     const clear = clearance(x, z);
     if (clear > fallback.clear) fallback = { x, z, clear };
     if (!heroOk(x, z, clear) || nearThird(x, z)) continue;

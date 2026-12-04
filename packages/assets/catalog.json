@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-02T13:10:41.737Z",
+  "generatedAt": "2026-12-03T10:47:59.618Z",
   "kenney": true,
   "assets": [
     {
@@ -32,6 +32,9 @@
       "triangles": 240,
       "materials": [
         "Sofa.002"
+      ],
+      "colours": [
+        "#b8393b"
       ],
       "model": {
         "scale": [
@@ -83,6 +86,9 @@
       "materials": [
         "Sofa.003"
       ],
+      "colours": [
+        "#b8393b"
+      ],
       "model": {
         "scale": [
           1.4665,
@@ -130,6 +136,9 @@
       "triangles": 408,
       "materials": [
         "Sofa.004"
+      ],
+      "colours": [
+        "#b8393b"
       ],
       "model": {
         "scale": [
@@ -180,6 +189,10 @@
       "materials": [
         "DarkWood.009",
         "Wood.011"
+      ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c"
       ],
       "model": {
         "scale": [
@@ -232,6 +245,11 @@
         "Wood.013",
         "Red"
       ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c",
+        "#b8393b"
+      ],
       "model": {
         "scale": [
           1.0913,
@@ -281,6 +299,10 @@
         "DarkWood.010",
         "Wood.012"
       ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c"
+      ],
       "model": {
         "scale": [
           1.3691,
@@ -328,6 +350,10 @@
       "materials": [
         "DarkWood.008",
         "Wood.010"
+      ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c"
       ],
       "model": {
         "scale": [
@@ -379,6 +405,10 @@
         "DarkWood.012",
         "Wood.014"
       ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c"
+      ],
       "model": {
         "scale": [
           1.2042,
@@ -426,6 +456,10 @@
       "materials": [
         "DarkWood.007",
         "Wood.009"
+      ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c"
       ],
       "model": {
         "scale": [
@@ -476,6 +510,10 @@
         "DarkWood.006",
         "Wood.008"
       ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c"
+      ],
       "model": {
         "scale": [
           1.3417,
@@ -525,6 +563,10 @@
       "materials": [
         "Wood.004",
         "DarkWood.002"
+      ],
+      "colours": [
+        "#8f4a3c",
+        "#6a2e28"
       ],
       "model": {
         "scale": [
@@ -581,6 +623,15 @@
         "Wood.005",
         "DarkWood.003"
       ],
+      "colours": [
+        "#b8393b",
+        "#4a5bd0",
+        "#3d9a48",
+        "#c0443f",
+        "#efe6cc",
+        "#8f4a3c",
+        "#6a2e28"
+      ],
       "model": {
         "scale": [
           1.3042,
@@ -631,6 +682,10 @@
       "materials": [
         "Wood.006",
         "DarkWood.004"
+      ],
+      "colours": [
+        "#8f4a3c",
+        "#6a2e28"
       ],
       "model": {
         "scale": [
@@ -688,6 +743,15 @@
         "Cover4.001",
         "Pages.001"
       ],
+      "colours": [
+        "#8f4a3c",
+        "#6a2e28",
+        "#b8393b",
+        "#4a5bd0",
+        "#3d9a48",
+        "#c0443f",
+        "#efe6cc"
+      ],
       "model": {
         "scale": [
           1.4346,
@@ -737,6 +801,10 @@
         "Wood.002",
         "DarkWood"
       ],
+      "colours": [
+        "#8f4a3c",
+        "#6a2e28"
+      ],
       "model": {
         "scale": [
           1.2145,
@@ -785,6 +853,10 @@
       "materials": [
         "DarkWood.001",
         "Wood.003"
+      ],
+      "colours": [
+        "#6a2e28",
+        "#8f4a3c"
       ],
       "model": {
         "scale": [
@@ -837,6 +909,12 @@
         "Sheets",
         "DarkBrown"
       ],
+      "colours": [
+        "#8f4a3c",
+        "#f2f0ea",
+        "#f2f0ea",
+        "#5a3329"
+      ],
       "model": {
         "scale": [
           1.2362,
@@ -887,6 +965,12 @@
         "Sheets.001",
         "DarkBrown.001"
       ],
+      "colours": [
+        "#8f4a3c",
+        "#f2f0ea",
+        "#f2f0ea",
+        "#5a3329"
+      ],
       "model": {
         "scale": [
           1.2551,
@@ -934,6 +1018,10 @@
       "materials": [
         "Metal.001",
         "Top.001"
+      ],
+      "colours": [
+        "#1f2547",
+        "#e8dcc0"
       ],
       "model": {
         "scale": [
@@ -984,6 +1072,10 @@
       "materials": [
         "Metal.001",
         "Top.001"
+      ],
+      "colours": [
+        "#1f2547",
+        "#e8dcc0"
       ],
       "model": {
         "scale": [
@@ -1036,6 +1128,10 @@
         "DarkBrown.002",
         "Green"
       ],
+      "colours": [
+        "#5a3329",
+        "#7cc04a"
+      ],
       "model": {
         "scale": [
           0.9908,
@@ -1086,6 +1182,9 @@
       "materials": [
         "Vase"
       ],
+      "colours": [
+        "#a6d8ec"
+      ],
       "model": {
         "scale": [
           0.956,
@@ -1135,6 +1234,9 @@
       "triangles": 204,
       "materials": [
         "Vase.001"
+      ],
+      "colours": [
+        "#a6d8ec"
       ],
       "model": {
         "scale": [
@@ -1188,6 +1290,10 @@
         "wood",
         "_defaultMat"
       ],
+      "colours": [
+        "#f3cca8",
+        "#ffffff"
+      ],
       "model": {
         "scale": [
           1.5609,
@@ -1237,6 +1343,11 @@
         "wood",
         "_defaultMat",
         "metal"
+      ],
+      "colours": [
+        "#f3cca8",
+        "#ffffff",
+        "#dfeaec"
       ],
       "model": {
         "scale": [
@@ -1288,6 +1399,10 @@
         "wood",
         "metal"
       ],
+      "colours": [
+        "#f3cca8",
+        "#dfeaec"
+      ],
       "model": {
         "scale": [
           2.0291,
@@ -1338,6 +1453,10 @@
         "wood",
         "carpet"
       ],
+      "colours": [
+        "#f3cca8",
+        "#f9a39e"
+      ],
       "model": {
         "scale": [
           2.3875,
@@ -1385,6 +1504,9 @@
       "materials": [
         "wood"
       ],
+      "colours": [
+        "#f3cca8"
+      ],
       "model": {
         "scale": [
           2.0453,
@@ -1431,6 +1553,9 @@
       "triangles": 170,
       "materials": [
         "wood"
+      ],
+      "colours": [
+        "#f3cca8"
       ],
       "model": {
         "scale": [
@@ -1482,6 +1607,11 @@
         "_defaultMat",
         "metal"
       ],
+      "colours": [
+        "#f3cca8",
+        "#ffffff",
+        "#dfeaec"
+      ],
       "model": {
         "scale": [
           2.2796,
@@ -1528,6 +1658,9 @@
       "triangles": 190,
       "materials": [
         "wood"
+      ],
+      "colours": [
+        "#f3cca8"
       ],
       "model": {
         "scale": [
@@ -1578,6 +1711,10 @@
         "carpet",
         "carpetDarker"
       ],
+      "colours": [
+        "#f9a39e",
+        "#cd9491"
+      ],
       "model": {
         "scale": [
           1.5287,
@@ -1624,6 +1761,10 @@
       "materials": [
         "carpet",
         "carpetDarker"
+      ],
+      "colours": [
+        "#f9a39e",
+        "#cd9491"
       ],
       "model": {
         "scale": [
@@ -1675,6 +1816,12 @@
         "plant",
         "metal"
       ],
+      "colours": [
+        "#cd9491",
+        "#fcffff",
+        "#76eac8",
+        "#dfeaec"
+      ],
       "model": {
         "scale": [
           1.4437,
@@ -1725,6 +1872,10 @@
         "metal",
         "lamp"
       ],
+      "colours": [
+        "#dfeaec",
+        "#fff5ca"
+      ],
       "model": {
         "scale": [
           1.4322,
@@ -1774,6 +1925,9 @@
       "triangles": 50,
       "materials": [
         "carpet"
+      ],
+      "colours": [
+        "#f9a39e"
       ],
       "model": {
         "scale": [
@@ -1827,6 +1981,10 @@
         "metal",
         "carpetBlue"
       ],
+      "colours": [
+        "#dfeaec",
+        "#a1bef0"
+      ],
       "model": {
         "scale": [
           1.8478,
@@ -1873,6 +2031,10 @@
       "materials": [
         "metal",
         "carpetBlue"
+      ],
+      "colours": [
+        "#dfeaec",
+        "#a1bef0"
       ],
       "model": {
         "scale": [
@@ -1921,6 +2083,10 @@
       "materials": [
         "carpet",
         "wood"
+      ],
+      "colours": [
+        "#f9a39e",
+        "#f3cca8"
       ],
       "model": {
         "scale": [
@@ -1971,6 +2137,10 @@
         "carpet",
         "wood"
       ],
+      "colours": [
+        "#f9a39e",
+        "#f3cca8"
+      ],
       "model": {
         "scale": [
           1.7391,
@@ -2018,6 +2188,10 @@
       "materials": [
         "metal",
         "glass"
+      ],
+      "colours": [
+        "#dfeaec",
+        "#daebe3"
       ],
       "model": {
         "scale": [
@@ -2070,6 +2244,11 @@
         "woodDark",
         "plant"
       ],
+      "colours": [
+        "#f3cca8",
+        "#d7b495",
+        "#76eac8"
+      ],
       "model": {
         "scale": [
           1.8349,
@@ -2120,6 +2299,10 @@
         "wood",
         "plant"
       ],
+      "colours": [
+        "#f3cca8",
+        "#76eac8"
+      ],
       "model": {
         "scale": [
           2.1429,
@@ -2169,6 +2352,10 @@
       "materials": [
         "lamp",
         "metal"
+      ],
+      "colours": [
+        "#fff5ca",
+        "#dfeaec"
       ],
       "model": {
         "scale": [
@@ -2222,6 +2409,11 @@
         "metal",
         "metalMedium"
       ],
+      "colours": [
+        "#96a7a7",
+        "#dfeaec",
+        "#a3b6b6"
+      ],
       "model": {
         "scale": [
           1.2879,
@@ -2274,6 +2466,10 @@
         "metalDark",
         "metal"
       ],
+      "colours": [
+        "#96a7a7",
+        "#dfeaec"
+      ],
       "model": {
         "scale": [
           1.5291,
@@ -2322,6 +2518,10 @@
       "materials": [
         "metal",
         "metalDark"
+      ],
+      "colours": [
+        "#dfeaec",
+        "#96a7a7"
       ],
       "model": {
         "scale": [
@@ -2380,6 +2580,11 @@
         "metal",
         "carpetWhite"
       ],
+      "colours": [
+        "#a3b6b6",
+        "#dfeaec",
+        "#fcffff"
+      ],
       "model": {
         "scale": [
           2.2535,
@@ -2435,6 +2640,11 @@
         "wood",
         "woodDark"
       ],
+      "colours": [
+        "#dfeaec",
+        "#f3cca8",
+        "#d7b495"
+      ],
       "model": {
         "scale": [
           2.0444,
@@ -2488,6 +2698,11 @@
         "metal",
         "wood",
         "woodDark"
+      ],
+      "colours": [
+        "#dfeaec",
+        "#f3cca8",
+        "#d7b495"
       ],
       "model": {
         "scale": [
@@ -2546,6 +2761,14 @@
         "_defaultMat",
         "woodDark"
       ],
+      "colours": [
+        "#f3cca8",
+        "#dfeaec",
+        "#96a7a7",
+        "#f8fdfa",
+        "#ffffff",
+        "#d7b495"
+      ],
       "model": {
         "scale": [
           1.8776,
@@ -2599,6 +2822,11 @@
         "metal",
         "woodDark"
       ],
+      "colours": [
+        "#f3cca8",
+        "#dfeaec",
+        "#d7b495"
+      ],
       "model": {
         "scale": [
           2.5,
@@ -2650,6 +2878,10 @@
       "materials": [
         "metalLight",
         "metalMedium"
+      ],
+      "colours": [
+        "#f8fdfa",
+        "#a3b6b6"
       ],
       "model": {
         "scale": [
@@ -2703,6 +2935,12 @@
         "metalDark",
         "glass"
       ],
+      "colours": [
+        "#a3b6b6",
+        "#fcffff",
+        "#96a7a7",
+        "#daebe3"
+      ],
       "model": {
         "scale": [
           1.6667,
@@ -2750,6 +2988,10 @@
       "materials": [
         "metalMedium",
         "metal"
+      ],
+      "colours": [
+        "#a3b6b6",
+        "#dfeaec"
       ],
       "model": {
         "scale": [
@@ -2803,6 +3045,10 @@
         "wood",
         "carpet"
       ],
+      "colours": [
+        "#f3cca8",
+        "#f9a39e"
+      ],
       "model": {
         "scale": [
           1.7241,
@@ -2854,6 +3100,11 @@
         "wood",
         "woodDark",
         "metal"
+      ],
+      "colours": [
+        "#f3cca8",
+        "#d7b495",
+        "#dfeaec"
       ],
       "model": {
         "scale": [
@@ -2907,6 +3158,11 @@
         "plant-snake-1-554b3c",
         "plant-snake-2-7b983a"
       ],
+      "colours": [
+        "#2f2f2f",
+        "#554b3c",
+        "#7b983a"
+      ],
       "model": {
         "scale": [
           1.0233,
@@ -2957,6 +3213,11 @@
         "plant-leafy-0-2f2f2f",
         "plant-leafy-1-554b3c",
         "plant-leafy-2-7b983a"
+      ],
+      "colours": [
+        "#2f2f2f",
+        "#554b3c",
+        "#7b983a"
       ],
       "model": {
         "scale": [
@@ -3009,6 +3270,11 @@
         "plant-fern-1-554b3c",
         "plant-fern-2-7b983a"
       ],
+      "colours": [
+        "#2f2f2f",
+        "#554b3c",
+        "#7b983a"
+      ],
       "model": {
         "scale": [
           1.1804,
@@ -3058,6 +3324,10 @@
       "materials": [
         "kettle-0-a6aeba",
         "kettle-1-222323"
+      ],
+      "colours": [
+        "#a6aeba",
+        "#222323"
       ],
       "model": {
         "scale": [
@@ -3113,6 +3383,10 @@
         "mug-0-cb815d",
         "mug-1-d8e7f3"
       ],
+      "colours": [
+        "#cb815d",
+        "#d8e7f3"
+      ],
       "model": {
         "scale": [
           0.3658,
@@ -3167,6 +3441,10 @@
         "printer-0-141414",
         "printer-1-e7e7e7"
       ],
+      "colours": [
+        "#141414",
+        "#e7e7e7"
+      ],
       "model": {
         "scale": [
           1.6121,
@@ -3220,6 +3498,13 @@
         "plant-pothos-2-37291d",
         "plant-pothos-3-738b45",
         "plant-pothos-4-5e8550"
+      ],
+      "colours": [
+        "#383029",
+        "#e7e7e7",
+        "#37291d",
+        "#738b45",
+        "#5e8550"
       ],
       "model": {
         "scale": [
@@ -3280,6 +3565,16 @@
         "picture-frame-6-af6d50",
         "picture-frame-7-c4815d"
       ],
+      "colours": [
+        "#b06e51",
+        "#b67454",
+        "#a4634a",
+        "#ac6a4f",
+        "#e7ebec",
+        "#bd7a59",
+        "#af6d50",
+        "#c4815d"
+      ],
       "model": {
         "scale": [
           0.6667,
@@ -3337,6 +3632,16 @@
         "picture-frame-small-5-bd7a59",
         "picture-frame-small-6-af6d50",
         "picture-frame-small-7-c4815d"
+      ],
+      "colours": [
+        "#b06e51",
+        "#b67454",
+        "#a4634a",
+        "#ac6a4f",
+        "#e7ebec",
+        "#bd7a59",
+        "#af6d50",
+        "#c4815d"
       ],
       "model": {
         "scale": [
@@ -3398,6 +3703,18 @@
         "wall-shelf-books-8-8f3d26",
         "wall-shelf-books-9-c86632"
       ],
+      "colours": [
+        "#b27052",
+        "#f5893d",
+        "#fab052",
+        "#c9d1d5",
+        "#f1f3f4",
+        "#4173b8",
+        "#71b3da",
+        "#5993c9",
+        "#8f3d26",
+        "#c86632"
+      ],
       "model": {
         "scale": [
           0.6116,
@@ -3458,6 +3775,18 @@
         "cafe-table-8-d26c33",
         "cafe-table-9-b1572e"
       ],
+      "colours": [
+        "#717a7e",
+        "#747d82",
+        "#8a959b",
+        "#828c91",
+        "#6a7277",
+        "#7f8a8f",
+        "#ca6833",
+        "#c46632",
+        "#d26c33",
+        "#b1572e"
+      ],
       "model": {
         "scale": [
           0.5,
@@ -3478,6 +3807,952 @@
       ]
     },
     {
+      "name": "maple",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "maple tree",
+        "japanese maple",
+        "momiji",
+        "autumn tree",
+        "red maple",
+        "acer"
+      ],
+      "file": "models/maple.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "tree_detailed_fall",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "tree",
+        "maple",
+        "autumn",
+        "deciduous"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 402,
+      "materials": [
+        "leafsFall",
+        "woodBirch",
+        "_defaultMat"
+      ],
+      "colours": [
+        "#b5452f",
+        "#4f3a2b",
+        "#6c4f3a"
+      ],
+      "model": {
+        "scale": [
+          3.7526,
+          3.7526,
+          3.7526
+        ],
+        "rotationY": 0,
+        "offset": [
+          0.0336,
+          0.1876,
+          -0.0326
+        ]
+      },
+      "size": [
+        3.1789,
+        5,
+        2.858
+      ],
+      "trunk": 0.345
+    },
+    {
+      "name": "maple-tall",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "maple",
+        "maple tree",
+        "autumn tree",
+        "tall maple"
+      ],
+      "file": "models/maple-tall.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "tree_default_fall",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "tree",
+        "maple",
+        "autumn",
+        "deciduous"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 228,
+      "materials": [
+        "woodBirch",
+        "leafsFall"
+      ],
+      "colours": [
+        "#4f3a2b",
+        "#b5452f"
+      ],
+      "model": {
+        "scale": [
+          3.5131,
+          3.5131,
+          3.5131
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.1757,
+          0
+        ]
+      },
+      "size": [
+        2.6524,
+        6,
+        2.2969
+      ],
+      "trunk": 0.371
+    },
+    {
+      "name": "tree-autumn",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "autumn tree",
+        "golden tree",
+        "ginkgo",
+        "beech in autumn"
+      ],
+      "file": "models/tree-autumn.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "tree_oak_fall",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "tree",
+        "autumn",
+        "deciduous"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 196,
+      "materials": [
+        "leafsFall",
+        "woodBirch"
+      ],
+      "colours": [
+        "#c8743a",
+        "#4f3a2b"
+      ],
+      "model": {
+        "scale": [
+          4.4854,
+          4.4854,
+          4.4854
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.2243,
+          0
+        ]
+      },
+      "size": [
+        2.8733,
+        5.5,
+        3.3174
+      ],
+      "trunk": 0.464
+    },
+    {
+      "name": "tree",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "green tree",
+        "broadleaf tree",
+        "deciduous tree",
+        "shade tree",
+        "oak",
+        "elm",
+        "beech"
+      ],
+      "file": "models/tree.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "tree_detailed",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "tree",
+        "deciduous",
+        "green"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 402,
+      "materials": [
+        "leafsGreen",
+        "woodBark",
+        "_defaultMat"
+      ],
+      "colours": [
+        "#5e8a4c",
+        "#6c4f3a",
+        "#6c4f3a"
+      ],
+      "model": {
+        "scale": [
+          4.1279,
+          4.1279,
+          4.1279
+        ],
+        "rotationY": 0,
+        "offset": [
+          0.0369,
+          0.2064,
+          -0.0359
+        ]
+      },
+      "size": [
+        3.4967,
+        5.5,
+        3.1438
+      ],
+      "trunk": 0.38
+    },
+    {
+      "name": "tree-oak",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "oak",
+        "oak tree",
+        "chestnut",
+        "camphor tree"
+      ],
+      "file": "models/tree-oak.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "tree_oak",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "tree",
+        "deciduous",
+        "green"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 196,
+      "materials": [
+        "leafsGreen",
+        "woodBark"
+      ],
+      "colours": [
+        "#5e8a4c",
+        "#6c4f3a"
+      ],
+      "model": {
+        "scale": [
+          5.3009,
+          5.3009,
+          5.3009
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.265,
+          0
+        ]
+      },
+      "size": [
+        3.3958,
+        6.5,
+        3.9206
+      ],
+      "trunk": 0.548
+    },
+    {
+      "name": "pine",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "pine tree",
+        "japanese pine",
+        "black pine",
+        "matsu",
+        "conifer",
+        "evergreen"
+      ],
+      "file": "models/pine.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "tree_pineRoundA",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "tree",
+        "pine",
+        "evergreen"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 204,
+      "materials": [
+        "woodBarkDark",
+        "leafsDark"
+      ],
+      "colours": [
+        "#4f3a2b",
+        "#3f5e3c"
+      ],
+      "model": {
+        "scale": [
+          5.123,
+          5.123,
+          5.123
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.2561,
+          0
+        ]
+      },
+      "size": [
+        3.1609,
+        7,
+        3.6501
+      ],
+      "trunk": 0.375
+    },
+    {
+      "name": "pine-tall",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "pine tree",
+        "cedar",
+        "cypress",
+        "sugi",
+        "hinoki tree",
+        "fir",
+        "spruce"
+      ],
+      "file": "models/pine-tall.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "tree_pineTallA_detailed",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "tree",
+        "pine",
+        "evergreen",
+        "tall"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 134,
+      "materials": [
+        "woodBarkDark",
+        "leafsDark"
+      ],
+      "colours": [
+        "#4f3a2b",
+        "#3f5e3c"
+      ],
+      "model": {
+        "scale": [
+          5.8839,
+          5.8839,
+          5.8839
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0821,
+          0.2942,
+          -0.0121
+        ]
+      },
+      "size": [
+        2.2729,
+        9,
+        2.3065
+      ],
+      "trunk": 0.386
+    },
+    {
+      "name": "shrub",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "bush",
+        "azalea",
+        "boxwood",
+        "clipped shrub",
+        "hedge plant",
+        "tsutsuji"
+      ],
+      "file": "models/shrub.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "plant_bushDetailed",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "shrub",
+        "plant"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 104,
+      "materials": [
+        "grass"
+      ],
+      "colours": [
+        "#6f8452"
+      ],
+      "model": {
+        "scale": [
+          2.4972,
+          2.4972,
+          2.4972
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.1249,
+          0
+        ]
+      },
+      "size": [
+        1.5046,
+        0.9,
+        1.5046
+      ]
+    },
+    {
+      "name": "shrub-small",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "small bush",
+        "low shrub",
+        "ground cover"
+      ],
+      "file": "models/shrub-small.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "plant_bush",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "shrub",
+        "plant",
+        "small"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 32,
+      "materials": [
+        "grass"
+      ],
+      "colours": [
+        "#6f8452"
+      ],
+      "model": {
+        "scale": [
+          2.0458,
+          2.0458,
+          2.0458
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.1023,
+          0
+        ]
+      },
+      "size": [
+        0.8101,
+        0.5,
+        0.8101
+      ]
+    },
+    {
+      "name": "boulder",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "standing stone",
+        "garden rock",
+        "rock",
+        "large stone"
+      ],
+      "file": "models/boulder.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "stone_tallA",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "rock",
+        "stone"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 136,
+      "materials": [
+        "stone",
+        "_defaultMat"
+      ],
+      "colours": [
+        "#a29d93",
+        "#6c4f3a"
+      ],
+      "model": {
+        "scale": [
+          1.2049,
+          1.2049,
+          1.2049
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.0602,
+          0
+        ]
+      },
+      "size": [
+        1.1846,
+        1.2,
+        0.8232
+      ]
+    },
+    {
+      "name": "rock-flat",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "flat rock",
+        "low rock",
+        "slab of stone"
+      ],
+      "file": "models/rock-flat.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "stone_largeA",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "rock",
+        "stone",
+        "low"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 80,
+      "materials": [
+        "stone"
+      ],
+      "colours": [
+        "#a29d93"
+      ],
+      "model": {
+        "scale": [
+          1.3472,
+          1.3472,
+          1.3472
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.0674,
+          0
+        ]
+      },
+      "size": [
+        1.0574,
+        0.35,
+        1.3681
+      ]
+    },
+    {
+      "name": "rock-small",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "small rock",
+        "pebble",
+        "stone"
+      ],
+      "file": "models/rock-small.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "stone_smallA",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "rock",
+        "stone",
+        "small"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 16,
+      "materials": [
+        "stone"
+      ],
+      "colours": [
+        "#a29d93"
+      ],
+      "model": {
+        "scale": [
+          1.046,
+          1.046,
+          1.046
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0.0523,
+          0
+        ]
+      },
+      "size": [
+        0.3774,
+        0.2,
+        0.3774
+      ]
+    },
+    {
+      "name": "stump",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "tree stump",
+        "old stump"
+      ],
+      "file": "models/stump.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "stump_old",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "wood",
+        "stump"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 120,
+      "materials": [
+        "woodBark"
+      ],
+      "colours": [
+        "#6c4f3a"
+      ],
+      "model": {
+        "scale": [
+          1.6886,
+          1.6886,
+          1.6886
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0298,
+          0.0844,
+          0
+        ]
+      },
+      "size": [
+        0.602,
+        0.45,
+        0.6265
+      ]
+    },
+    {
+      "name": "grass-tuft",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "tuft of grass",
+        "tall grass",
+        "weeds"
+      ],
+      "file": "models/grass-tuft.glb",
+      "source": "kenney-nature-kit",
+      "sourceFile": "grass_large",
+      "sourceUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/nature-kit.txt",
+      "tags": [
+        "grass",
+        "plant",
+        "small"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 224,
+      "materials": [
+        "grass"
+      ],
+      "colours": [
+        "#6f8452"
+      ],
+      "model": {
+        "scale": [
+          1.1811,
+          1.1811,
+          1.1811
+        ],
+        "rotationY": 0,
+        "offset": [
+          -0.0064,
+          0.0591,
+          0.0096
+        ]
+      },
+      "size": [
+        0.4831,
+        0.3,
+        0.4818
+      ]
+    },
+    {
+      "name": "rock",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "rock",
+        "garden rock",
+        "boulder",
+        "mossy rock"
+      ],
+      "file": "models/rock.glb",
+      "source": "quaternius-stylized-nature-megakit",
+      "sourceFile": "Rock_Medium_1",
+      "sourceUrl": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/stylized-nature-megakit.txt",
+      "tags": [
+        "rock",
+        "stone"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 342,
+      "materials": [
+        "rock-0-58604f"
+      ],
+      "colours": [
+        "#8f8a80"
+      ],
+      "model": {
+        "scale": [
+          0.354,
+          0.354,
+          0.354
+        ],
+        "rotationY": 0,
+        "offset": [
+          0.0406,
+          0.096,
+          -0.122
+        ]
+      },
+      "size": [
+        1.1417,
+        0.8,
+        1.0582
+      ]
+    },
+    {
+      "name": "rock-2",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "rock",
+        "garden rock",
+        "stone"
+      ],
+      "file": "models/rock-2.glb",
+      "source": "quaternius-stylized-nature-megakit",
+      "sourceFile": "Rock_Medium_2",
+      "sourceUrl": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/stylized-nature-megakit.txt",
+      "tags": [
+        "rock",
+        "stone"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 244,
+      "materials": [
+        "rock-2-0-58604f"
+      ],
+      "colours": [
+        "#9a958b"
+      ],
+      "model": {
+        "scale": [
+          0.316,
+          0.316,
+          0.316
+        ],
+        "rotationY": 0,
+        "offset": [
+          0.0598,
+          0.0161,
+          -0.0254
+        ]
+      },
+      "size": [
+        0.9633,
+        0.6,
+        0.7833
+      ]
+    },
+    {
+      "name": "rock-3",
+      "category": "nature",
+      "themes": [
+        "japanese-traditional",
+        "nature",
+        "generic"
+      ],
+      "aliases": [
+        "rock",
+        "garden rock",
+        "stone"
+      ],
+      "file": "models/rock-3.glb",
+      "source": "quaternius-stylized-nature-megakit",
+      "sourceFile": "Rock_Medium_3",
+      "sourceUrl": "https://quaternius.com/packs/stylizednaturemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/stylized-nature-megakit.txt",
+      "tags": [
+        "rock",
+        "stone"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 522,
+      "materials": [
+        "rock-3-0-58604f"
+      ],
+      "colours": [
+        "#857f75"
+      ],
+      "model": {
+        "scale": [
+          0.3022,
+          0.3022,
+          0.3022
+        ],
+        "rotationY": 0,
+        "offset": [
+          0.0345,
+          0.0954,
+          -0.2561
+        ]
+      },
+      "size": [
+        1.0336,
+        0.7,
+        1.0505
+      ]
+    },
+    {
       "name": "fireplace",
       "category": "fireplace",
       "themes": [
@@ -3490,10 +4765,10 @@
         "mantelpiece"
       ],
       "file": "models/fireplace.glb",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "generated:fireplace",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3510,6 +4785,13 @@
         "fireplace-6a2e28",
         "fireplace-2b221e",
         "fireplace-26221f"
+      ],
+      "colours": [
+        "#8c8174",
+        "#cfc5b2",
+        "#6a2e28",
+        "#2b221e",
+        "#26221f"
       ],
       "model": {
         "scale": [
@@ -3551,10 +4833,10 @@
         "telegram"
       ],
       "file": "models/paper-sheet.glb",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "generated:paper-sheet",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3567,6 +4849,9 @@
       "triangles": 12,
       "materials": [
         "paper-sheet-f1ead8"
+      ],
+      "colours": [
+        "#f1ead8"
       ],
       "model": {
         "scale": [
@@ -3601,10 +4886,10 @@
         "timepiece"
       ],
       "file": "models/mantel-clock.glb",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "generated:mantel-clock",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3618,6 +4903,11 @@
         "mantel-clock-5a2a22",
         "mantel-clock-f2ead6",
         "mantel-clock-b8923a"
+      ],
+      "colours": [
+        "#5a2a22",
+        "#f2ead6",
+        "#b8923a"
       ],
       "model": {
         "scale": [
@@ -3642,6 +4932,636 @@
       ]
     },
     {
+      "name": "church-spire",
+      "category": "fixture",
+      "themes": [
+        "generic"
+      ],
+      "aliases": [
+        "spire",
+        "steeple",
+        "church steeple",
+        "bell tower",
+        "belfry",
+        "church tower top"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:church-spire",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "church",
+        "roof",
+        "tall",
+        "outdoor"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 156,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        3.24,
+        8,
+        3.24
+      ],
+      "generator": "church-spire",
+      "params": [
+        "size"
+      ]
+    },
+    {
+      "name": "torii",
+      "category": "fixture",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "torii gate",
+        "shrine gate",
+        "japanese gate",
+        "red gate"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:torii",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "gate",
+        "temple",
+        "outdoor",
+        "tall"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 96,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        3.6,
+        4.12,
+        0.4
+      ],
+      "generator": "torii",
+      "params": [
+        "size"
+      ]
+    },
+    {
+      "name": "stone-lantern",
+      "category": "lighting",
+      "themes": [
+        "japanese-traditional",
+        "nature"
+      ],
+      "aliases": [
+        "toro",
+        "tōrō",
+        "stone lamp",
+        "garden lantern",
+        "kasuga lantern",
+        "stone lanterns"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:stone-lantern",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "lantern",
+        "stone",
+        "temple",
+        "outdoor"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 252,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.92,
+        1.82,
+        0.92
+      ],
+      "generator": "stone-lantern",
+      "params": [],
+      "interactions": [
+        "toggle"
+      ]
+    },
+    {
+      "name": "water-basin",
+      "category": "decor",
+      "themes": [
+        "japanese-traditional",
+        "nature"
+      ],
+      "aliases": [
+        "tsukubai",
+        "chozubachi",
+        "purification basin",
+        "stone basin",
+        "water bowl",
+        "wash basin"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:water-basin",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "water",
+        "stone",
+        "temple",
+        "outdoor"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 108,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        1,
+        0.87,
+        1.24
+      ],
+      "generator": "water-basin",
+      "params": []
+    },
+    {
+      "name": "incense-burner",
+      "category": "decor",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "jokoro",
+        "censer",
+        "incense",
+        "incense pot",
+        "koro"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:incense-burner",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "temple",
+        "bronze",
+        "outdoor"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 156,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.84,
+        1.54,
+        0.84
+      ],
+      "generator": "incense-burner",
+      "params": []
+    },
+    {
+      "name": "offering-box",
+      "category": "decor",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "saisen-bako",
+        "saisen box",
+        "donation box",
+        "offertory box"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:offering-box",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "temple",
+        "wood"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 132,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        1.24,
+        0.59,
+        0.6
+      ],
+      "generator": "offering-box",
+      "params": []
+    },
+    {
+      "name": "gravel-bed",
+      "category": "rug",
+      "themes": [
+        "japanese-traditional",
+        "nature"
+      ],
+      "aliases": [
+        "raked gravel",
+        "zen garden",
+        "karesansui",
+        "dry garden",
+        "rock garden bed",
+        "gravel garden"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:gravel-bed",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "garden",
+        "gravel",
+        "outdoor",
+        "floor"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 336,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        4,
+        0.06,
+        3
+      ],
+      "generator": "gravel-bed",
+      "params": [
+        "size"
+      ]
+    },
+    {
+      "name": "altar",
+      "category": "table",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "shumidan",
+        "temple altar",
+        "buddhist altar",
+        "dais",
+        "altar platform"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:altar",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "temple",
+        "altar",
+        "interior"
+      ],
+      "solid": true,
+      "surface": true,
+      "triangles": 60,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        2.48,
+        0.9,
+        1.28
+      ],
+      "generator": "altar",
+      "params": [
+        "size"
+      ]
+    },
+    {
+      "name": "zabuton",
+      "category": "seating",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "floor cushion",
+        "cushion",
+        "meditation cushion",
+        "seat cushion",
+        "cushions"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:zabuton",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "seat",
+        "floor",
+        "textile"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 24,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.54,
+        0.08,
+        0.58
+      ],
+      "generator": "zabuton",
+      "params": []
+    },
+    {
+      "name": "andon",
+      "category": "lighting",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "floor lantern",
+        "paper lantern",
+        "paper lamp",
+        "japanese lamp"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:andon",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "lamp",
+        "paper"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 84,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.34,
+        0.8,
+        0.34
+      ],
+      "generator": "andon",
+      "params": [],
+      "interactions": [
+        "toggle"
+      ]
+    },
+    {
+      "name": "temple-post",
+      "category": "fixture",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "pillar",
+        "wooden pillar",
+        "column",
+        "wooden column",
+        "pillars"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:temple-post",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "post",
+        "wood",
+        "temple",
+        "tall"
+      ],
+      "solid": true,
+      "surface": false,
+      "triangles": 24,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.4,
+        3.2,
+        0.4
+      ],
+      "generator": "temple-post",
+      "params": [
+        "height"
+      ],
+      "paramInfo": [
+        "height 2–6 m"
+      ]
+    },
+    {
+      "name": "singing-bowl",
+      "category": "decor",
+      "themes": [
+        "japanese-traditional"
+      ],
+      "aliases": [
+        "rin",
+        "temple bell bowl",
+        "prayer bowl",
+        "bowl bell",
+        "standing bell"
+      ],
+      "file": "",
+      "source": "openworld3d-generated",
+      "sourceFile": "parametric:singing-bowl",
+      "sourceUrl": "packages/assets/generate.ts",
+      "author": "OpenWorld3D",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
+      "tags": [
+        "clutter",
+        "small",
+        "temple"
+      ],
+      "solid": false,
+      "surface": false,
+      "triangles": 36,
+      "materials": [],
+      "model": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotationY": 0,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "size": [
+        0.36,
+        0.17,
+        0.32
+      ],
+      "generator": "singing-bowl",
+      "params": [],
+      "interactions": [
+        "pickup"
+      ]
+    },
+    {
       "name": "pen",
       "category": "decor",
       "themes": [
@@ -3654,10 +5574,10 @@
         "ballpoint pen"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:pen",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3705,10 +5625,10 @@
         "lead pencil"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:pencil",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3758,10 +5678,10 @@
         "coffee spoon"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:spoon",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3810,10 +5730,10 @@
         "sugar sachets"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:sugar-packet",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3864,10 +5784,10 @@
         "condiment box"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:sugar-caddy",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3919,10 +5839,10 @@
         "filled mug"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:mug-coffee",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -3973,10 +5893,10 @@
         "teacup"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:cup-saucer",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4027,10 +5947,10 @@
         "mug holder"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:mug-rack",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4087,10 +6007,10 @@
         "pile of paper"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:paper-stack",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4141,10 +6061,10 @@
         "legal pad"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:notepad",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4193,10 +6113,10 @@
         "long table"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:conference-table",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4245,10 +6165,10 @@
         "meeting chair"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:office-chair",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4293,10 +6213,10 @@
         "buffet"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:credenza",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4345,10 +6265,10 @@
         "presentation screen"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:wall-screen",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4396,10 +6316,10 @@
         "dry-erase board"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:whiteboard",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4446,10 +6366,10 @@
         "divider"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:glass-partition",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4495,10 +6415,10 @@
         "carpet tile area"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:carpet",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4545,10 +6465,10 @@
         "classroom desk"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:student-desk",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4593,10 +6513,10 @@
         "board"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:blackboard",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4644,10 +6564,10 @@
         "school lockers"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:lockers",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4695,10 +6615,10 @@
         "cubby shelf"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:cubbies",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4747,10 +6667,10 @@
         "flight of stairs"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:staircase",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4797,10 +6717,10 @@
         "school clock"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:wall-clock",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4846,10 +6766,10 @@
         "led panel"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:ceiling-panel",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4896,10 +6816,10 @@
         "glazing"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:window",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4964,10 +6884,10 @@
         "opening door"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:door",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -4976,7 +6896,7 @@
       ],
       "solid": false,
       "surface": false,
-      "triangles": 108,
+      "triangles": 180,
       "materials": [],
       "model": {
         "scale": [
@@ -5001,13 +6921,17 @@
         "width",
         "height",
         "open",
-        "swing"
+        "swing",
+        "style",
+        "hall"
       ],
       "paramInfo": [
         "width 0.7–1.2 m",
         "height 1.9–2.4 m",
         "open 0–1",
-        "swing left|right"
+        "swing left|right",
+        "style plain|glass",
+        "hall yes|no"
       ],
       "mount": 0,
       "wallPiece": "opening",
@@ -5031,10 +6955,10 @@
         "window curtains"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:curtains",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -5102,10 +7026,10 @@
         "roller curtains"
       ],
       "file": "",
-      "source": "opennovel-generated",
+      "source": "openworld3d-generated",
       "sourceFile": "parametric:blinds",
       "sourceUrl": "packages/assets/generate.ts",
-      "author": "OpenNovel",
+      "author": "OpenWorld3D",
       "licence": "CC0-1.0",
       "licenceEvidence": "generated by packages/assets/generate.ts (ours, CC0)",
       "tags": [
@@ -5574,5 +7498,1047 @@
       "rotationY": 0,
       "tintFloor": 0.2
     }
-  ]
+  ],
+  "kitPieces": {
+    "medieval-village/Corner_Exterior_Brick": {
+      "pack": "medieval-village",
+      "name": "Corner_Exterior_Brick",
+      "file": "models/kit-medieval-village-Corner_Exterior_Brick.glb",
+      "min": [
+        -0.353,
+        -0.007,
+        -0.199
+      ],
+      "max": [
+        0.178,
+        3.009,
+        0.377
+      ],
+      "triangles": 3102,
+      "colours": [
+        "#8d877c"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Corner_Exterior_Brick.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Corner_Exterior_Wood": {
+      "pack": "medieval-village",
+      "name": "Corner_Exterior_Wood",
+      "file": "models/kit-medieval-village-Corner_Exterior_Wood.glb",
+      "min": [
+        -0.105,
+        0,
+        -0.12
+      ],
+      "max": [
+        0.105,
+        3,
+        0.12
+      ],
+      "triangles": 12,
+      "colours": [
+        "#6b4a32"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Corner_Exterior_Wood.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_Front_Brick4": {
+      "pack": "medieval-village",
+      "name": "Roof_Front_Brick4",
+      "file": "models/kit-medieval-village-Roof_Front_Brick4.glb",
+      "min": [
+        -2.184,
+        -0.132,
+        -0.335
+      ],
+      "max": [
+        2.216,
+        2.937,
+        0.794
+      ],
+      "triangles": 252,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_Front_Brick4.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_Front_Brick6": {
+      "pack": "medieval-village",
+      "name": "Roof_Front_Brick6",
+      "file": "models/kit-medieval-village-Roof_Front_Brick6.glb",
+      "min": [
+        -3.347,
+        -0.132,
+        -0.335
+      ],
+      "max": [
+        3.348,
+        4.384,
+        0.794
+      ],
+      "triangles": 328,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_Front_Brick6.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_Front_Brick8": {
+      "pack": "medieval-village",
+      "name": "Roof_Front_Brick8",
+      "file": "models/kit-medieval-village-Roof_Front_Brick8.glb",
+      "min": [
+        -4.255,
+        -0.132,
+        -0.335
+      ],
+      "max": [
+        4.256,
+        5.314,
+        0.794
+      ],
+      "triangles": 364,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_Front_Brick8.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_4x4": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_4x4",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_4x4.glb",
+      "min": [
+        -2.757,
+        -0.516,
+        -2.74
+      ],
+      "max": [
+        2.757,
+        3.734,
+        2.822
+      ],
+      "triangles": 1996,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": -0.007,
+        "bottom": 0,
+        "width": 4.7,
+        "height": 2.724
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_4x4.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_4x6": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_4x6",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_4x6.glb",
+      "min": [
+        -2.757,
+        -0.516,
+        -3.786
+      ],
+      "max": [
+        2.757,
+        3.718,
+        3.786
+      ],
+      "triangles": 2520,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": -0.007,
+        "bottom": 0,
+        "width": 4.7,
+        "height": 2.724
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_4x6.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_4x8": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_4x8",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_4x8.glb",
+      "min": [
+        -2.757,
+        -0.516,
+        -4.829
+      ],
+      "max": [
+        2.757,
+        3.713,
+        4.854
+      ],
+      "triangles": 3116,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": -0.007,
+        "bottom": 0,
+        "width": 4.7,
+        "height": 2.724
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_4x8.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_6x10": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_6x10",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_6x10.glb",
+      "min": [
+        -4.125,
+        -0.782,
+        -5.898
+      ],
+      "max": [
+        4.125,
+        4.89,
+        5.955
+      ],
+      "triangles": 4300,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": 0.005,
+        "bottom": 0,
+        "width": 7.5,
+        "height": 3.878
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_6x10.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_6x12": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_6x12",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_6x12.glb",
+      "min": [
+        -4.125,
+        -0.782,
+        -6.829
+      ],
+      "max": [
+        4.125,
+        4.89,
+        6.829
+      ],
+      "triangles": 4752,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": 0.005,
+        "bottom": 0,
+        "width": 7.5,
+        "height": 3.878
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_6x12.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_6x14": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_6x14",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_6x14.glb",
+      "min": [
+        -4.125,
+        -0.782,
+        -7.877
+      ],
+      "max": [
+        4.125,
+        4.89,
+        7.829
+      ],
+      "triangles": 5372,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": 0.005,
+        "bottom": 0,
+        "width": 7.5,
+        "height": 3.878
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_6x14.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_6x4": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_6x4",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_6x4.glb",
+      "min": [
+        -4.125,
+        -0.782,
+        -0.138
+      ],
+      "max": [
+        4.125,
+        4.89,
+        4.854
+      ],
+      "triangles": 2192,
+      "colours": [
+        "#9c4f36",
+        "#6b4a32"
+      ],
+      "hole": {
+        "center": 0.005,
+        "bottom": 0,
+        "width": 7.5,
+        "height": 3.878
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_6x4.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_6x6": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_6x6",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_6x6.glb",
+      "min": [
+        -4.125,
+        -0.782,
+        -3.938
+      ],
+      "max": [
+        4.125,
+        4.89,
+        4.094
+      ],
+      "triangles": 3244,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": 0.005,
+        "bottom": 0,
+        "width": 7.5,
+        "height": 3.878
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_6x6.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_6x8": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_6x8",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_6x8.glb",
+      "min": [
+        -4.125,
+        -0.782,
+        -4.829
+      ],
+      "max": [
+        4.125,
+        4.89,
+        4.854
+      ],
+      "triangles": 3796,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": 0.005,
+        "bottom": 0,
+        "width": 7.5,
+        "height": 3.878
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_6x8.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_8x10": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_8x10",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_8x10.glb",
+      "min": [
+        -4.976,
+        -0.78,
+        -5.852
+      ],
+      "max": [
+        4.976,
+        6.001,
+        6.007
+      ],
+      "triangles": 4480,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": -0.006,
+        "bottom": 0,
+        "width": 9.5,
+        "height": 5.14
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_8x10.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_8x12": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_8x12",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_8x12.glb",
+      "min": [
+        -4.976,
+        -0.78,
+        -7.117
+      ],
+      "max": [
+        4.976,
+        6.001,
+        7.015
+      ],
+      "triangles": 6356,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": -0.006,
+        "bottom": 0,
+        "width": 9.5,
+        "height": 5.14
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_8x12.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_8x14": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_8x14",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_8x14.glb",
+      "min": [
+        -4.976,
+        -0.78,
+        -7.877
+      ],
+      "max": [
+        4.976,
+        6.001,
+        7.829
+      ],
+      "triangles": 5484,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": -0.006,
+        "bottom": 0,
+        "width": 9.5,
+        "height": 5.14
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_8x14.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Roof_RoundTiles_8x8": {
+      "pack": "medieval-village",
+      "name": "Roof_RoundTiles_8x8",
+      "file": "models/kit-medieval-village-Roof_RoundTiles_8x8.glb",
+      "min": [
+        -4.976,
+        -0.78,
+        -5.085
+      ],
+      "max": [
+        4.976,
+        6.001,
+        5.247
+      ],
+      "triangles": 3888,
+      "colours": [
+        "#6b4a32",
+        "#9c4f36"
+      ],
+      "hole": {
+        "center": -0.006,
+        "bottom": 0,
+        "width": 9.5,
+        "height": 5.14
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Roof_RoundTiles_8x8.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Wall_Plaster_Door_Flat": {
+      "pack": "medieval-village",
+      "name": "Wall_Plaster_Door_Flat",
+      "file": "models/kit-medieval-village-Wall_Plaster_Door_Flat.glb",
+      "min": [
+        -1,
+        0,
+        -0.314
+      ],
+      "max": [
+        1,
+        3.123,
+        0.092
+      ],
+      "triangles": 92,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6",
+        "#8d877c"
+      ],
+      "hole": {
+        "center": 0,
+        "bottom": 0,
+        "width": 1.28,
+        "height": 2.16
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Wall_Plaster_Door_Flat.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Wall_Plaster_Straight": {
+      "pack": "medieval-village",
+      "name": "Wall_Plaster_Straight",
+      "file": "models/kit-medieval-village-Wall_Plaster_Straight.glb",
+      "min": [
+        -1,
+        -0.002,
+        -0.314
+      ],
+      "max": [
+        1,
+        3.123,
+        0.092
+      ],
+      "triangles": 86,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Wall_Plaster_Straight.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Wall_Plaster_Window_Wide_Flat": {
+      "pack": "medieval-village",
+      "name": "Wall_Plaster_Window_Wide_Flat",
+      "file": "models/kit-medieval-village-Wall_Plaster_Window_Wide_Flat.glb",
+      "min": [
+        -1,
+        0,
+        -0.314
+      ],
+      "max": [
+        1,
+        3.123,
+        0.092
+      ],
+      "triangles": 96,
+      "colours": [
+        "#e6dcc6",
+        "#a65a42",
+        "#6b4a32"
+      ],
+      "hole": {
+        "center": 0,
+        "bottom": 1.04,
+        "width": 1.2,
+        "height": 1.28
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Wall_Plaster_Window_Wide_Flat.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Wall_Plaster_WoodGrid": {
+      "pack": "medieval-village",
+      "name": "Wall_Plaster_WoodGrid",
+      "file": "models/kit-medieval-village-Wall_Plaster_WoodGrid.glb",
+      "min": [
+        -1,
+        0,
+        -0.314
+      ],
+      "max": [
+        1,
+        3.123,
+        0.092
+      ],
+      "triangles": 248,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Wall_Plaster_WoodGrid.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Wall_UnevenBrick_Door_Round": {
+      "pack": "medieval-village",
+      "name": "Wall_UnevenBrick_Door_Round",
+      "file": "models/kit-medieval-village-Wall_UnevenBrick_Door_Round.glb",
+      "min": [
+        -1,
+        0,
+        -0.314
+      ],
+      "max": [
+        1,
+        3.123,
+        0.092
+      ],
+      "triangles": 136,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6",
+        "#a39d93"
+      ],
+      "hole": {
+        "center": 0.01,
+        "bottom": 0,
+        "width": 1.3,
+        "height": 2.48
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Wall_UnevenBrick_Door_Round.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Wall_UnevenBrick_Straight": {
+      "pack": "medieval-village",
+      "name": "Wall_UnevenBrick_Straight",
+      "file": "models/kit-medieval-village-Wall_UnevenBrick_Straight.glb",
+      "min": [
+        -1,
+        0,
+        -0.314
+      ],
+      "max": [
+        1,
+        3.123,
+        0.092
+      ],
+      "triangles": 56,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6",
+        "#a39d93"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Wall_UnevenBrick_Straight.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Wall_UnevenBrick_Window_Wide_Round": {
+      "pack": "medieval-village",
+      "name": "Wall_UnevenBrick_Window_Wide_Round",
+      "file": "models/kit-medieval-village-Wall_UnevenBrick_Window_Wide_Round.glb",
+      "min": [
+        -1,
+        0,
+        -0.314
+      ],
+      "max": [
+        1,
+        3.123,
+        0.092
+      ],
+      "triangles": 116,
+      "colours": [
+        "#6b4a32",
+        "#e6dcc6",
+        "#a39d93"
+      ],
+      "hole": {
+        "center": 0,
+        "bottom": 1.04,
+        "width": 1.2,
+        "height": 1.66
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Wall_UnevenBrick_Window_Wide_Round.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Window_Wide_Flat1": {
+      "pack": "medieval-village",
+      "name": "Window_Wide_Flat1",
+      "file": "models/kit-medieval-village-Window_Wide_Flat1.glb",
+      "min": [
+        -0.804,
+        0.944,
+        -0.267
+      ],
+      "max": [
+        0.804,
+        2.524,
+        0.417
+      ],
+      "triangles": 160,
+      "colours": [
+        "#6b4a32",
+        "#bfd3da"
+      ],
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Window_Wide_Flat1.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "medieval-village/Window_Wide_Round1": {
+      "pack": "medieval-village",
+      "name": "Window_Wide_Round1",
+      "file": "models/kit-medieval-village-Window_Wide_Round1.glb",
+      "min": [
+        -0.682,
+        1.016,
+        -0.252
+      ],
+      "max": [
+        0.682,
+        2.742,
+        0.277
+      ],
+      "triangles": 354,
+      "colours": [
+        "#6b4a32",
+        "#bfd3da"
+      ],
+      "hole": {
+        "center": -0.002,
+        "bottom": 1.156,
+        "width": 0.44,
+        "height": 1.04
+      },
+      "source": "medieval-village",
+      "sourceFile": "Medieval Village MegaKit[Standard].zip#Medieval Village MegaKit[Standard]/glTF/Window_Wide_Round1.gltf",
+      "sourceUrl": "https://quaternius.com/packs/medievalvillagemegakit.html",
+      "author": "Quaternius",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/quaternius/medieval-village-megakit.txt"
+    },
+    "kenney-building/column": {
+      "pack": "kenney-building",
+      "name": "column",
+      "file": "models/kit-kenney-building-column.glb",
+      "min": [
+        -0.25,
+        0,
+        -0.25
+      ],
+      "max": [
+        0.25,
+        2.4,
+        0.25
+      ],
+      "triangles": 38,
+      "colours": [
+        "#f9f9fc",
+        "#c1c1d8",
+        "#e7e7f0",
+        "#d2d2e2",
+        "#8f95b3",
+        "#a9b1d4",
+        "#525565"
+      ],
+      "source": "kenney-building",
+      "sourceFile": "kenney_building-kit.zip#Models/GLB format/column.glb",
+      "sourceUrl": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/building-kit.txt"
+    },
+    "kenney-building/roof-flat-center": {
+      "pack": "kenney-building",
+      "name": "roof-flat-center",
+      "file": "models/kit-kenney-building-roof-flat-center.glb",
+      "min": [
+        -1,
+        0,
+        -1
+      ],
+      "max": [
+        1,
+        0.1,
+        1
+      ],
+      "triangles": 12,
+      "colours": [
+        "#989fbf",
+        "#a0a8c9",
+        "#8990ad",
+        "#4f5260"
+      ],
+      "source": "kenney-building",
+      "sourceFile": "kenney_building-kit.zip#Models/GLB format/roof-flat-center.glb",
+      "sourceUrl": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/building-kit.txt"
+    },
+    "kenney-building/roof-flat-corner": {
+      "pack": "kenney-building",
+      "name": "roof-flat-corner",
+      "file": "models/kit-kenney-building-roof-flat-corner.glb",
+      "min": [
+        -1.2,
+        0,
+        -1
+      ],
+      "max": [
+        1,
+        0.4,
+        1.2
+      ],
+      "triangles": 64,
+      "colours": [
+        "#898fac",
+        "#9fa7c8",
+        "#acb4d8",
+        "#b6bee4",
+        "#959bbb",
+        "#7e839b",
+        "#bec7ef",
+        "#4f5260"
+      ],
+      "source": "kenney-building",
+      "sourceFile": "kenney_building-kit.zip#Models/GLB format/roof-flat-corner.glb",
+      "sourceUrl": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/building-kit.txt"
+    },
+    "kenney-building/roof-flat-side": {
+      "pack": "kenney-building",
+      "name": "roof-flat-side",
+      "file": "models/kit-kenney-building-roof-flat-side.glb",
+      "min": [
+        -1,
+        0,
+        -1
+      ],
+      "max": [
+        1,
+        0.4,
+        1.2
+      ],
+      "triangles": 46,
+      "colours": [
+        "#9fa7c8",
+        "#abb3d7",
+        "#969cbc",
+        "#bec7ef",
+        "#b6bee4",
+        "#8288a3",
+        "#8c92b0",
+        "#4f5260"
+      ],
+      "source": "kenney-building",
+      "sourceFile": "kenney_building-kit.zip#Models/GLB format/roof-flat-side.glb",
+      "sourceUrl": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/building-kit.txt"
+    },
+    "kenney-building/wall": {
+      "pack": "kenney-building",
+      "name": "wall",
+      "file": "models/kit-kenney-building-wall.glb",
+      "min": [
+        -1,
+        0,
+        -0.05
+      ],
+      "max": [
+        1,
+        2.4,
+        0.05
+      ],
+      "triangles": 10,
+      "colours": [
+        "#989fbf",
+        "#a0a8c9",
+        "#4f5260",
+        "#6e738a"
+      ],
+      "source": "kenney-building",
+      "sourceFile": "kenney_building-kit.zip#Models/GLB format/wall.glb",
+      "sourceUrl": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/building-kit.txt"
+    },
+    "kenney-building/wall-doorway-wide-square": {
+      "pack": "kenney-building",
+      "name": "wall-doorway-wide-square",
+      "file": "models/kit-kenney-building-wall-doorway-wide-square.glb",
+      "min": [
+        -2,
+        0,
+        -0.1
+      ],
+      "max": [
+        2,
+        2.4,
+        0.1
+      ],
+      "triangles": 64,
+      "colours": [
+        "#686d85",
+        "#747a91",
+        "#a0a8c9",
+        "#969dbc",
+        "#acb4d8",
+        "#4f5260",
+        "#d6d6e5",
+        "#e5e5ee"
+      ],
+      "hole": {
+        "center": 0.01,
+        "bottom": 0,
+        "width": 2.9,
+        "height": 2.1
+      },
+      "source": "kenney-building",
+      "sourceFile": "kenney_building-kit.zip#Models/GLB format/wall-doorway-wide-square.glb",
+      "sourceUrl": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/building-kit.txt"
+    },
+    "kenney-building/wall-window-square": {
+      "pack": "kenney-building",
+      "name": "wall-window-square",
+      "file": "models/kit-kenney-building-wall-window-square.glb",
+      "min": [
+        -1,
+        0,
+        -0.1
+      ],
+      "max": [
+        1,
+        2.4,
+        0.1
+      ],
+      "triangles": 98,
+      "colours": [
+        "#959bbb",
+        "#a6add0",
+        "#676c84",
+        "#71768d",
+        "#e7e7f0",
+        "#dbdbe8",
+        "#4f5260",
+        "#e1eeff"
+      ],
+      "hole": {
+        "center": 0,
+        "bottom": 0.7,
+        "width": 0.88,
+        "height": 1.2
+      },
+      "source": "kenney-building",
+      "sourceFile": "kenney_building-kit.zip#Models/GLB format/wall-window-square.glb",
+      "sourceUrl": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceEvidence": "licenses/kenney/building-kit.txt"
+    }
+  }
 }

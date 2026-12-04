@@ -34,7 +34,8 @@ export function applyLighting(THREE, resolved, scene3, renderer, style) {
   const box = buildingBox(resolved);
   const W = box.w, D = box.d;
   const windows = resolved.rooms.flatMap(r => r.openings.filter(o => o.kind === 'window'));
-  const dim = !windows.length && base.windowless;
+  const outdoor = !!resolved.exterior;         // outdoors the sun shines on everything; there are no windows to need
+  const dim = !windows.length && !outdoor && base.windowless;
   const p = dim ? { ...base, ...dim, hemi: [base.hemi[0], base.hemi[1], dim.hemi] } : base;
   renderer.toneMappingExposure = p.exposure;
   scene3.background = new THREE.Color(p.sky.horizon);
@@ -44,20 +45,25 @@ export function applyLighting(THREE, resolved, scene3, renderer, style) {
   scene3.add(new THREE.AmbientLight('#ffffff', p.ambient));
 
   // (evening's low sun only matters through windows; a windowless evening room skips it and its shadow pass)
-  if (p.sun && (p.room === 0 || windows.length)) {
+  if (p.sun && (p.room === 0 || windows.length || outdoor)) {
     // the sun shines in through the first window's wall (or from the south-west when there are none)
     // (the hero room's first window if it has one: that's the light the first view shows)
     const heroRoom = resolved.rooms.find(r => Math.abs(resolved.cameras.hero.position[0] - r.position[0]) <= r.size[0] / 2 && Math.abs(resolved.cameras.hero.position[2] - r.position[2]) <= r.size[2] / 2);
     const win = heroRoom?.openings.find(o => o.kind === 'window') ?? windows[0];
     let dir = new THREE.Vector3(0.5, 0, 0.8).normalize();
-    if (win) { const f = wallFrame(win.wall, [1, 1, 1]); dir = new THREE.Vector3(-f.n[0], 0, -f.n[1]); }
+    if (win && !outdoor) { const f = wallFrame(win.wall, [1, 1, 1]); dir = new THREE.Vector3(-f.n[0], 0, -f.n[1]); }
+    // outdoors: the sun from behind the hero camera's shoulder, so the hero shot's subjects are lit, not backlit
+    if (outdoor) {
+      const h = resolved.cameras.hero, back = new THREE.Vector3(h.position[0] - h.target[0], 0, h.position[2] - h.target[2]).normalize();
+      dir = back.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.75);
+    }
     const el = (p.sun[2] * Math.PI) / 180;
     const sun = new THREE.DirectionalLight(p.sun[0], p.sun[1]);
     const reach = Math.max(W, D) * 1.5 + 4;
     sun.position.set(box.cx + dir.x * Math.cos(el) * reach, Math.sin(el) * reach + 0.5, box.cz + dir.z * Math.cos(el) * reach);
     sun.target.position.set(box.cx, 0, box.cz);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(resolved.rooms.length > 1 ? 2048 : 1024, resolved.rooms.length > 1 ? 2048 : 1024);
+    sun.shadow.mapSize.set(resolved.rooms.length > 1 || outdoor ? 2048 : 1024, resolved.rooms.length > 1 || outdoor ? 2048 : 1024);
     sun.shadow.radius = 4;
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.03;
@@ -69,7 +75,7 @@ export function applyLighting(THREE, resolved, scene3, renderer, style) {
 
   // Rooms without daylight get a soft fill from the hero camera's side, so the first view is never murky; so do
   // evening and night rooms, where the low sun alone leaves the side facing the camera dark.
-  if (!p.sun || !windows.length || p.room > 0) {
+  if (!p.sun || (!windows.length && !outdoor) || p.room > 0) {
     const hero = resolved.cameras.hero;
     const fill = new THREE.DirectionalLight('#fff4e6', p.fill);
     fill.position.set(hero.position[0], hero.position[1] + 0.6, hero.position[2]);
@@ -80,13 +86,13 @@ export function applyLighting(THREE, resolved, scene3, renderer, style) {
   // Evening and night: a warm overhead room light. One room: a few soft points spread under its ceiling; a
   // building: one in each room (point lights are costly on phones). No shadows.
   const single = resolved.rooms.length === 1;
-  if (p.room > 0) for (const room of resolved.rooms) {
+  if (p.room > 0) for (const room of resolved.rooms.filter(r => !r.outdoor)) {
     const [rw, rh, rd] = room.size, [ox, , oz] = room.position;
     const nx = single ? Math.max(1, Math.round(rw / 4)) : 1, nz = single ? Math.max(1, Math.round(rd / 4)) : 1;
     const each = (p.room * 6) / Math.sqrt(nx * nz);
     for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
       const light = new THREE.PointLight('#ffe7c7', each, Math.max(rw, rd) * 1.2, 1.5);
-      light.position.set(ox - rw / 2 + (rw * (i + 0.5)) / nx, rh - 0.35, oz - rd / 2 + (rd * (k + 0.5)) / nz);
+      light.position.set(ox - rw / 2 + (rw * (i + 0.5)) / nx, room.position[1] + rh - 0.35, oz - rd / 2 + (rd * (k + 0.5)) / nz);
       scene3.add(light);
     }
   }

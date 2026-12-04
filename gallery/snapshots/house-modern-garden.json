@@ -1,0 +1,279 @@
+{
+  "layout": {
+    "oak-1": {
+      "position": [
+        11.7915,
+        0,
+        9.9495
+      ],
+      "rotationY": 1.0433
+    },
+    "oak-2": {
+      "position": [
+        -11.1825,
+        0,
+        9.4455
+      ],
+      "rotationY": 3.2242
+    },
+    "oak-3": {
+      "position": [
+        -5.1282,
+        0,
+        9.7974
+      ],
+      "rotationY": 3.1208
+    },
+    "tree-1": {
+      "position": [
+        -11.7993,
+        0,
+        -5.2334
+      ],
+      "rotationY": 0.885
+    },
+    "tree-2": {
+      "position": [
+        -11.9511,
+        0,
+        -9.827
+      ],
+      "rotationY": 1.8291
+    },
+    "tree-3": {
+      "position": [
+        -11.5828,
+        0,
+        4.617
+      ],
+      "rotationY": 0.7446
+    },
+    "shrub-1": {
+      "position": [
+        -10.1519,
+        0,
+        -10.3354
+      ],
+      "rotationY": 1.5853
+    },
+    "shrub-2": {
+      "position": [
+        9.8435,
+        0,
+        2.8153
+      ],
+      "rotationY": 5.6371
+    },
+    "shrub-3": {
+      "position": [
+        11.1307,
+        0,
+        -9.2101
+      ],
+      "rotationY": 1.3631
+    },
+    "shrub-4": {
+      "position": [
+        9.4474,
+        0,
+        -2.5204
+      ],
+      "rotationY": 4.4876
+    },
+    "shrub-5": {
+      "position": [
+        8.0963,
+        0,
+        9.1736
+      ],
+      "rotationY": 4.9878
+    },
+    "shrub-6": {
+      "position": [
+        10.5613,
+        0,
+        7.5896
+      ],
+      "rotationY": 1.3675
+    },
+    "bench": {
+      "position": [
+        12.5677,
+        0,
+        10.7246
+      ],
+      "rotationY": 0.8699
+    },
+    "sofa": {
+      "position": [
+        -2.92,
+        0.15,
+        -8.9696
+      ],
+      "rotationY": 0
+    },
+    "coffee-table": {
+      "position": [
+        -0.504,
+        0.15,
+        -8.9696
+      ],
+      "rotationY": 0
+    },
+    "rug": {
+      "position": [
+        -2.92,
+        0.15,
+        -6.73
+      ],
+      "rotationY": 0
+    },
+    "lamp": {
+      "position": [
+        -1.1313,
+        0.15,
+        -7.6318
+      ],
+      "rotationY": 0
+    },
+    "counter-1": {
+      "position": [
+        3.4805,
+        0.15,
+        -9.05
+      ],
+      "rotationY": 0
+    },
+    "counter-2": {
+      "position": [
+        4.37,
+        0.15,
+        -9.05
+      ],
+      "rotationY": 0
+    },
+    "fridge": {
+      "position": [
+        6.2923,
+        0.15,
+        -7.8686
+      ],
+      "rotationY": -1.5708
+    },
+    "table": {
+      "position": [
+        3.92,
+        0.15,
+        -6.73
+      ],
+      "rotationY": 0
+    },
+    "house": {
+      "position": [
+        0,
+        0,
+        -6.73
+      ],
+      "rotationY": 0
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        11.2
+      ],
+      "target": [
+        0,
+        1.4,
+        9.2
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        0,
+        1.6,
+        11.2
+      ],
+      "target": [
+        0,
+        1.38,
+        -6.73
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        -12.75,
+        9.7,
+        11.75
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        0,
+        14.3,
+        14
+      ],
+      "target": [
+        0,
+        0,
+        -1.2
+      ],
+      "fov": 60
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        7.392
+      ],
+      "target": [
+        0,
+        1.38,
+        -6.73
+      ],
+      "fov": 60
+    },
+    "inside": {
+      "position": [
+        -3.02,
+        1.75,
+        -4.73
+      ],
+      "target": [
+        -2.92,
+        1.15,
+        -6.73
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "brief.house": true,
+    "brief.trees": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "containment": true,
+    "edgeVisible": true,
+    "noErrors": true
+  }
+}

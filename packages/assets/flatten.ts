@@ -57,7 +57,7 @@ function mean(img: Image): [number, number, number] {
   return n ? [r / n, g / n, b / n] : [0.8, 0.8, 0.8];
 }
 
-interface Group { color: [number, number, number]; doubleSided: boolean; alpha: 'OPAQUE' | 'MASK' | 'BLEND'; pos: number[]; nor: number[]; name: string }
+interface Group { color: [number, number, number]; doubleSided: boolean; alpha: 'OPAQUE' | 'MASK' | 'BLEND'; opacity: number; pos: number[]; nor: number[]; name: string }
 
 export interface FlattenResult { bytes: Uint8Array; triangles: number; colours: number; notes: string[] }
 
@@ -127,7 +127,7 @@ export async function flatten(doc: GltfDocument, opts: { mode: BakeMode; only?: 
         const q = col.map(x => Math.round(toSrgb(Math.min(1, Math.max(0, x))) * 24)).join(',');
         const key = `${q}|${doubleSided ? 2 : 1}|${alpha}`;
         let g = groups.get(key);
-        if (!g) groups.set(key, g = { color: [0, 0, 0], doubleSided, alpha, pos: [], nor: [], name: mat?.getName() || 'mat' });
+        if (!g) groups.set(key, g = { color: [0, 0, 0], doubleSided, alpha, opacity: f[3] ?? 1, pos: [], nor: [], name: mat?.getName() || 'mat' });
         g.color[0] += col[0]; g.color[1] += col[1]; g.color[2] += col[2];
         for (const i of ids) {
           P.getElement(i, v);
@@ -171,8 +171,9 @@ export async function flatten(doc: GltfDocument, opts: { mode: BakeMode; only?: 
       .setAttribute('POSITION', out.createAccessor().setType('VEC3').setArray(new Float32Array(g.pos)).setBuffer(buffer));
     if (g.nor.length === g.pos.length) prim.setAttribute('NORMAL', out.createAccessor().setType('VEC3').setArray(new Float32Array(g.nor)).setBuffer(buffer));
     const hex = g.color.map(c => Math.round(toSrgb(Math.min(1, c)) * 255).toString(16).padStart(2, '0')).join('');
+    // (blended glass keeps its opacity, so it stays see-through)
     const material = out.createMaterial(`${opts.name}-${k}-${hex}`)
-      .setBaseColorFactor([g.color[0], g.color[1], g.color[2], 1]).setRoughnessFactor(0.9).setMetallicFactor(0)
+      .setBaseColorFactor([g.color[0], g.color[1], g.color[2], g.alpha === 'BLEND' ? g.opacity : 1]).setRoughnessFactor(0.9).setMetallicFactor(0)
       .setDoubleSided(g.doubleSided).setAlphaMode(g.alpha === 'BLEND' ? 'BLEND' : 'OPAQUE');
     mesh.addPrimitive(prim.setMaterial(material));
     triangles += g.pos.length / 9;

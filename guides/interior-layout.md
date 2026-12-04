@@ -55,6 +55,7 @@ Each has `id`, `asset` (from `list_assets`) and exactly one anchor:
 - `seats` (conference-table): sizes it; give chairs the same `count`. `size`: `[w, d]` (carpet, credenza) or `[w, h]` (screen, boards).
 - `params`: named settings `list_assets` shows in brackets, e.g. curtains `{ "state": "half" }`, blinds `{ "state": "closed", "type": "roller" }`, window `{ "open": 0.6 }`.
 - `curtains` / `blinds` `against` a wall hang over every window of that wall, sized to each. `window` (asset) `against` a wall, with `count`, adds windows that cut their own hole.
+- `interact` (only for brief items the user made interactive): copy the item's `{ "type": … }` onto its objects. Windows and the outside door take it on their opening: `{ "wall": "south", "kind": "door", "briefRef": "door", "interact": { "type": "toggle" } }`. Everything is checked in its starting state; visitors change it with E (a button on phones).
 - `facing`: center, a wall or an id. `tint`: accent colour (`"#51708f"`), 1–2 per room; on curtains it colours the fabric, on chairs the upholstery.
 - `briefRef`: the brief item or count it shows. Every `user` item needs one.
 

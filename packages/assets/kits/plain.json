@@ -1,0 +1,16 @@
+{
+  "_about": "Building kit (packages/assets/kits.ts): the fallback when no kit fits a style. The rooms' own walls are the outside (in their wall finish) and the roof is generated from the outline.",
+  "id": "plain",
+  "name": "Plain",
+  "about": "plain walls in the rooms' wall finish and a simple roof from the outline: for any style no other kit fits",
+  "module": 2,
+  "roof": {
+    "default": "gable",
+    "kinds": ["gable", "hip", "flat"],
+    "pitch": 0.6,
+    "overhang": 0.5,
+    "colours": { "tile": "#6e5546", "under": "#c8b8a0", "edge": "#5e4232", "gable": "walls" }
+  },
+  "plinth": { "stone": "#9d9990", "deck": "#b28d69", "trim": "#5e4232" },
+  "defaults": { "height": 3.0, "plinth": { "height": 0.15, "veranda": 0 } }
+}

@@ -3,12 +3,45 @@
   "theme": "nature",
   "roughness": 0.9,
   "swatches": {
-    "leaf": "#5e8a4c", "pine": "#3f5f3d", "grass": "#86a65a", "moss": "#70814f", "bark": "#6c4f3a", "sand": "#d8c79f",
-    "stone": "#9e9a90", "slate": "#5f6366", "water": "#6f9bb0", "sky": "#bcd5e3", "maple-red": "#b6492f",
-    "autumn": "#d08a3c", "blossom": "#e8b7c0", "white": "#eeece5", "charcoal": "#3c3b38"
+    "leaf": "#5e8a4c",
+    "pine": "#3f5f3d",
+    "grass": "#86a65a",
+    "moss": "#70814f",
+    "bark": "#6c4f3a",
+    "sand": "#d8c79f",
+    "stone": "#9e9a90",
+    "slate": "#5f6366",
+    "water": "#6f9bb0",
+    "sky": "#bcd5e3",
+    "maple-red": "#b6492f",
+    "autumn": "#d08a3c",
+    "blossom": "#e8b7c0",
+    "white": "#eeece5",
+    "charcoal": "#3c3b38"
   },
-  "walls": { "plain": "#e5e0d3", "accent": "#7e9a7a", "wood": "#a37a54", "concrete": "#b8b4ab" },
-  "floor": { "wood": "#9b7350", "carpet": "#76806a", "tile": "#bcb7aa", "concrete": "#a6a299", "stone": "#9a958a", "tatami": "#cbbc8a" },
+  "walls": {
+    "plain": "#e5e0d3",
+    "accent": "#7e9a7a",
+    "wood": "#a37a54",
+    "concrete": "#b8b4ab",
+    "shoji": "#efe9da"
+  },
+  "floor": {
+    "wood": "#9b7350",
+    "carpet": "#76806a",
+    "tile": "#bcb7aa",
+    "concrete": "#a6a299",
+    "stone": "#9a958a",
+    "tatami": "#cbbc8a"
+  },
+  "ground": {
+    "gravel": "#c9c3b4",
+    "grass": "#86a65a",
+    "moss": "#70814f",
+    "stone": "#aaa59a",
+    "dirt": "#9f8463",
+    "sand": "#d8c79f"
+  },
   "ceiling": "#efece4",
   "trim": "#d8d2c3",
   "door": "#7a5a3f",

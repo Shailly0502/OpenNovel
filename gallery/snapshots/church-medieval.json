@@ -1,0 +1,263 @@
+{
+  "layout": {
+    "oak-1": {
+      "position": [
+        11.193,
+        0,
+        -10.5297
+      ],
+      "rotationY": 3.427
+    },
+    "oak-2": {
+      "position": [
+        -9.6622,
+        0,
+        10.2128
+      ],
+      "rotationY": 4.5672
+    },
+    "oak-3": {
+      "position": [
+        10.9327,
+        0,
+        13.5727
+      ],
+      "rotationY": 3.2822
+    },
+    "oak-4": {
+      "position": [
+        -11.3099,
+        0,
+        -9.2261
+      ],
+      "rotationY": 5.931
+    },
+    "tree-1": {
+      "position": [
+        -9.3377,
+        0,
+        -11.0104
+      ],
+      "rotationY": 2.7514
+    },
+    "tree-2": {
+      "position": [
+        9.4423,
+        0,
+        9.6712
+      ],
+      "rotationY": 1.2168
+    },
+    "tree-3": {
+      "position": [
+        -12.1017,
+        0,
+        4.163
+      ],
+      "rotationY": 1.4467
+    },
+    "shrub-1": {
+      "position": [
+        9.3599,
+        0,
+        -7.0188
+      ],
+      "rotationY": 3.0398
+    },
+    "shrub-2": {
+      "position": [
+        6.1146,
+        0,
+        -12.6642
+      ],
+      "rotationY": 4.3665
+    },
+    "shrub-3": {
+      "position": [
+        9.5375,
+        0,
+        1.5149
+      ],
+      "rotationY": 3.7736
+    },
+    "shrub-4": {
+      "position": [
+        9.6004,
+        0,
+        5.2507
+      ],
+      "rotationY": 0.3855
+    },
+    "shrub-5": {
+      "position": [
+        -11.0434,
+        0,
+        -13.38
+      ],
+      "rotationY": 4.2406
+    },
+    "rock-1": {
+      "position": [
+        3.8631,
+        0,
+        2.1978
+      ],
+      "rotationY": 4.0002
+    },
+    "rock-2": {
+      "position": [
+        -8.6549,
+        0,
+        9.9146
+      ],
+      "rotationY": 0.9197
+    },
+    "rock-3": {
+      "position": [
+        8.3363,
+        0,
+        -4.089
+      ],
+      "rotationY": 0.699
+    },
+    "altar": {
+      "position": [
+        0,
+        0.15,
+        -11.664
+      ],
+      "rotationY": 0
+    },
+    "bench-1": {
+      "position": [
+        1.9165,
+        0.15,
+        -1.3078
+      ],
+      "rotationY": 3.1416
+    },
+    "bench-2": {
+      "position": [
+        -1.9165,
+        0.15,
+        -1.3078
+      ],
+      "rotationY": 3.1416
+    },
+    "church": {
+      "position": [
+        0,
+        0,
+        -4.438
+      ],
+      "rotationY": 0
+    },
+    "spire": {
+      "position": [
+        0,
+        3.45,
+        1.248
+      ],
+      "rotationY": 0
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        14.2
+      ],
+      "target": [
+        0,
+        1.4,
+        12.2
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        0,
+        1.6,
+        14.2
+      ],
+      "target": [
+        0,
+        3.2,
+        -4.438
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        -12.75,
+        9.7,
+        14.75
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        0,
+        16.5,
+        17
+      ],
+      "target": [
+        0,
+        0,
+        -1.5
+      ],
+      "fov": 60
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        9.372
+      ],
+      "target": [
+        0,
+        3.2,
+        -4.438
+      ],
+      "fov": 60
+    },
+    "inside": {
+      "position": [
+        -0.7,
+        1.75,
+        -0.652
+      ],
+      "target": [
+        0,
+        1.15,
+        1.248
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "brief.church": true,
+    "brief.spire": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "containment": true,
+    "edgeVisible": true,
+    "noErrors": true
+  }
+}

@@ -107,7 +107,10 @@ export function createControls(THREE, cam, canvas, collision, resolved) {
       for (let i = 0; i < subs; i++) ({ x, z } = collision.move(x, z, dx, dz));
       const moved = x !== cam.position.x || z !== cam.position.z;
       inputs++;
-      cam.position.set(x, resolved.eyeHeight, z);
+      // eye height above the floor here (exteriors: up the steps, onto a raised deck); eased so steps don't jolt
+      const want = collision.heightAt(x, z) + resolved.eyeHeight;
+      const y = Math.abs(want - cam.position.y) < 0.6 ? cam.position.y + (want - cam.position.y) * Math.min(1, dt * 10) : want;
+      cam.position.set(x, y, z);
       return moved;
     },
   };

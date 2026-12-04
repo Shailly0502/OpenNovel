@@ -1,0 +1,45 @@
+{
+  "building": { "height": 3.0, "walls": "plain", "floor": "carpet",
+    "rooms": [
+      { "id": "conf", "type": "conference-room", "size": [12, 7], "briefRef": "conf-room",
+        "openings": [ { "wall": "north", "kind": "window", "full": true } ] },
+      { "id": "coffee", "type": "kitchen", "size": [8, 6], "floor": "wood", "briefRef": "coffee-room",
+        "openings": [ { "wall": "south", "kind": "door" } ] }
+    ],
+    "connections": [ { "from": "conf", "to": "coffee", "via": "door",
+      "door": { "style": "glass", "briefRef": "door", "interact": { "type": "toggle", "label": "open/close" } } } ] },
+  "objects": [
+    { "id": "table", "room": "conf", "asset": "conference-table", "at": "center", "seats": 12, "tint": "#efeeea", "briefRef": "table" },
+    { "id": "chair", "room": "conf", "asset": "office-chair", "around": "table", "count": 12, "briefRef": "chairs" },
+    { "id": "tv", "room": "conf", "asset": "wall-screen", "against": "east", "size": [2.2, 1.24], "briefRef": "tv" },
+    { "id": "credenza", "room": "conf", "asset": "credenza", "against": "east" },
+    { "id": "whiteboard", "room": "conf", "asset": "whiteboard", "against": "west", "briefRef": "whiteboard" },
+    { "id": "blinds", "room": "conf", "asset": "blinds", "against": "north", "params": { "type": "roller", "state": "open" }, "tint": "#d8c3a5", "briefRef": "curtains", "interact": { "type": "toggle", "label": "roll down/up" } },
+    { "id": "plant", "room": "conf", "asset": "plant-snake", "row": "south", "count": 2, "spacing": 5, "briefRef": "plants" },
+    { "id": "plant-tall", "room": "conf", "asset": "plant-pothos", "near": "credenza", "briefRef": "plants" },
+    { "id": "laptop", "room": "conf", "asset": "laptop", "on": "table", "arrangement": "atSeats", "briefRef": "laptops", "interact": { "type": "pickup" } },
+    { "id": "notepad", "room": "conf", "asset": "notepad", "on": "table", "arrangement": "atSeats", "briefRef": "notepads", "interact": { "type": "pickup" } },
+    { "id": "pen", "room": "conf", "asset": "pen", "on": "table", "arrangement": "atSeats", "briefRef": "pens", "interact": { "type": "pickup" } },
+    { "id": "ctable-1", "room": "coffee", "asset": "conference-table", "seats": 4, "at": "center", "tint": "#c8a27c", "briefRef": "coffee-tables" },
+    { "id": "ctable-2", "room": "coffee", "asset": "conference-table", "seats": 4, "rightOf": "ctable-1", "tint": "#c8a27c", "briefRef": "coffee-tables" },
+    { "id": "cchair-a", "room": "coffee", "asset": "chair-modern", "around": "ctable-1", "count": 4, "briefRef": "coffee-seats" },
+    { "id": "cchair-b", "room": "coffee", "asset": "chair-modern", "around": "ctable-2", "count": 4, "briefRef": "coffee-seats" },
+    { "id": "cup-a", "room": "coffee", "asset": "mug-coffee", "on": "ctable-1", "arrangement": "scatter", "count": 3, "briefRef": "coffee-cups" },
+    { "id": "cup-b", "room": "coffee", "asset": "cup-saucer", "on": "ctable-2", "arrangement": "scatter", "count": 3, "briefRef": "coffee-cups" },
+    { "id": "counter", "room": "coffee", "asset": "kitchen-counter", "row": "north", "count": 4, "spacing": 0 },
+    { "id": "coffee-machine", "room": "coffee", "asset": "coffee-machine", "on": "counter-2", "briefRef": "coffee-machine" },
+    { "id": "sugar-box", "room": "coffee", "asset": "sugar-caddy", "on": "counter-3", "arrangement": "cluster", "anchor": "left-end", "briefRef": "sugar-box" },
+    { "id": "sugar", "room": "coffee", "asset": "sugar-packet", "on": "counter-3", "arrangement": "cluster", "anchor": "center", "count": 5, "briefRef": "sugar-box" },
+    { "id": "spoon", "room": "coffee", "asset": "spoon", "on": "counter-3", "arrangement": "cluster", "anchor": "right-end", "count": 4, "briefRef": "sugar-box" },
+    { "id": "mug-rack", "room": "coffee", "asset": "mug-rack", "on": "counter-1", "count": 2, "params": { "mugs": 6 }, "briefRef": "mug-rack", "interact": { "type": "pickup" } },
+    { "id": "spare-mug", "room": "coffee", "asset": "mug", "on": "counter-4", "count": 4, "briefRef": "mug-rack", "interact": { "type": "pickup" } },
+    { "id": "fridge", "room": "coffee", "asset": "fridge", "rightOf": "counter-4" },
+    { "id": "cplant", "room": "coffee", "asset": "plant-leafy", "near": "fridge" }
+  ],
+  "lights": { "preset": "evening", "sources": [
+    { "kind": "ceiling-panels", "room": "conf" },
+    { "kind": "ceiling-panels", "room": "coffee" },
+    { "kind": "wall-lamp", "room": "coffee", "against": "west" },
+    { "kind": "wall-lamp", "room": "coffee", "against": "east" } ] },
+  "hero": { "room": "conf", "along": "table", "lookAt": "tv" }
+}

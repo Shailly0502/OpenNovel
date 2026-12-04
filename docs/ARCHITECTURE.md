@@ -1,10 +1,10 @@
-# 3D World Generator — Architecture
+# OpenWorld3D — Architecture
 
 Dec 1, 2026 · @Ayush
 
 ## Overview
 
-A hosted Claude connector that builds empty, walkable 3D worlds from a description. The user adds our connector to Claude once and asks in plain words: "Make a conference room for 12 with a city view." Their Claude asks a couple of questions if needed, plans the world through our tools, and our service builds it, tests it and hosts it at a link anyone can open. The working name is still OpenNovel; a new name comes before launch.
+OpenWorld3D turns a plain-language description into any interactive 3D world: a hosted connector that builds walkable worlds, interactive wherever the user asks. The user adds our connector to Claude once and asks in plain words: "Make a conference room for 12 with a city view." Their Claude asks a couple of questions if needed, plans the world through our tools, and our service builds it, tests it and hosts it at a link anyone can open.
 
 There's no LLM in our code: the user's Claude does the thinking, our service supplies building blocks, layout maths, tests and hosting. This document is the source of truth; it lives in the repo as `docs/ARCHITECTURE.md` and coding agents read it before any phase.
 
@@ -20,6 +20,7 @@ There's no LLM in our code: the user's Claude does the thinking, our service sup
 | One look: clean stylized, like an architect's model | Photorealistic look, style packs |
 | Free CC0 assets plus our own procedural generators | AI-generated 3D models |
 | Headless self-tests before publishing; worlds hosted at a shareable link | Trailer video, multiplayer, editing worlds by hand |
+| Light interactivity, only where the user asks: things that toggle, slide or can be picked up | Physics, saving changes, interactivity nobody asked for |
 
 **Rules**
 
@@ -51,7 +52,7 @@ One remote MCP server at `https://mcp.<domain>/mcp` (Streamable HTTP over HTTPS 
 | `publish_world` | `{ sceneId }` | `worldUrl` and `heroImageUrl`; refused unless the last test passed | < 5 s |
 | `get_scene` | `{ sceneId }` | Brief, last `scene.json`, last test report and the next step, so a user can resume in a new chat | < 1 s |
 
-Times are targets to verify, not measurements. Slow tools wait at most 45 s, then return `status: running` with `retryAfterSeconds`; calling again returns the result.
+Times are targets to verify, not measurements. Slow tools wait at most 8 s, then return `status: running` with `retryAfterSeconds`; calling again returns the result. No request is held open longer: proxies and claude.ai give up on long-held requests.
 
 **Instructions live in the connector**: the server's `instructions` field (workflow and rules), tool descriptions, `get_guide` handbooks, and a `next` hint at the end of every result ("Test failed: chair-07 overlaps the table by 6 cm. Increase table length or use `seats: 10`, then call `build_world`").
 
@@ -106,9 +107,11 @@ Claude writes `scene.json` with relations ("chairs around the table"); our layou
 
 | Kind | What it is | Phase |
 | --- | --- | --- |
-| `room` | One interior: `type` (conference-room, classroom, office, hall, kitchen, bedroom, library, temple-hall…) with default size and ceiling height, `shape` (rectangle, long, L, double-height), optional columns and stairs | 1 |
+| `room` | One interior: `type` (free text: conference-room, classroom, office, kitchen, nave, temple-hall…; known types get a default size from `packages/schema/room-types.json`) with ceiling height, `shape` (rectangle, long, L, double-height), optional columns and stairs | 1 |
 | `building` | Several rooms connected by corridors and doors, laid out as a floor plan (a room graph) | 2 |
-| `exterior` | A limited walkable outdoor area with natural edges and a backdrop beyond; can contain buildings and plots | 3–4 |
+| `exterior` | A limited walkable outdoor area with natural edges and a backdrop beyond; holds at most one enterable `building` (with an `id`, a `kit`, optional `roof` and `plinth`); villages add plots | 3–4 |
+
+**Building kits (the outside of a building).** A building in an exterior names a `kit` (`packages/assets/kits/<id>.json`): wall, window, door, corner and roof pieces from a modular CC0 pack (Medieval Village MegaKit for old-style, Kenney Building Kit for modern), or generated pieces (posts and beams, a curved roof), plus the colours of what we generate for it. `assets:pull` extracts, flat-colours (one colour per material), turns and measures the pieces (bounds and the window or door hole). The compiler's shell builder (`packages/compiler/shell.ts`) walks the floor plan's outline, cuts each wall into module slots, snaps doors and windows into them (rewriting the openings to the pieces' holes), and adds the roof (the pack's own in fixed sizes or tiles, or generated from the outline), the plinth, steps and veranda. Kits whose roofs come in fixed sizes resize rooms to fit them, so a stretched or generated roof is the exception. A kit without pieces (`plain`) gives plain walls in the rooms' finish. Nothing in the code knows what a house, church or temple is; one-off structures (a spire) are catalogue assets placed `on` a room's roof. Complete ready-made buildings are background scenery only.
 
 **Room graph (buildings)**
 
@@ -188,6 +191,8 @@ runtime/
   collision.js        2D occupancy grid; walkable boundary for exteriors
   views.js            named cameras for screenshots
   hotspots.js         look-at highlight (subtle outline) + label card for brief items
+  interact.js         only when the scene has interactive things: toggle, slider, pickup (see Interactivity)
+  generate.js         only with interactive generated pieces: generate.ts with its types stripped, to rebuild them
   selftests.js        checks listed under Verification
   hook.js             window.__world
 vendor/               three.module.min.js, GLTFLoader.js, SkeletonUtils.js, postprocessing addons
@@ -195,7 +200,9 @@ models/               only the .glb files this world uses
 verification.md       written from the latest test report
 ```
 
-**Test hook**: `window.__world` exposes `getState()` (phase, tick, player position, view), `getStats()` (fps, draw calls, triangles), `setView(name)`, `start()` and `runSelfTests()`, for the headless test.
+**Draw calls.** Budgets are met by how a world is drawn, never by cutting what the user asked for. When the world loads, `props.js` merges every piece that never moves on its own (all furniture and props: chairs, tables, laptops, notepads, pens, mugs, plants) into one mesh per shared material across the whole world. Materials are already shared: `style.js` gives every model, from any pack, the same palette materials. Rooms and light fittings are merged per material the same way. All static geometry that casts shadows also goes into one depth-only mesh on a layer only the shadow cameras see, so the shadow pass costs one draw call for all the furniture. Every object keeps its own meshes as invisible stand-ins, so raycasts, hotspots and the self-tests still see each thing on its own. Things that can be picked up are merged too, with their vertex ranges recorded: picking one up collapses its range and shows its own meshes, and putting it down writes it back where it now stands. Things that toggle or slide (doors, curtains, blinds, windows, lamps) stay separate meshes; there are few. This merge runs in the browser rather than in the compiler, because baking merged models on the service would ship `@gltf-transform`, which stays setup-only. The compiler plans it instead and reports an estimate in the `build_world` result ("249 drawn one by one -> 32 after merging", main pass), snapping colours to the palette the way the browser does. `test_world` measures the real number, shadows included. A 96-object conference room with a coffee room, with 12 laptops, notepads and pens and every mug asked for, draws in 47 calls.
+
+**Test hook**: `window.__world` exposes `getState()` (phase, tick, player position, view), `getStats()` (fps, draw calls, triangles), `setView(name)`, `start()` and `runSelfTests()`, for the headless test, and `interact(id, how)` for manual checks of interactive things.
 
 ## Style: clean stylized
 
@@ -236,6 +243,24 @@ The look is an architect's model: simple shapes, a calm consistent palette, soft
 
 The only living things in v1. Rigged CC0 animal models (Quaternius farm and wildlife packs, converted with `fbx2gltf`) are frozen at one frame of one clip and never updated, using `freezeRig`. `scale` and `tints` let one model cover several breeds (a dog model as a small terrier or a large mountain dog). Animals sit in a scene's `animals` list with the usual relations (`at`, `near`, `facing`, `scatter` for a flock or koi). They're added only when the brief asks for them or the place obviously has them (koi in a temple pond). `animalSize` checks each stays within ±30% of its catalogue size unless the brief says otherwise.
 
+## Interactivity
+
+Worlds are frozen unless the user asks otherwise. Nothing is interactive by default and Claude never adds interactivity on its own: only a brief item with `source: "user"` may carry `interact: { type, label?, instead? }`, and only that item's objects (or its window or door opening) carry `interact` in `scene.json`. `build_world` refuses `interact` anywhere else.
+
+| Type | What the visitor does | Pieces |
+| --- | --- | --- |
+| `toggle` | E (a button on phones) animates between shut and open, off and on, over about 0.6 s | generated curtains, blinds, window, door; lamps (their light) |
+| `slider` | hold E (or the button) to move it bit by bit; each press goes the other way | generated curtains, blinds, window, door |
+| `pickup` | E lifts it in front of the camera; E again puts it on the surface under the crosshair if it fits without overlapping anything, else "can't place here". No physics | small loose props under about 60 cm and a few kilos: mugs, cups, laptop, notepad, pens, books, papers, small plants |
+
+The catalogue records each model's `interactions`; `list_assets` sums them up at the end and `search_assets` shows them per model. When a piece can't do the asked-for type, Claude uses the nearest it can, writes what it did in the brief item's `interact.instead`, and tells the user; it's logged to `missing_assets` like a stand-in.
+
+**How it works in the browser.** `interact.js` loads only when the scene has interactive things. A crosshair ray (2.5 m) finds them; the one looked at gets a soft outline and a hint ("E: open"). Every toggle and slider drives one value per piece, 0 (shut, covered, off) to 1 (open, on); for generated pieces it is their numeric `open` setting, and the piece is rebuilt from the same generator code at each in-between value (`generate.js`, written by `build_world` from `generate.ts` with its types stripped, no bundler), so curtains gather, blinds roll, and windows and doors swing exactly as the compiler would draw them. Interactive objects are never merged into batched copies. Values live in memory only and reset on reload.
+
+**Doors.** An outside door that is interactive (or a brief item) becomes a generated `door` object with a hinged leaf, the way windows do; the room cuts only the hole, and a short dead-end hallway behind it shows when it opens. Doorways between rooms stay plain openings unless their connection asks for a door: `{ "from", "to", "via": "door", "door": { "style": "plain" | "glass", "briefRef"?, "interact"? } }` hangs the same hinged door (without the hallway) in the doorway the floor plan cut, on the `from` room's side. As a leaf moves, its footprint is put into the collision grid, so the visitor can't walk through it; a shut door between rooms blocks its doorway, and a door won't swing onto someone standing in its way ("step back"). Reachability checks ignore door leaves, since a shut door can be opened.
+
+**Testing.** No self-tests for interactions. Every existing test checks the world in its starting state, which is what `scene.json` describes. The gallery's `conference-room-interactive` scene is checked by hand, with before/after screenshots of each interaction.
+
 ## Verification
 
 `test_world` is our headless playtest (`packages/qa/playtest.ts`, Playwright + Chromium). It serves the world, waits for loading, presses start, takes hero, orbit and walk screenshots, walks from spawn, runs the self-tests and writes `qa/report.json` and `verification.md`. A world fails if any required self-test fails or didn't run. Claude gets the report and the hero screenshot; on failure it fixes `scene.json`, up to 3 rounds.
@@ -257,7 +282,7 @@ The only living things in v1. Rigged CC0 animal models (Quaternius farm and wild
 | `edgeVisible` | exteriors | A stretch of boundary has no visible edge object (an invisible wall) |
 | `noVoid` | exteriors, windows | Any view shows empty space instead of sky or scenery |
 | `animalSize` | animals | An animal is far from its real size without the brief asking |
-| `budgets` | all | Draw calls or triangles over the phone budget (rooms 100 / 300k; exteriors 200 / 600k) |
+| `budgets` | all | Draw calls or triangles over the phone budget (rooms 100 / 300k; exteriors 200 / 600k), after the merge described under "Draw calls". Claude may then trim only what it added (inferred); it never removes or reduces what the user asked for, and reports a remaining failure to the user as a limit of the tool |
 | `noErrors` | all | Any script error or failed model load |
 
 Claude also looks at the hero screenshot against the brief (right place, right mood, not empty) before publishing.
@@ -367,9 +392,9 @@ One phase at a time, in increasing difficulty. Each phase ends with gallery scen
 
 **Phase 3 — Japanese temple** (exterior + one interior)
 
-- [ ] Limited outdoor world: walkable area, edges, near view, far backdrop; `containment`, `edgeVisible`, `noVoid`.
-- [ ] Generated temple architecture, torii, stone lanterns, water basin, gravel and stepping stones; CC0 trees and rocks in the japanese-traditional and nature palettes; relations `along`, `under`, `scatter`.
-- [ ] Gallery: "a small Japanese temple courtyard with a torii, stone lanterns and maple trees, autumn afternoon" and the main hall interior. STOP.
+- [x] Limited outdoor world: walkable area, edges, near view, far backdrop; `containment`, `edgeVisible`, `noVoid`.
+- [x] Generated temple architecture, torii, stone lanterns, water basin, gravel and stepping stones; CC0 trees and rocks in the japanese-traditional and nature palettes; relations `along`, `under`, `scatter`.
+- [x] Gallery: "a small Japanese temple courtyard with a torii, stone lanterns and maple trees, autumn afternoon" and the main hall interior. STOP.
 
 **Phase 4 — Japanese village** (several buildings + terrain)
 

@@ -17,11 +17,11 @@ The connector and the worlds share one port, so one tunnel covers both and world
 
 1. **Docker Desktop**, running (the whale icon says "Engine running").
 2. **cloudflared**: on this machine it's `vendor-downloads/cloudflared.exe` (Cloudflare's signed Windows build from https://github.com/cloudflare/cloudflared/releases; the folder isn't committed). Elsewhere: `winget install --id Cloudflare.cloudflared`, or put `cloudflared.exe` in `vendor-downloads/`, or set `CLOUDFLARED` to its full path.
-3. **Node 22.18+** and `npm install` in `OpenNovel/` (already done on this machine), plus the asset catalogue: `npm run assets:pull` (already done; models live in `packages/assets/models/`).
+3. **Node 22.18+** and `npm install` in the repo folder (already done on this machine), plus the asset catalogue: `npm run assets:pull` (already done; models live in `packages/assets/models/`).
 
 ## Start everything
 
-In a terminal in `OpenNovel/`:
+In a terminal in the repo folder:
 
 ```sh
 npm run test-deploy
@@ -65,7 +65,7 @@ To wipe all test data (scenes, keys, usage): `docker compose down -v`, then dele
 - **"Port 3001 is already in use"** (or `mcp/server.ts exited (1)` with `EADDRINUSE` in `mcp.log`): an earlier run is still going. Close its window, or end its `node.exe` and `cloudflared.exe` in Task Manager, then start again.
 - **"cloudflared not found"**: install it (above) or set `CLOUDFLARED`.
 - **claude.ai can't connect / 401**: the URL is missing `?key=…`, or it's an old tunnel address.
-- **A test takes a minute**: normal on this laptop (software rendering in headless Chromium). `test_world` answers "running" after 45 s and Claude asks again.
+- **A test takes a minute**: normal on this laptop (software rendering in headless Chromium). `test_world` answers "running" after 8 s and Claude asks again until it's done.
 
 ## Run by hand (without the script)
 

@@ -1,11 +1,18 @@
 // Scene graph (scene.json): what Claude writes and build_world resolves into a world.
-// Either one `room`, or a `building`: several rooms joined by doors and openings, laid out by floorplan.ts.
+// Either one `room`, or a `building`: several rooms joined by doors and openings, laid out by floorplan.ts, or an
+// `exterior`: a limited walkable outdoor area (with natural edges and a backdrop beyond) that may hold one
+// `building` (one or more rooms) whose outside comes from a building kit (packages/assets/kits/), set on a plinth
+// with steps up to its doors (packages/compiler/shell.ts).
 // Placement is relational (against / leftOf / rightOf / near / on / at / around / row / grid); layout.ts turns it
 // into positions, room by room.
 // Each object or animal may carry `briefRef`: the brief item id it shows, or a `counts` key it counts towards.
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import type { Theme } from './brief.ts';
 import type { Part } from '../assets/generate.ts';
+import { ROOF_KINDS } from '../assets/kits.ts';
 
 export const Wall = z.enum(['north', 'south', 'east', 'west']);
 export type Wall = z.infer<typeof Wall>;
@@ -14,48 +21,54 @@ const Id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'ids are lowercase words joi
 const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'colours are "#rrggbb"');
 const BriefRef = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'briefRef is a brief item id or a counts key, e.g. "table" or "chairs"');
 
-// Places in the room you can stand at or look at besides an object id.
-export const Landmark = z.enum(['center', 'door', 'window']);
+// Places in the room you can stand at or look at besides an object id. In an exterior, `entrance` is the gate in
+// the edge the visitor comes in by (the same place as `door`).
+export const Landmark = z.enum(['center', 'door', 'window', 'entrance']);
 // `facing` takes 'center', a wall, or an object/animal id.
 const Facing = z.string().min(1);
 
 // Surface finishes; every theme palette (packages/assets/palettes/<theme>.json) gives each one a colour.
-export const WALL_FINISHES = ['plain', 'accent', 'wood', 'concrete'] as const;
+export const WALL_FINISHES = ['plain', 'accent', 'wood', 'concrete', 'shoji'] as const;
 export const FLOOR_FINISHES = ['wood', 'carpet', 'tile', 'concrete', 'stone', 'tatami'] as const;
+// Exteriors (docs/ARCHITECTURE.md, "Exteriors: limited worlds"): the ground of the walkable area, what visibly
+// stops the visitor all the way round, what is seen beyond, and paths across the area.
+export const GROUND_FINISHES = ['gravel', 'grass', 'moss', 'stone', 'dirt', 'sand'] as const;
+export const EDGE_KINDS = ['garden-wall', 'hedge', 'fence', 'water', 'rocks', 'tree-line'] as const;
+export const VISTAS = ['mountains', 'countryside', 'town', 'forest', 'sea'] as const;
+export const PATH_SURFACES = ['stepping-stones', 'gravel', 'stone'] as const;
 // Lighting presets (runtime/lighting.js): four daylight presets, evening and night.
 export const LIGHT_PRESETS = ['morning', 'noon', 'overcast', 'golden-hour', 'evening', 'night'] as const;
 export const LIGHT_KINDS = ['wall-lamp', 'lamp', 'candle', 'fire', 'ceiling-panels'] as const;
 
-// Room types: default size [width, depth] when a room gives none, sized from `capacity` where that makes sense.
-export const ROOM_TYPES = ['conference-room', 'meeting-room', 'office', 'classroom', 'corridor', 'stairwell', 'hall', 'kitchen', 'bedroom', 'library', 'temple-hall', 'room'] as const;
-export type RoomType = (typeof ROOM_TYPES)[number];
+// Room types are free text ("kitchen", "nave", "ward"); packages/schema/room-types.json gives the known ones a
+// default size [width, depth], sized from `capacity` where that makes sense. Anything else gets the default.
+type ByCapacity = 'desk-grid' | { upTo: number; size: [number, number] } | { over: number; width: [number, number]; depth: number } | { sqrtArea: number; minWidth: number; depth: number; capacity: number };
+const ROOM_TYPES_DATA = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'room-types.json'), 'utf8')) as { default: [number, number]; types: Record<string, { size: [number, number]; byCapacity?: ByCapacity }> };
+export const KNOWN_ROOM_TYPES = Object.keys(ROOM_TYPES_DATA.types).filter(t => t !== 'yard');
+// (the compiler's own room type for an exterior's walkable area: no walls, no ceiling)
+export type ResolvedRoomType = string;
+const RoomTypeText = z.string().regex(/^[a-z][a-z0-9-]*$/, 'a room type is lowercase words joined by "-", e.g. "kitchen" or "waiting-room"').max(40);
 // Rows and columns for n desks (student-desk: 0.7 m wide, 1.05 m deep; 0.6 m aisles, 0.35 m between rows).
 export function deskGrid(n: number) {
   const cols = Math.max(2, Math.ceil(Math.sqrt(n * 1.2))), rows = Math.ceil(n / cols);
   return { cols, rows, width: cols * 0.7 + (cols - 1) * 0.6, depth: rows * 1.05 + (rows - 1) * 0.35 };
 }
 
-export function defaultRoomSize(type: RoomType, capacity?: number): [number, number] {
+export function defaultRoomSize(type: string, capacity?: number): [number, number] {
   const half = (n: number) => Math.ceil(n * 2) / 2;
-  switch (type) {
-    case 'classroom': {
-      // the desk grid plus 0.8 m side aisles, a 2 m front zone (teacher, board) and a 1.6 m back aisle; rows run
-      // along the depth (z), so the board goes on the north or south wall
-      const g = deskGrid(capacity ?? 25);
-      return [half(g.width + 1.6), half(g.depth + 3.6)];
-    }
-    case 'conference-room': return capacity && capacity <= 6 ? [5.6, 4] : [10, 7];
-    case 'meeting-room': return [5.6, 4];
-    case 'office': return capacity && capacity > 2 ? [half(3 + capacity * 2), 5] : [4, 4];
-    case 'corridor': return [12, 2.6];
-    case 'stairwell': return [4, 6];
-    case 'hall': return [half(Math.max(10, Math.sqrt((capacity ?? 60) * 1.2))), 10];
-    case 'kitchen': return [5, 4];
-    case 'bedroom': return [4, 4];
-    case 'library': return [8, 6];
-    case 'temple-hall': return [10, 8];
-    default: return [6, 5];
+  const t = ROOM_TYPES_DATA.types[type];
+  if (!t) return ROOM_TYPES_DATA.default;
+  const by = t.byCapacity;
+  if (by === 'desk-grid') {
+    // the desk grid plus 0.8 m side aisles, a 2 m front zone (teacher, board) and a 1.6 m back aisle; rows run
+    // along the depth (z), so the board goes on the north or south wall
+    const g = deskGrid(capacity ?? 25);
+    return [half(g.width + 1.6), half(g.depth + 3.6)];
   }
+  if (by && 'upTo' in by) return capacity && capacity <= by.upTo ? by.size : t.size;
+  if (by && 'over' in by) return capacity && capacity > by.over ? [half(by.width[0] + capacity * by.width[1]), by.depth] : t.size;
+  if (by && 'sqrtArea' in by) return [half(Math.max(by.minWidth, Math.sqrt((capacity ?? by.capacity) * by.sqrtArea))), by.depth];
+  return t.size;
 }
 
 const Opening = z.strictObject({
@@ -96,11 +109,20 @@ const SceneObject = z.strictObject({
   near: Id.optional(),                // next to an object, whichever side is free
   on: Id.optional(),                  // on top of an object's surface
   at: z.union([Landmark, Id]).optional(),
+  // exteriors: `count` copies along a path (both sides, facing it) or an edge side; beneath a tree's canopy;
+  // seeded random placement of `count` copies in an area (near the edge, the centre, anywhere, or round an object)
+  along: Id.optional(),               // a path id, or north / south / east / west (the edge on that side)
+  under: Id.optional(),
+  scatter: z.strictObject({
+    count: z.number().int().min(1).max(60),
+    area: z.string().min(1).default('anywhere'),          // 'anywhere' | 'edge' | 'center' | an object id
+    radius: z.number().min(0.5).max(20).optional(),       // round an object: how far out (default 3 m)
+  }).optional(),
   facing: Facing.optional(),
   tint: Hex.optional(),               // accent colour for the model's main material
   briefRef: BriefRef.optional(),
-  count: z.number().int().min(1).max(40).optional(),    // with around / row (or against, for windows): how many copies (ids become <id>-1 … <id>-n)
-  spacing: z.number().min(0).max(10).optional(),         // with row: gap between copies in metres (default 0.1)
+  count: z.number().int().min(1).max(40).optional(),    // with around / row / along (or against, for windows): how many copies (ids become <id>-1 … <id>-n)
+  spacing: z.number().min(0).max(10).optional(),         // with row: gap between copies in metres (default 0.1); with along: centre to centre (default: spread over the path)
   // parametric tables: sized to seat this many. With on + arrangement "atSeats": which seats (1-based) get one.
   seats: z.union([z.number().int().min(1).max(40), z.array(z.number().int().min(1).max(40)).min(1).max(40)]).optional(),
   // with on: how copies (count) sit on the surface: row (default), scatter, atSeats (in front of each chair), cluster
@@ -134,33 +156,77 @@ const LightSource = z.strictObject({
   on: Id.optional(),                  // standing on an object (candle, lamp)
 });
 
+const ROOF = z.enum(ROOF_KINDS);
 const BuildingRoom = z.strictObject({
   id: Id,
-  type: z.enum(ROOM_TYPES).default('room'),
+  type: RoomTypeText.default('room'),
   size: z.tuple([z.number().min(1.8).max(30), z.number().min(1.8).max(30)]).optional(),   // [width, depth]; default from type
   capacity: z.number().int().min(1).max(200).optional(),
   walls: z.enum(WALL_FINISHES).optional(),     // default: the building's
   floor: z.enum(FLOOR_FINISHES).optional(),
   openings: z.array(Opening).default([]),      // windows and outside doors on its outer walls
   briefRef: BriefRef.optional(),               // the room itself is a brief item ("a corridor")
+  roof: ROOF.optional(),                       // exteriors: this room's roof, when not the building's (a tower's flat top)
 });
 
 export const Scene = z.strictObject({
   room: z.strictObject({
     size: z.tuple([z.number().min(3).max(16), z.number().min(2.4).max(6), z.number().min(3).max(16)]).optional(),
-    type: z.enum(ROOM_TYPES).optional(),       // with capacity, sets the size when size is left out
+    type: RoomTypeText.optional(),             // with capacity, sets the size when size is left out
     capacity: z.number().int().min(1).max(200).optional(),
     height: z.number().min(2.4).max(6).optional(),
     walls: z.enum(WALL_FINISHES).default('plain'),
     floor: z.enum(FLOOR_FINISHES).default('wood'),
     openings: z.array(Opening).default([]),
   }).optional(),
+  exterior: z.strictObject({
+    walkable: z.strictObject({
+      shape: z.enum(['rectangle', 'round']).default('rectangle'),
+      size: z.tuple([z.number().min(8).max(60), z.number().min(8).max(60)]),   // [width, depth] in metres
+    }),
+    ground: z.enum(GROUND_FINISHES).default('grass'),
+    edge: z.strictObject({
+      kind: z.enum(EDGE_KINDS),
+      entrance: Wall.default('south'),                      // the side with the gate the visitor comes in by
+    }),
+    vista: z.enum(VISTAS).default('mountains'),
+    paths: z.array(z.strictObject({
+      id: Id,
+      from: z.string().min(1).default('entrance'),          // 'entrance', 'center', an object id, or the room id
+      to: z.string().min(1),
+      width: z.number().min(0.6).max(4).default(1.5),
+      surface: z.enum(PATH_SURFACES).default('gravel'),
+    })).default([]),
+  }).optional(),
   building: z.strictObject({
-    height: z.number().min(2.4).max(6).default(3.0),   // ceiling height of every room
-    walls: z.enum(WALL_FINISHES).default('plain'),
-    floor: z.enum(FLOOR_FINISHES).default('wood'),
-    rooms: z.array(BuildingRoom).min(2).max(12),
-    connections: z.array(z.strictObject({ from: Id, to: Id, via: z.enum(['door', 'opening']).default('door') })).min(1),
+    height: z.number().min(2.4).max(6).optional(),     // ceiling height of every room (default 3.0, or the kit's)
+    walls: z.enum(WALL_FINISHES).optional(),           // default plain (or the kit's)
+    floor: z.enum(FLOOR_FINISHES).optional(),          // default wood (or the kit's)
+    // exteriors: the building standing in the walkable area. `id` names it (hero.lookAt, paths, `on`); its outside
+    // comes from `kit`; `roof` and `plinth` override the kit's; `at` is where it stands.
+    id: Id.optional(),
+    kit: z.string().min(1).optional(),
+    roof: ROOF.optional(),
+    plinth: z.strictObject({
+      height: z.number().min(0.1).max(1.5).optional(),    // floor height above the ground; steps lead up to each door
+      veranda: z.number().min(0).max(3).optional(),       // deck width round the walls
+    }).optional(),
+    at: z.enum(['north', 'south', 'east', 'west', 'center']).default('north'),
+    briefRef: BriefRef.optional(),                        // the building itself is a brief item ("the main hall")
+    rooms: z.array(BuildingRoom).min(1).max(12),
+    // a connection is a plain doorway by default; `door` hangs a generated hinged door in it (briefRef / interact
+    // directly on the connection mean the same)
+    connections: z.array(z.strictObject({
+      from: Id, to: Id, via: z.enum(['door', 'opening']).default('door'),
+      door: z.strictObject({
+        style: z.enum(['plain', 'glass']).optional(),
+        briefRef: BriefRef.optional(),
+        interact: z.strictObject({ type: z.enum(['toggle', 'pickup', 'slider']), label: z.string().min(2).max(30).optional() }).optional(),
+        open: z.number().min(0).max(1).optional(),
+      }).optional(),
+      briefRef: BriefRef.optional(),
+      interact: z.strictObject({ type: z.enum(['toggle', 'pickup', 'slider']), label: z.string().min(2).max(30).optional() }).optional(),
+    })).default([]),
   }).optional(),
   objects: z.array(SceneObject),
   animals: z.array(SceneAnimal).default([]),
@@ -177,27 +243,49 @@ export const Scene = z.strictObject({
     fov: z.number().min(30).max(80).default(60),
   }),
 }).superRefine((scene, ctx) => {
-  if (!scene.room === !scene.building) ctx.addIssue({ code: 'custom', path: [], message: 'give exactly one of `room` (one room) or `building` (several connected rooms)' });
+  const ext = scene.exterior, b = scene.building;
+  if (ext) {
+    if (scene.room) ctx.addIssue({ code: 'custom', path: ['room'], message: 'a building in an exterior goes in `building` (its rooms, a `kit` for its outside, an `id`), not `room`; see get_guide("exterior-layout")' });
+    if (b && !b.id) ctx.addIssue({ code: 'custom', path: ['building', 'id'], message: 'a building in an exterior needs an `id` (e.g. "hall" or "house"): hero.lookAt, paths and `on` name it' });
+    if (b && !b.kit) ctx.addIssue({ code: 'custom', path: ['building', 'kit'], message: 'a building in an exterior needs a `kit` for its outside (get_guide("exterior-layout") lists them; "plain" fits any style)' });
+    if (b && b.rooms.length > 1 && !b.connections.length) ctx.addIssue({ code: 'custom', path: ['building', 'connections'], message: 'rooms of one building connect: add connections' });
+  } else {
+    if (!scene.room === !b) ctx.addIssue({ code: 'custom', path: [], message: 'give exactly one of `room` (one room), `building` (several connected rooms) or `exterior` (an outdoor area)' });
+    if (b && b.rooms.length < 2) ctx.addIssue({ code: 'custom', path: ['building', 'rooms'], message: 'a building has 2 or more rooms (one room: use `room`)' });
+    if (b && !b.connections.length) ctx.addIssue({ code: 'custom', path: ['building', 'connections'], message: 'connect the rooms: add connections' });
+    for (const k of ['id', 'kit', 'roof', 'plinth', 'briefRef'] as const) if (b?.[k] !== undefined) ctx.addIssue({ code: 'custom', path: ['building', k], message: `${k} is for a building standing in an exterior (whose outside shows)` });
+    for (const [i, r] of (b?.rooms ?? []).entries()) if (r.roof) ctx.addIssue({ code: 'custom', path: ['building', 'rooms', i, 'roof'], message: 'roof is for a building standing in an exterior' });
+  }
   if (scene.room && !scene.room.size && !scene.room.type) ctx.addIssue({ code: 'custom', path: ['room'], message: 'give the room a size [width, height, depth], or a type (and capacity) to size it' });
-  const roomIds = new Set((scene.building?.rooms ?? []).map(r => r.id));
+  const roomIds = new Set((b?.rooms ?? []).map(r => r.id));
+  if (b?.id && roomIds.has(b.id)) ctx.addIssue({ code: 'custom', path: ['building', 'id'], message: `the building and its rooms need different ids ("${b.id}")` });
+  const pathIds = new Set((ext?.paths ?? []).map(p => p.id));
+  if (ext && pathIds.size !== ext.paths.length) ctx.addIssue({ code: 'custom', path: ['exterior', 'paths'], message: 'path ids must be different' });
   if (scene.building) {
     if (roomIds.size !== scene.building.rooms.length) ctx.addIssue({ code: 'custom', path: ['building', 'rooms'], message: 'room ids must be different' });
     scene.building.connections.forEach((c, i) => {
       for (const k of ['from', 'to'] as const) if (!roomIds.has(c[k])) ctx.addIssue({ code: 'custom', path: ['building', 'connections', i, k], message: `"${c[k]}" is not a room id` });
       if (c.from === c.to) ctx.addIssue({ code: 'custom', path: ['building', 'connections', i], message: 'a room cannot connect to itself' });
+      if ((c.door || c.briefRef || c.interact) && c.via === 'opening') ctx.addIssue({ code: 'custom', path: ['building', 'connections', i], message: 'a door hangs in a doorway: use via "door" (an opening has no door)' });
     });
-    if (!scene.building.rooms.some(r => r.openings.some(o => o.kind === 'door' && !o.to))) {
+    if ((!ext || scene.building.rooms.length > 1) && !scene.building.rooms.some(r => r.openings.some(o => o.kind === 'door' && !o.to))) {
       ctx.addIssue({ code: 'custom', path: ['building', 'rooms'], message: 'one room needs an outside door (openings: [{ "wall": …, "kind": "door" }]): the visitor enters through it' });
     }
     const inRoom = (r: string | undefined, path: (string | number)[]) => {
-      if (!r) ctx.addIssue({ code: 'custom', path, message: 'in a building every object and animal needs `room`' });
+      if (!r && !ext) ctx.addIssue({ code: 'custom', path, message: 'in a building every object and animal needs `room`' });
+      else if (!r) return;                       // an exterior: things without a room stand outside
       else if (!roomIds.has(r)) ctx.addIssue({ code: 'custom', path, message: `"${r}" is not a room id` });
     };
     scene.objects.forEach((o, i) => inRoom(o.room, ['objects', i, 'room']));
     scene.animals.forEach((a, i) => inRoom(a.room, ['animals', i, 'room']));
     if (scene.hero.room && !roomIds.has(scene.hero.room)) ctx.addIssue({ code: 'custom', path: ['hero', 'room'], message: `"${scene.hero.room}" is not a room id` });
+  } else if (ext) {
+    const none = (r: string | undefined, path: (string | number)[]) => { if (r) ctx.addIssue({ code: 'custom', path, message: 'this exterior has no building; leave room out' }); };
+    scene.objects.forEach((o, i) => none(o.room, ['objects', i, 'room']));
+    scene.animals.forEach((a, i) => none(a.room, ['animals', i, 'room']));
+    if (scene.hero.room) none(scene.hero.room, ['hero', 'room']);
   } else {
-    scene.objects.forEach((o, i) => { if (o.room) ctx.addIssue({ code: 'custom', path: ['objects', i, 'room'], message: '`room` is only for buildings' }); });
+    scene.objects.forEach((o, i) => { if (o.room) ctx.addIssue({ code: 'custom', path: ['objects', i, 'room'], message: '`room` is only for buildings and the room of an exterior' }); });
   }
   const ids = new Set<string>();
   const add = (id: string, path: (string | number)[]) => {
@@ -209,12 +297,13 @@ export const Scene = z.strictObject({
 
   // copies made by around / row / grid (and windows with against + count) are real ids too: <id>-1 … <id>-n
   const onCopies = (o: (typeof scene.objects)[number]) => !!o.on && (o.count !== undefined || o.arrangement === 'atSeats');
-  const copyCount = new Map(scene.objects.filter(o => o.around || o.row || o.grid || (o.against && o.count) || onCopies(o))
-    .map(o => [o.id, o.grid ? Infinity : o.count ?? (Array.isArray(o.seats) ? o.seats.length : Infinity)]));
+  const copyCount = new Map(scene.objects.filter(o => o.around || o.row || o.grid || o.along || o.scatter || (o.against && o.count) || onCopies(o))
+    .map(o => [o.id, o.grid ? Infinity : o.scatter ? o.scatter.count : o.count ?? (Array.isArray(o.seats) ? o.seats.length : Infinity)]));
   const isCopy = (id: string) => { const m = /^(.+)-(\d+)$/.exec(id); return !!m && copyCount.has(m[1]) && +m[2] >= 1 && +m[2] <= copyCount.get(m[1])!; };
   const ref = (id: string | undefined, path: (string | number)[], allowLandmark = false) => {
     if (id === undefined) return;
     if (allowLandmark && (Landmark.options as readonly string[]).includes(id)) return;
+    if (allowLandmark && ext && (pathIds.has(id) || id === b?.id || roomIds.has(id))) return;   // exteriors: a path, the building or one of its rooms
     if (!ids.has(id) && !isCopy(id)) ctx.addIssue({ code: 'custom', path, message: `"${id}" is not an object or animal id in this scene` });
   };
   const facing = (f: string | undefined, path: (string | number)[]) => {
@@ -223,8 +312,8 @@ export const Scene = z.strictObject({
   };
 
   // copies made by around / row are named <id>-1 … <id>-n; nothing may point at the base id
-  const copied = new Set(scene.objects.filter(o => o.around || o.row || o.grid || onCopies(o)).map(o => o.id));
-  scene.objects.forEach(o => { if (o.count && o.around === undefined && o.row === undefined && o.against === undefined && o.on === undefined) ctx.addIssue({ code: 'custom', path: ['objects', scene.objects.indexOf(o), 'count'], message: `"${o.id}": count only goes with around, row or on (or against, for windows)` }); });
+  const copied = new Set(scene.objects.filter(o => o.around || o.row || o.grid || o.along || o.scatter || onCopies(o)).map(o => o.id));
+  scene.objects.forEach(o => { if (o.count && o.around === undefined && o.row === undefined && o.against === undefined && o.on === undefined && o.along === undefined) ctx.addIssue({ code: 'custom', path: ['objects', scene.objects.indexOf(o), 'count'], message: `"${o.id}": count only goes with around, row, along or on (or against, for windows)` }); });
   scene.objects.forEach((o, i) => {
     if (o.arrangement && !o.on) ctx.addIssue({ code: 'custom', path: ['objects', i, 'arrangement'], message: `"${o.id}": arrangement only goes with on` });
     if (o.anchor && o.arrangement !== 'cluster') ctx.addIssue({ code: 'custom', path: ['objects', i, 'anchor'], message: `"${o.id}": anchor only goes with arrangement "cluster"` });
@@ -232,8 +321,14 @@ export const Scene = z.strictObject({
   });
   scene.objects.forEach((o, i) => {
     if (o.row !== undefined && !o.count) ctx.addIssue({ code: 'custom', path: ['objects', i, 'count'], message: `"${o.id}": a row needs count` });
-    if (o.spacing !== undefined && o.row === undefined) ctx.addIssue({ code: 'custom', path: ['objects', i, 'spacing'], message: `"${o.id}": spacing only goes with row` });
-    for (const k of ['leftOf', 'rightOf', 'near', 'on', 'at', 'around', 'facing'] as const) {
+    if (o.spacing !== undefined && o.row === undefined && o.along === undefined) ctx.addIssue({ code: 'custom', path: ['objects', i, 'spacing'], message: `"${o.id}": spacing only goes with row or along` });
+    if (o.along !== undefined && !o.count) ctx.addIssue({ code: 'custom', path: ['objects', i, 'count'], message: `"${o.id}": along needs count` });
+    if ((o.along || o.under || o.scatter) && !ext) ctx.addIssue({ code: 'custom', path: ['objects', i], message: `"${o.id}": along, under and scatter are for exteriors (outdoor areas)` });
+    if ((o.along || o.under || o.scatter) && o.room) ctx.addIssue({ code: 'custom', path: ['objects', i], message: `"${o.id}": along, under and scatter place things outside; leave room out` });
+    if (o.along !== undefined && !pathIds.has(o.along) && !(Wall.options as readonly string[]).includes(o.along)) ctx.addIssue({ code: 'custom', path: ['objects', i, 'along'], message: `"${o.along}" is not a path id (${[...pathIds].join(', ') || 'no paths'}) or an edge side (north, south, east, west)` });
+    if (o.scatter && !['anywhere', 'edge', 'center'].includes(o.scatter.area)) ref(o.scatter.area, ['objects', i, 'scatter', 'area']);
+    if (o.scatter?.radius !== undefined && ['anywhere', 'edge', 'center'].includes(o.scatter.area)) ctx.addIssue({ code: 'custom', path: ['objects', i, 'scatter', 'radius'], message: 'radius goes with an object as the area' });
+    for (const k of ['leftOf', 'rightOf', 'near', 'on', 'at', 'around', 'under', 'facing'] as const) {
       const v = o[k];
       if (typeof v === 'string' && copied.has(v)) ctx.addIssue({ code: 'custom', path: ['objects', i, k], message: `"${v}" is made of copies (${v}-1, ${v}-2 …); point at one of those` });
     }
@@ -253,15 +348,27 @@ export const Scene = z.strictObject({
     if (o.full && o.kind !== 'window') ctx.addIssue({ code: 'custom', path: ['room', 'openings', i, 'full'], message: 'only windows can be full' });
     if (o.full && scene.room!.openings.some((x, j) => j !== i && x.wall === o.wall)) ctx.addIssue({ code: 'custom', path: ['room', 'openings', i], message: `a full window wall (${o.wall}) can't have other openings on it` });
   });
-  if (scene.room && !scene.room.openings.some(o => o.kind === 'door')) {
+  for (const [i, p] of (ext?.paths ?? []).entries()) {
+    for (const k of ['from', 'to'] as const) {
+      const v = p[k];
+      if (v === 'entrance' || v === 'center' || v === b?.id || roomIds.has(v)) continue;
+      if (!ids.has(v) && !isCopy(v)) ctx.addIssue({ code: 'custom', path: ['exterior', 'paths', i, k], message: `"${v}" is not "entrance", "center", the building or room id, or an object id` });
+    }
+  }
+  // (a one-room building in an exterior gets its door on the side facing the yard when none is given)
+  if (scene.room && !ext && !scene.room.openings.some(o => o.kind === 'door')) {
     ctx.addIssue({ code: 'custom', path: ['room', 'openings'], message: 'the room needs a door (the visitor enters through it)' });
   }
   scene.objects.forEach((o, i) => {
-    const anchors = (['grid', 'around', 'row', 'against', 'leftOf', 'rightOf', 'near', 'on', 'at'] as const).filter(k => o[k] !== undefined);
+    const anchors = (['grid', 'around', 'row', 'against', 'leftOf', 'rightOf', 'near', 'on', 'at', 'along', 'under', 'scatter'] as const).filter(k => o[k] !== undefined);
     if (anchors.length !== 1) {
-      ctx.addIssue({ code: 'custom', path: ['objects', i], message: `"${o.id}" needs exactly one of grid / around / row / against / leftOf / rightOf / near / on / at (has ${anchors.length ? anchors.join(', ') : 'none'})` });
+      ctx.addIssue({ code: 'custom', path: ['objects', i], message: `"${o.id}" needs exactly one of grid / around / row / against / leftOf / rightOf / near / on / at${ext ? ' / along / under / scatter' : ''} (has ${anchors.length ? anchors.join(', ') : 'none'})` });
     }
-    for (const k of ['leftOf', 'rightOf', 'near', 'on', 'around'] as const) {
+    // exteriors: on a building (or one of its rooms) stands on its roof
+    const onRoof = !!ext && !!o.on && (o.on === b?.id || roomIds.has(o.on));
+    if (onRoof && o.room) ctx.addIssue({ code: 'custom', path: ['objects', i, 'room'], message: `"${o.id}" stands on the roof (on: "${o.on}"): leave room out` });
+    for (const k of ['leftOf', 'rightOf', 'near', 'on', 'around', 'under'] as const) {
+      if (k === 'on' && onRoof) continue;
       ref(o[k], ['objects', i, k]);
       if (o[k] === o.id) ctx.addIssue({ code: 'custom', path: ['objects', i, k], message: `"${o.id}" can't be placed relative to itself` });
     }
@@ -321,6 +428,11 @@ export interface ResolvedObject {
   interact?: { type: 'toggle' | 'pickup' | 'slider'; label?: string };   // the user asked for it (runtime/interact.js)
   generator?: string;        // interactive parametric pieces: rebuilt in the browser as `open` changes
   params?: Record<string, number | string>;   // with generator: the settings it was built with
+  footprint?: [number, number];   // the solid footprint when smaller than the model (a tree's trunk), width × depth
+  structure?: boolean;       // architecture drawn as a model (a building's outside): not furniture, so grounded,
+                             // noOverlap, heroClearance and hotspots leave it out; its footprint is in the exterior
+  // kit pieces (a building's walls and roof from a modular pack), each a model placed in this object's frame
+  pieces?: { file: string; position: Vec3; rotationY: number; scale: Vec3 }[];
 }
 
 export interface ResolvedAnimal {
@@ -367,12 +479,31 @@ export interface ResolvedCamera { position: Vec3; target: Vec3; fov: number; cut
 export interface ResolvedRoom {
   id: string;
   type: string;
+  outdoor?: boolean;         // an exterior's walkable area: no walls or ceiling; the edge is drawn by terrain.js
+  shape?: 'rectangle' | 'round';   // outdoor: round is the ellipse inside size
   position: Vec3;            // centre of the floor, in world coordinates (rooms are never rotated)
   size: Vec3;                // inner width, height, depth
   walls: (typeof WALL_FINISHES)[number];
-  floor: (typeof FLOOR_FINISHES)[number];
+  floor: (typeof FLOOR_FINISHES)[number] | (typeof GROUND_FINISHES)[number];
   openings: ResolvedOpening[];   // `center` is along the wall in the room's own frame
   briefRef?: string;
+}
+
+// An exterior (scene.json `exterior`), resolved: world coordinates, the yard centred on the origin.
+export interface ResolvedRect { x: number; z: number; w: number; d: number }       // axis-aligned, centre and size
+export interface ResolvedExterior {
+  ground: (typeof GROUND_FINISHES)[number];
+  shape: 'rectangle' | 'round';
+  size: [number, number];                       // the walkable area [width, depth]
+  edge: { kind: (typeof EDGE_KINDS)[number]; entrance: Wall; gate: { center: number; width: number } };   // gate: along the entrance side
+  vista: (typeof VISTAS)[number];
+  paths: { id: string; points: [number, number][]; width: number; surface: (typeof PATH_SURFACES)[number] }[];
+  // raised decks you walk on (a building's plinth and veranda: `room` is the building's id), less its solid wall
+  // bands (`walls`), the steps up to them (`dir` is the way up), and doorways through a room's wall (the strip
+  // you walk through)
+  platforms: (ResolvedRect & { y: number; room: string; walls: ResolvedRect[] })[];
+  steps: (ResolvedRect & { y0: number; y1: number; dir: Wall })[];
+  passages: (ResolvedRect & { room: string; axis?: 'x' | 'z' })[];
 }
 
 // The theme palette (packages/assets/palettes/<theme>.json), inlined so the world needs no extra file.
@@ -382,6 +513,7 @@ export interface Palette {
   swatches: Record<string, string>;            // every model material snaps to the nearest of these
   walls: Record<(typeof WALL_FINISHES)[number], string>;
   floor: Record<(typeof FLOOR_FINISHES)[number], string>;
+  ground?: Partial<Record<(typeof GROUND_FINISHES)[number], string>>;   // exteriors
   ceiling: string;
   trim: string;
   door: string;
@@ -397,10 +529,11 @@ export interface ResolvedScene {
   objects: ResolvedObject[];
   animals: ResolvedAnimal[];
   lights: { preset: (typeof LIGHT_PRESETS)[number]; sources: ResolvedLight[] };
-  cameras: Record<'spawn' | 'hero' | 'orbit-1' | 'orbit-2' | 'walk', ResolvedCamera>;
+  cameras: Record<'spawn' | 'hero' | 'orbit-1' | 'orbit-2' | 'walk', ResolvedCamera> & { inside?: ResolvedCamera };   // inside: an exterior's hall, seen from its doorway
   mustShow: Record<string, string[]>;          // brief item id -> ids of the objects/animals that show it
   // the catalogue things a mustShow item names ("laptops, notepads and pens"): each needs one of these ids
   mustShowParts?: Record<string, { thing: string; ids: string[] }[]>;
-  door: { position: Vec3; wall: Wall; room: string };   // the outside door the visitor comes in by
+  door: { position: Vec3; wall: Wall; room: string };   // the outside door the visitor comes in by (an exterior's gate)
   eyeHeight: number;
+  exterior?: ResolvedExterior;
 }

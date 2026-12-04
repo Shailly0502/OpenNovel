@@ -17,6 +17,7 @@ import type { Server } from 'node:http';
 import { readFile, mkdir, writeFile, copyFile, stat } from 'node:fs/promises';
 import { join, resolve, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getPriority, setPriority, constants } from 'node:os';
 import { chromium } from 'playwright';
 import type { ResolvedScene } from '../schema/scene.ts';
 import { Brief, briefChecks } from '../schema/brief.ts';
@@ -96,9 +97,13 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
   const timings: Record<string, number> = {};
 
   const { server, url } = await serve(root);
+  // Chromium renders in software on every core: launch it at the lowest priority (its processes inherit it, the
+  // renderers it starts later too), so this process, Postgres and the MCP server stay responsive during a test.
+  const own = (() => { try { return getPriority(); } catch { return null; } })();
+  try { setPriority(constants.priority.PRIORITY_LOW); } catch { /* not allowed: launch at our priority */ }
   const browser = await chromium.launch({
     args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
+  }).finally(() => { if (own !== null) try { setPriority(own); } catch { /* stays low */ } });
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
@@ -198,7 +203,8 @@ export async function playtest(worldDir: string, opts: { inject?: string[] } = {
   }
 
   const brief = Brief.parse(JSON.parse(await readFile(join(root, 'brief.json'), 'utf8')));
-  const allChecks = withMissingChecks(checks, briefChecks(brief));
+  const exterior = !!(JSON.parse(await readFile(join(root, 'scene.resolved.json'), 'utf8')) as ResolvedScene).exterior;
+  const allChecks = withMissingChecks(checks, briefChecks(brief), exterior);
   const report: Report = {
     world: root,
     pass: Object.values(allChecks).every(c => c.pass),

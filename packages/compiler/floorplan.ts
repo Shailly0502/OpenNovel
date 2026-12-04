@@ -68,10 +68,10 @@ function ownSpans(room: { size: [number, number, number]; openings: Opening[] },
 
 export function solveFloorplan(b: Building): FloorPlan {
   const errors: string[] = [], warnings: string[] = [];
-  const H = b.height;
+  const H = b.height ?? 3.0;
   const rooms = new Map(b.rooms.map(r => {
     const [w, d] = r.size ?? defaultRoomSize(r.type, r.capacity);
-    return [r.id, { id: r.id, type: r.type, size: [w, H, d] as [number, number, number], x: 0, z: 0, walls: r.walls ?? b.walls, floor: r.floor ?? b.floor, openings: r.openings.map(o => ({ ...o })) }];
+    return [r.id, { id: r.id, type: r.type, size: [w, H, d] as [number, number, number], x: 0, z: 0, walls: r.walls ?? b.walls ?? 'plain', floor: r.floor ?? b.floor ?? 'wood', openings: r.openings.map(o => ({ ...o })) }];
   }));
   const links = b.connections;
   const degree = (id: string) => links.filter(c => c.from === id || c.to === id).length;

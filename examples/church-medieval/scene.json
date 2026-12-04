@@ -1,0 +1,29 @@
+{
+  "exterior": {
+    "walkable": { "shape": "rectangle", "size": [26, 30] },
+    "ground": "grass",
+    "edge": { "kind": "garden-wall", "entrance": "south" },
+    "vista": "countryside",
+    "paths": [ { "id": "church-path", "from": "entrance", "to": "church", "width": 1.4, "surface": "gravel" } ]
+  },
+  "building": {
+    "id": "church", "kit": "medieval-brick", "at": "north", "briefRef": "church",
+    "rooms": [
+      { "id": "nave", "type": "nave", "size": [6, 12], "openings": [ { "wall": "east", "kind": "window", "count": 3 }, { "wall": "west", "kind": "window", "count": 3 } ] },
+      { "id": "tower", "type": "tower", "size": [4.4, 4.4], "roof": "flat", "openings": [ { "wall": "south", "kind": "door" } ] }
+    ],
+    "connections": [ { "from": "tower", "to": "nave", "via": "opening" } ]
+  },
+  "objects": [
+    { "id": "spire", "asset": "church-spire", "on": "tower", "briefRef": "spire" },
+    { "id": "oak", "asset": "tree-oak", "scatter": { "count": 4, "area": "edge" }, "briefRef": "trees" },
+    { "id": "tree", "asset": "tree", "scatter": { "count": 3, "area": "edge" }, "briefRef": "trees" },
+    { "id": "shrub", "asset": "shrub", "scatter": { "count": 5, "area": "edge" } },
+    { "id": "rock", "asset": "rock-small", "scatter": { "count": 3, "area": "anywhere" } },
+
+    { "id": "altar", "room": "nave", "asset": "altar", "against": "north", "briefRef": "altar" },
+    { "id": "bench", "room": "nave", "asset": "bench", "row": "south", "count": 2, "spacing": 0.8, "briefRef": "benches" }
+  ],
+  "lights": { "preset": "golden-hour" },
+  "hero": { "from": "entrance", "lookAt": "church" }
+}

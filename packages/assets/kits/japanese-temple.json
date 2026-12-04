@@ -1,0 +1,18 @@
+{
+  "_about": "Building kit (packages/assets/kits.ts): a Japanese temple hall, all generated: cedar posts on the wall line with head beams (the walls are the rooms' own, shoji by default), a curved roof with deep eaves over the veranda, a stone plinth.",
+  "id": "japanese-temple",
+  "name": "Japanese temple",
+  "about": "Japanese temple or shrine hall: cedar posts and beams, shoji walls, a raised floor with a veranda, curved tiled roof with deep eaves",
+  "module": 2,
+  "posts": { "radius": 0.14, "colour": "#a5774f", "beam": { "height": 0.3, "colour": "#5b3f2c" } },
+  "roof": {
+    "default": "hip-and-gable",
+    "kinds": ["hip-and-gable", "gable", "hip"],
+    "curved": true,
+    "over": "platform",
+    "overhang": 0.9,
+    "colours": { "tile": "#4a4a4c", "under": "#c9a77a", "edge": "#5b3f2c", "gable": "#5b3f2c", "ridge": "#262422" }
+  },
+  "plinth": { "stone": "#8f8a80", "deck": "#d8b98d", "trim": "#5b3f2c", "rail": "#c4462f", "posts": true },
+  "defaults": { "walls": "shoji", "floor": "tatami", "height": 3.4, "plinth": { "height": 0.6, "veranda": 1.2 } }
+}

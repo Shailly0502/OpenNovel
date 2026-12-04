@@ -24,7 +24,10 @@ export function fail(message: string, next: string) {
 export const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 export const SceneId = z.string().regex(/^scn_[a-z0-9]{5,}$/);
-export const WAIT_MS = 45_000;           // no tool call blocks longer than this
+// Slow tools (build_world, test_world) wait this long for their job, then answer `status: running` and are called
+// again. Kept short: claude.ai's connector gives up on a request held open much longer (a 45 s wait ended in a
+// cancelled request and a 502 on 2026-12-02), and a quick answer survives any proxy in between.
+export const WAIT_MS = 8_000;
 export const MAX_ROUNDS = 3;
 
 export interface SceneRow {

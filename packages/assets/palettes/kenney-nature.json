@@ -1,0 +1,8 @@
+{
+  "_about": "Colours for the Kenney Nature Kit's materials, by material name (assets:pull). The kit's own are pastel (cyan leaves, white birch trunks) and would snap to the wrong swatches; picks can override (maples).",
+  "colours": {
+    "leafsGreen": "#5e8a4c", "leafsDark": "#3f5e3c", "leafsFall": "#c8743a",
+    "woodBark": "#6c4f3a", "woodBarkDark": "#4f3a2b", "woodBirch": "#d9d2c3", "woodInner": "#b8956a",
+    "stone": "#a29d93", "dirt": "#7d6a52", "grass": "#6f8452", "colorRed": "#b5452f", "_defaultMat": "#6c4f3a"
+  }
+}

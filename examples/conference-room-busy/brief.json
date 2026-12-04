@@ -1,0 +1,141 @@
+{
+  "mood": "one wall of the conference room is fixed floor-to-ceiling glass overlooking the city; warm evening light, city glowing outside, room left as if a meeting just ended",
+  "items": [
+    {
+      "id": "conf-room",
+      "what": "conference room for 12 people",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "coffee-room",
+      "what": "coffee room outside the conference room for breakouts",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "table",
+      "what": "conference table seating 12",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "tv",
+      "what": "tv screen",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "whiteboard",
+      "what": "whiteboard",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "plants",
+      "what": "some plants",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "curtains",
+      "what": "rollable curtains on the glass wall, rolled all the way up, that I can roll down or open",
+      "source": "user",
+      "interact": {
+        "type": "toggle",
+        "label": "roll down/up"
+      },
+      "mustShow": true
+    },
+    {
+      "id": "door",
+      "what": "door between the conference room and the coffee room that I can open",
+      "source": "user",
+      "interact": {
+        "type": "toggle",
+        "label": "open/close"
+      },
+      "mustShow": true
+    },
+    {
+      "id": "laptops",
+      "what": "laptops scattered on the conference table, I can pick them up",
+      "source": "user",
+      "interact": {
+        "type": "pickup",
+        "label": "pick up"
+      },
+      "mustShow": true
+    },
+    {
+      "id": "notepads",
+      "what": "notepads scattered on the conference table, I can pick them up",
+      "source": "user",
+      "interact": {
+        "type": "pickup",
+        "label": "pick up"
+      },
+      "mustShow": true
+    },
+    {
+      "id": "pens",
+      "what": "pens scattered on the conference table, I can pick them up",
+      "source": "user",
+      "interact": {
+        "type": "pickup",
+        "label": "pick up"
+      },
+      "mustShow": true
+    },
+    {
+      "id": "coffee-tables",
+      "what": "2 coffee tables, both 4 seaters",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "coffee-cups",
+      "what": "coffee cups with coffee inside lying around on the coffee tables",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "coffee-machine",
+      "what": "coffee machine",
+      "source": "user",
+      "mustShow": true
+    },
+    {
+      "id": "mug-rack",
+      "what": "rack full of empty coffee mugs I can pick up",
+      "source": "user",
+      "interact": {
+        "type": "pickup",
+        "label": "pick up mug"
+      },
+      "mustShow": true
+    },
+    {
+      "id": "sugar-box",
+      "what": "box next to coffee machine with sugar packets and spoons",
+      "source": "user",
+      "mustShow": true
+    }
+  ],
+  "place": {
+    "type": "office-conference-suite",
+    "capacity": 12
+  },
+  "space": "building",
+  "theme": "modern-office",
+  "title": "Conference room for 12 with a busy coffee room",
+  "counts": {
+    "chairs": 12,
+    "coffee-seats": 8
+  },
+  "outside": "city",
+  "heroShot": {
+    "looking": "down the conference table toward the glass wall and the evening city"
+  },
+  "timeOfDay": "evening"
+}

@@ -1,0 +1,32 @@
+{
+  "exterior": {
+    "walkable": { "shape": "rectangle", "size": [24, 30] },
+    "ground": "gravel",
+    "edge": { "kind": "garden-wall", "entrance": "south" },
+    "vista": "mountains",
+    "paths": [ { "id": "approach", "from": "entrance", "to": "temple", "width": 1.6, "surface": "stepping-stones" } ]
+  },
+  "building": {
+    "id": "temple", "kit": "japanese-temple", "at": "north", "briefRef": "hall",
+    "height": 3.4, "walls": "shoji", "floor": "tatami",
+    "plinth": { "height": 0.6, "veranda": 1.2 },
+    "rooms": [ { "id": "hall", "type": "temple-hall", "size": [10, 8] } ]
+  },
+  "objects": [
+    { "id": "torii", "asset": "torii", "at": "approach", "briefRef": "torii" },
+    { "id": "lantern", "asset": "stone-lantern", "along": "approach", "count": 4, "briefRef": "lanterns" },
+    { "id": "basin", "asset": "water-basin", "near": "torii", "briefRef": "basin" },
+    { "id": "maple-a", "asset": "maple", "scatter": { "count": 4, "area": "edge" }, "briefRef": "maples" },
+    { "id": "maple-b", "asset": "maple-tall", "scatter": { "count": 2, "area": "edge" }, "briefRef": "maples" },
+    { "id": "pine", "asset": "pine", "scatter": { "count": 3, "area": "edge" }, "briefRef": "pines" },
+    { "id": "shrub", "asset": "shrub", "scatter": { "count": 6, "area": "edge" } },
+    { "id": "rock", "asset": "rock", "scatter": { "count": 3, "area": "anywhere" } },
+
+    { "id": "altar", "room": "hall", "asset": "altar", "against": "north" },
+    { "id": "bowl", "room": "hall", "asset": "singing-bowl", "on": "altar" },
+    { "id": "andon", "room": "hall", "asset": "andon", "near": "altar" },
+    { "id": "zabuton", "room": "hall", "asset": "zabuton", "row": "south", "count": 4, "spacing": 0.6 }
+  ],
+  "lights": { "preset": "golden-hour" },
+  "hero": { "from": "entrance", "lookAt": "temple" }
+}

@@ -1,5 +1,5 @@
-OpenNovel (working name; a 3D world generator)
-Copyright 2026 the OpenNovel authors.
+OpenWorld3D (turns natural language into interactive 3D worlds)
+Copyright 2026 the OpenWorld3D authors.
 
 All code is our own. OpenGame (https://github.com/nexu-io/opengame, commit 7dd267f) is a reference we read
 to see how it solves a problem; no OpenGame code is included. If a sizeable piece is ever copied, its

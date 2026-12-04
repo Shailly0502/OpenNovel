@@ -1,0 +1,18 @@
+{
+  "title": "Main hall of a small Japanese temple",
+  "space": "interior",
+  "theme": "japanese-traditional",
+  "place": { "type": "temple-hall" },
+  "timeOfDay": "afternoon",
+  "outside": "garden",
+  "items": [
+    { "id": "altar",    "what": "the altar",                   "source": "inferred", "why": "the hall's focus" },
+    { "id": "posts",    "what": "wooden pillars",              "source": "inferred", "why": "a temple hall's posts hold the roof" },
+    { "id": "cushions", "what": "floor cushions for sitting",  "source": "inferred", "why": "visitors kneel facing the altar" },
+    { "id": "lamps",    "what": "paper floor lamps",           "source": "inferred", "why": "soft light in a dim hall" },
+    { "id": "bowl",     "what": "a singing bowl",              "source": "inferred", "why": "struck at the start of prayers" }
+  ],
+  "counts": { "cushion-count": 8 },
+  "mood": "dim, calm, warm light through paper screens",
+  "heroShot": { "looking": "from the doorway across the tatami to the altar" }
+}

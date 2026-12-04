@@ -1,0 +1,8 @@
+{
+  "_about": "Flat colours for the Medieval Village MegaKit's materials, by material name (assets:pull). Its pieces are textured (plaster, brick, wood grain); our style is flat colour, so each material becomes one colour and the textures are dropped.",
+  "colours": {
+    "MI_Plaster": "#e6dcc6", "MI_WoodTrim": "#6b4a32", "MI_WoodTrim_Wear": "#6b4a32", "MI_Brick": "#a65a42", "MI_RedBrick": "#a65a42",
+    "MI_RockTrim": "#8d877c", "MI_UnevenBrick": "#a39d93", "MI_RoundTiles": "#9c4f36", "MI_WindowGlass": "#bfd3da",
+    "MI_MetalOrnaments": "#45474a", "MI_WoodLight": "#b08a62", "MI_WoodDark": "#5e4232"
+  }
+}

@@ -24,7 +24,8 @@
     "plain": "#ece6d6",
     "accent": "#7f9fb3",
     "wood": "#c19a6c",
-    "concrete": "#c3c0b8"
+    "concrete": "#c3c0b8",
+    "shoji": "#f0ebdf"
   },
   "floor": {
     "wood": "#c29b6e",

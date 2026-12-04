@@ -13,7 +13,7 @@ import { takeBuild } from '../quota.ts';
 import { reply, fail, READ_ONLY, ownScene, worldUrl, SceneId, WAIT_MS, MAX_ROUNDS } from './common.ts';
 import type { Register } from './common.ts';
 
-const CATEGORIES = ['seating', 'table', 'storage', 'bed', 'lighting', 'decor', 'rug', 'fireplace', 'fixture', 'animal'] as const;
+const CATEGORIES = ['seating', 'table', 'storage', 'bed', 'lighting', 'decor', 'rug', 'fireplace', 'fixture', 'nature', 'animal'] as const;
 
 export const listAssetsTool: Register = server => server.registerTool('list_assets', {
   title: 'List the asset catalogue',
@@ -43,7 +43,7 @@ export const searchAssetsTool: Register = server => server.registerTool('search_
 export const buildWorldTool: Register = (server, ctx) => server.registerTool('build_world', {
   title: 'Build the world',
   description: 'Build scene.json into the world. Clears overlaps and blocked paths among free-standing furniture itself (and says what it moved); returns notes and fast checks. One build from the daily quota.',
-  inputSchema: z.object({ sceneId: SceneId, scene: z.record(z.string(), z.unknown()).describe('scene.json (get_guide("interior-layout") / ("multi-room-layout"))') }),
+  inputSchema: z.object({ sceneId: SceneId, scene: z.record(z.string(), z.unknown()).describe('scene.json (get_guide("interior-layout") / ("multi-room-layout") / ("exterior-layout"))') }),
 }, async ({ sceneId, scene }) => {
   const row = await ownScene(ctx, sceneId);
   if (!row) return fail(`no scene ${sceneId} on your key`, 'call save_brief first, or get_scene with the right sceneId.');
@@ -128,6 +128,6 @@ export const getSceneTool: Register = (server, ctx) => server.registerTool('get_
     : row.last_report ? (row.rounds >= MAX_ROUNDS ? 'three rounds are done: tell the user what still fails.' : 'fix scene.json for the failing checks and call build_world again.')
     : row.last_build?.ok ? `call test_world with sceneId ${sceneId}.`
     : row.scene ? 'fix scene.json as the last build said and call build_world again.'
-    : `call get_guide("interior-layout") and list_assets with theme "${String(row.brief.theme)}", write scene.json, then build_world.`;
+    : `call get_guide("${row.brief.space === 'exterior' ? 'exterior-layout' : row.brief.space === 'building' ? 'multi-room-layout' : 'interior-layout'}") and list_assets with theme "${String(row.brief.theme)}", write scene.json, then build_world.`;
   return reply(text, next);
 });

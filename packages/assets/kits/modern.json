@@ -1,0 +1,24 @@
+{
+  "_about": "Building kit (packages/assets/kits.ts): modern walls, windows and flat-roof tiles from the Kenney Building Kit.",
+  "id": "modern",
+  "name": "Modern",
+  "about": "modern: smooth rendered walls, square windows, flat roofs with a low parapet (houses, offices, shops, clinics, schools)",
+  "pack": "kenney-building",
+  "module": 2,
+  "pieces": {
+    "wall": ["wall"],
+    "window": ["wall-window-square"],
+    "door": "wall-doorway-wide-square",
+    "corner": "column"
+  },
+  "roof": {
+    "default": "kit",
+    "kinds": ["kit", "flat", "gable", "hip"],
+    "pitch": 0.45,
+    "overhang": 0.4,
+    "colours": { "tile": "#5c5f63", "under": "#d2d1cc", "edge": "#9b9b97", "gable": "walls" },
+    "tiles": { "center": "roof-flat-center", "side": "roof-flat-side", "corner": "roof-flat-corner" }
+  },
+  "plinth": { "stone": "#9b9b97", "deck": "#9a7050", "trim": "#45474a" },
+  "defaults": { "walls": "plain", "floor": "wood", "height": 2.8, "plinth": { "height": 0.15, "veranda": 0 } }
+}

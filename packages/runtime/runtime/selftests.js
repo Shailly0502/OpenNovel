@@ -12,13 +12,18 @@
 //                  way to what the camera looks at covers more than 15% of the frame (and none within 0.6 m)
 //   heroBrightness hero shot mean luminance 0.08–0.80, and no mustShow item near-black (< 0.10)
 //   animalSize     each animal within ±30% of its catalogue size, unless the brief item says it's big or small
-//   budgets        draw calls < 100, triangles < 300k (rooms)
+//   budgets        draw calls < 100, triangles < 300k (rooms); exteriors 200 / 600k
 //   noVoid         rooms with windows: the sky dome encloses every camera, and looking down through each window
-//                  meets scenery (ground or skyline) rather than empty space
+//                  meets scenery (ground or skyline) rather than empty space; exteriors: every camera looking out
+//                  all round, level and a little down, meets scenery
+//   containment    exteriors: on foot from spawn the visitor stays inside the walkable area (and can't leave by
+//                  the gate)
+//   edgeVisible    exteriors: every stretch of the boundary has a visible edge object (no invisible walls)
 //   noErrors       no console or page errors, no failed model loads
 import { wallFrame, roomById } from './rooms.js';
 
 const TOL = 0.02;
+const GROUND_TOL = 0.03;            // standing on the ground, a path, stepping stones or a platform: ±3 cm
 const cm = m => Math.round(m * 100);
 
 export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief, world }) {
@@ -121,6 +126,11 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
         const over = visibleFromHero(targets, heroCamera('orbit-2'), { cutaway: true });
         if (over.pass) v = over;
       }
+      // in an exterior, what stands inside the hall is checked from the hall's doorway
+      if (!v.pass && resolved.cameras.inside && targets.every(t => !roomOf(t).outdoor)) {
+        const inside = visibleFromHero(targets, heroCamera('inside'));
+        if (inside.pass) v = { pass: true, detail: 'visible from the hall\'s doorway (inside the hall)' };
+      }
       results[name] = { pass: v.pass, detail: `${item.what} ${v.detail}` };
     }
     const counts = Object.entries(brief.counts ?? {});
@@ -135,10 +145,38 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     }
   }
 
+  // Ground surfaces: floors and outdoor ground (named 'floor', paths and stepping stones included), anything tagged
+  // as a walk-on surface, and architecture (a hall's platform, deck and steps).
+  const isGround = obj => {
+    for (let o = obj; o; o = o.parent) if (o.name === 'floor' || ['floor', 'path', 'platform'].includes(o.userData.surface) || o.userData.structure) return true;
+    return false;
+  };
+  // An object's feet: its vertices within 2 cm of its lowest point, one per 5 cm cell (at most 24).
+  function feetOf(root, minY) {
+    const cells = new Map(), v = new THREE.Vector3();
+    root.updateMatrixWorld(true);
+    root.traverse(m => {
+      if (!m.isMesh || m.userData.ignoreRaycast) return;
+      const pos = m.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+        if (v.y > minY + 0.02) continue;
+        const key = `${Math.round(v.x / 0.05)},${Math.round(v.z / 0.05)}`;
+        if (!cells.has(key)) cells.set(key, { x: v.x, y: v.y, z: v.z });
+      }
+    });
+    // nudged 1 cm in toward the middle, so a foot on the very edge of its mesh still looks at what it stands on
+    const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3());
+    const all = [...cells.values()].map(f => { const d = Math.hypot(c.x - f.x, c.z - f.z) || 1, k = Math.min(0.01, d) / d; return { x: f.x + (c.x - f.x) * k, y: f.y, z: f.z + (c.z - f.z) * k }; });
+    const step = Math.max(1, Math.ceil(all.length / 24));
+    return all.filter((_, i) => i % step === 0);
+  }
+
   function grounded() {
     const problems = [];
     const down = new THREE.Vector3(0, -1, 0);
     for (const root of allRoots()) {
+      if (root.userData.structure) continue;          // architecture (a hall's shell) stands on its own footing
       const box = new THREE.Box3().setFromObject(root);
       if (box.isEmpty()) continue;
       if (root.userData.mounted) {
@@ -148,24 +186,29 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
         if (gap > 0.03) problems.push(`${root.userData.id} hangs ${cm(gap)} cm off the wall`);
         continue;
       }
-      const base = box.min.y;
-      const c = box.getCenter(new THREE.Vector3());
-      ray.set(new THREE.Vector3(c.x, box.max.y + 0.05, c.z), down);
-      ray.far = box.max.y + 1;
+      // Each foot (the item's lowest points, on a 5 cm grid) against the top of what's right under it. Ground
+      // surfaces (floors, outdoor ground, paths, stepping stones, a hall's platform and deck) hold within ±3 cm;
+      // things on a parent within TOL. A thing straddling a path (a torii) stands on its posts, not on the path.
       const parentRoot = root.userData.parent ? parts.props.roots.get(root.userData.parent) : null;
-      const hits = ray.intersectObjects(scene3.children, true).filter(h => castable(h) && !isUnder(h.object, root) && !h.object.userData.lightFixture);
+      const tol = parentRoot ? TOL : GROUND_TOL;
       let verdict = null;
-      for (const h of hits) {
-        const y = h.point.y;
-        if (y > base + TOL) {
-          const support = parentRoot ? isUnder(h.object, parentRoot) : h.object.name === 'floor';
-          if (support) { verdict = `${root.userData.id} sinks ${cm(y - base)} cm into ${labelOf(h.object)}`; break; }
-          continue; // something else above the base in this column (e.g. a shelf overhead)
+      for (const foot of feetOf(root, box.min.y)) {
+        ray.set(new THREE.Vector3(foot.x, box.max.y + 0.05, foot.z), down);
+        ray.far = box.max.y + 1;
+        const hits = ray.intersectObjects(scene3.children, true).filter(h => castable(h) && !isUnder(h.object, root) && !h.object.userData.lightFixture);
+        let v = `${root.userData.id} has nothing under it`;
+        for (const h of hits) {
+          const y = h.point.y;
+          if (y > foot.y + tol) {
+            const support = parentRoot ? isUnder(h.object, parentRoot) : isGround(h.object);
+            if (support) { v = `${root.userData.id} sinks ${cm(y - foot.y)} cm into ${labelOf(h.object)}`; break; }
+            continue; // something else above the foot in this column (e.g. a shelf overhead)
+          }
+          v = foot.y - y > tol ? `${root.userData.id} floats ${cm(foot.y - y)} cm above ${labelOf(h.object)}` : null;
+          break;
         }
-        if (base - y > TOL) verdict = `${root.userData.id} floats ${cm(base - y)} cm above ${labelOf(h.object)}`;
-        break;
+        if (v) { verdict = v; break; }
       }
-      if (!hits.length) verdict = `${root.userData.id} has nothing under it`;
       if (verdict) problems.push(verdict);
     }
     return { pass: problems.length === 0, detail: problems.join('; ') || 'everything rests on a surface' };
@@ -185,6 +228,9 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     const lc = local.getCenter(new THREE.Vector3());
     const wc = lc.clone().applyMatrix4(root.matrixWorld);
     const rot = root.rotation.y;
+    // a tree is solid only at its trunk (the canopy overhangs): that footprint, at the root's own position
+    const fp = root.userData.footprint;
+    if (fp) return { id: root.userData.id, cx: root.position.x, cz: root.position.z, hw: fp[0] / 2, hd: fp[1] / 2, rot, y0: wc.y - (local.max.y - local.min.y) / 2, y1: wc.y + (local.max.y - local.min.y) / 2 };
     return {
       // local box is in the root's own units; the root may be scaled
       id: root.userData.id, cx: wc.x, cz: wc.z, hw: (local.max.x - local.min.x) / 2 * root.scale.x, hd: (local.max.z - local.min.z) / 2 * root.scale.z, rot,
@@ -222,6 +268,16 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     }
     for (const f of all) {
       const r = roomOf(f.id), [W, , D] = r.size;
+      if (r.outdoor) {
+        // outdoors: inside the walkable area, and off the hall's platform
+        const out = corners(f).some(([wx, wz]) => { const x = (wx - r.position[0]) / (W / 2), z = (wz - r.position[2]) / (D / 2); return r.shape === 'round' ? x * x + z * z > 1 + TOL : Math.max(Math.abs(x) - 1, Math.abs(z) - 1) * Math.min(W, D) / 2 > TOL; });
+        if (out) problems.push(`${f.id} stands past the edge of the walkable area`);
+        for (const p of resolved.exterior?.platforms ?? []) {
+          const d = penetration(f, { cx: p.x, cz: p.z, hw: p.w / 2, hd: p.d / 2, rot: 0 });
+          if (d > TOL) problems.push(`${f.id} runs ${cm(d)} cm into the ${p.room}'s platform`);
+        }
+        continue;
+      }
       for (const [wx, wz] of corners(f)) {
         const x = wx - r.position[0], z = wz - r.position[2];
         const over = Math.max(Math.abs(x) - W / 2, Math.abs(z) - D / 2);
@@ -263,6 +319,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     const R = resolved.rooms;
     for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
       const a = R[i], b = R[j];
+      if (a.outdoor || b.outdoor) continue;           // a hall stands inside the yard
       const ox = Math.min(a.position[0] + a.size[0] / 2, b.position[0] + b.size[0] / 2) - Math.max(a.position[0] - a.size[0] / 2, b.position[0] - b.size[0] / 2);
       const oz = Math.min(a.position[2] + a.size[2] / 2, b.position[2] + b.size[2] / 2) - Math.max(a.position[2] - a.size[2] / 2, b.position[2] - b.size[2] / 2);
       if (ox > -0.2 && oz > -0.2) problems.push(`${a.id} and ${b.id} overlap (their walls run into each other)`);
@@ -280,6 +337,13 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     const sp = resolved.cameras.spawn.position;
     const reach = parts.collision.floodBody(sp[0], sp[2]);
     for (const r of R) if (![...reach].some(k => inRoom(parts.collision.centre(k), r, 0.3))) problems.push(`${r.id} can't be reached through the doorways`);
+    if (resolved.exterior) {
+      // the building has a doorway onto the yard (the strip through its walls), and every room is reached from
+      // the yard (checked above, on foot)
+      const indoor = R.filter(r => !r.outdoor);
+      if (indoor.length && !resolved.exterior.passages.length) problems.push(`the building has no doorway onto the yard`);
+      return { pass: problems.length === 0, detail: problems.join('; ') || `the ${indoor.map(r => r.id).join(', ')} can be reached from the yard: up the steps and through ${resolved.exterior.passages.length === 1 ? 'the doorway' : `${resolved.exterior.passages.length} doorways`}${resolved.connections.length ? `, ${resolved.connections.length} doorways inside lined up` : ''}` };
+    }
     return { pass: problems.length === 0, detail: problems.join('; ') || `${R.length} rooms, ${resolved.connections.length} doorways lined up, every room reachable` };
   }
 
@@ -367,6 +431,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
 
   // Windows must look out on something: sky above the horizon (the dome), scenery below it.
   function noVoid() {
+    if (resolved.exterior) return noVoidOutside();
     const windows = resolved.rooms.flatMap(room => room.openings.filter(o => o.kind === 'window').map(o => ({ ...o, room })));
     if (!windows.length) return { pass: true, detail: 'no windows' };
     const sky = scene3.getObjectByName('sky');
@@ -397,6 +462,84 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
       if (misses) problems.push(`${misses} of ${rays} downward views through the windows meet empty space instead of scenery`);
     }
     return { pass: problems.length === 0, detail: problems.join('; ') || (outside ? `sky above, ${resolved.outside} below: ${rays} views through ${windows.length} window(s) all meet scenery` : 'windows show the sky (nothing outside was asked for)') };
+  }
+
+  // Exteriors: from every camera, looking out all round (level and a little down), something is there: the edge,
+  // the near trees, the far backdrop or the land; and the sky dome holds every camera.
+  function noVoidOutside() {
+    const sky = scene3.getObjectByName('sky');
+    const problems = [];
+    if (!sky) problems.push('there is no sky dome');
+    const r = sky?.geometry.parameters.radius ?? 0;
+    const scenery = [];
+    scene3.traverse(o => { if (o.isMesh && o !== sky && !o.userData.ignoreRaycast && (o.userData.backdrop || o.userData.edge || o.name === 'floor')) scenery.push(o); });
+    let rays = 0, misses = 0;
+    for (const [name, c] of Object.entries(resolved.cameras)) {
+      if (sky && Math.hypot(c.position[0] - sky.position.x, c.position[1], c.position[2] - sky.position.z) > r - 1) problems.push(`the ${name} camera is outside the sky dome`);
+      const origin = new THREE.Vector3(...c.position);
+      for (let k = 0; k < 16; k++) for (const pitch of [-0.04, -0.25]) {
+        const a = (k / 16) * Math.PI * 2, dir = new THREE.Vector3(Math.sin(a), Math.tan(pitch), Math.cos(a)).normalize();
+        ray.set(origin, dir); ray.far = r;
+        rays++;
+        if (!ray.intersectObjects(scenery, false).length) misses++;
+      }
+    }
+    if (sky && cam.far < r) problems.push(`the camera's far plane (${cam.far} m) stops before the sky dome (${r} m)`);
+    if (misses) problems.push(`${misses} of ${rays} views out from the cameras meet empty space instead of scenery`);
+    return { pass: problems.length === 0, detail: problems.join('; ') || `sky above and scenery all round: ${rays} views from ${Object.keys(resolved.cameras).length} cameras meet the edge, the trees beyond or the ${resolved.exterior.vista}` };
+  }
+
+  // Exteriors: everything the visitor can reach on foot from spawn lies inside the walkable area (or the hall and
+  // its deck), and walking out through the gate gets nowhere.
+  function containment() {
+    const ext = resolved.exterior, yard = resolved.rooms.find(r => r.outdoor);
+    const sp = resolved.cameras.spawn.position;
+    const reach = parts.collision.floodBody(sp[0], sp[2]);
+    const inYard = ([x, z], m = 0) => {
+      const dx = (x - yard.position[0]) / (yard.size[0] / 2 + m), dz = (z - yard.position[2]) / (yard.size[2] / 2 + m);
+      return yard.shape === 'round' ? dx * dx + dz * dz <= 1 : Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
+    };
+    let outside = 0;
+    for (const k of reach) if (!inYard(parts.collision.centre(k), 0.05)) outside++;
+    const problems = [];
+    if (!reach.size) problems.push('the visitor can\'t move from the spawn point');
+    if (outside) problems.push(`${outside} reachable spots (10 cm each) lie outside the walkable area`);
+    // walk out through the gate for 4 m
+    const gate = resolved.door.position, n = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[ext.edge.entrance];
+    let x = gate[0] - n[0] * 0.6, z = gate[2] - n[1] * 0.6;
+    for (let i = 0; i < 80; i++) ({ x, z } = parts.collision.move(x, z, n[0] * 0.05, n[1] * 0.05));
+    if (!inYard([x, z], 0.05)) problems.push(`walking out through the gate leaves the area (got to ${x.toFixed(1)}, ${z.toFixed(1)})`);
+    return { pass: problems.length === 0, detail: problems.join('; ') || `all ${reach.size} reachable spots are inside the ${ext.size[0]} × ${ext.size[1]} m area; the gate stays shut` };
+  }
+
+  // Exteriors: walk the boundary every 2 m; looking outwards from just inside it (ankle, waist and eye height),
+  // the first thing within 3 m must be part of the edge.
+  function edgeVisible() {
+    const ext = resolved.exterior, yard = resolved.rooms.find(r => r.outdoor);
+    const edges = [];
+    scene3.traverse(o => { if (o.isMesh && o.userData.edge) edges.push(o); });
+    const hx = yard.size[0] / 2, hz = yard.size[2] / 2;
+    const samples = [];
+    if (yard.shape === 'round') {
+      const n = Math.max(24, Math.round((Math.PI * (hx + hz)) / 2));
+      for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; samples.push({ x: Math.sin(a) * hx, z: Math.cos(a) * hz, nx: Math.sin(a) / hx, nz: Math.cos(a) / hz }); }
+    } else {
+      for (let x = -hx + 1; x <= hx - 1; x += 2) { samples.push({ x, z: -hz, nx: 0, nz: -1 }); samples.push({ x, z: hz, nx: 0, nz: 1 }); }
+      for (let z = -hz + 1; z <= hz - 1; z += 2) { samples.push({ x: -hx, z, nx: -1, nz: 0 }); samples.push({ x: hx, z, nx: 1, nz: 0 }); }
+    }
+    const gaps = [];
+    for (const s of samples) {
+      const l = Math.hypot(s.nx, s.nz), nx = s.nx / l, nz = s.nz / l;
+      let seen = false;
+      for (const y of [0.15, 0.7, 1.4]) {
+        ray.set(new THREE.Vector3(yard.position[0] + s.x - nx * 0.4, y, yard.position[2] + s.z - nz * 0.4), new THREE.Vector3(nx, 0, nz));
+        ray.far = 3;
+        const hit = ray.intersectObjects(scene3.children, true).find(castable);
+        if (hit && hit.object.userData.edge) { seen = true; break; }
+      }
+      if (!seen) gaps.push(`(${s.x.toFixed(0)}, ${s.z.toFixed(0)})`);
+    }
+    return { pass: gaps.length === 0, detail: gaps.length ? `no visible edge at ${gaps.length} of ${samples.length} points along the boundary: ${gaps.slice(0, 6).join(', ')}${gaps.length > 6 ? '…' : ''}` : `a ${ext.edge.kind.replace('-', ' ')} stands along the whole boundary (${samples.length} points checked)` };
   }
 
   // Each solid thing in the near third is rendered alone, in white, from the hero camera; the share of the frame it
@@ -442,7 +585,9 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
 
   function floorSpace() {
     // per room: furniture footprints at most 35% of that room's floor
-    const out = resolved.rooms.map(r => {
+    const indoor = resolved.rooms.filter(r => !r.outdoor);
+    if (!indoor.length) return { pass: true, detail: 'outdoor area (no floor-space limit)' };
+    const out = indoor.map(r => {
       const area = [...parts.props.roots.values()].filter(x => x.userData.solid && roomOf(x) === r).map(footprint).reduce((a, f) => a + 4 * f.hw * f.hd, 0);
       return { r, cover: area / (r.size[0] * r.size[2]) };
     });
@@ -465,8 +610,9 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
     renderer.render(scene3, hc);
     const calls = renderer.info.render.calls, tris = renderer.info.render.triangles;
     renderer.render(scene3, cam);
-    const pass = calls < 100 && tris < 300000;
-    return { pass, detail: `${calls} draw calls (limit 100), ${tris} triangles (limit 300000)` };
+    const [maxCalls, maxTris] = resolved.exterior ? [200, 600000] : [100, 300000];
+    const pass = calls < maxCalls && tris < maxTris;
+    return { pass, detail: `${calls} draw calls (limit ${maxCalls}), ${tris} triangles (limit ${maxTris})` };
   }
 
   return {
@@ -485,6 +631,7 @@ export function createSelfTests({ THREE, scene3, renderer, cam, resolved, brief,
       results.heroBrightness = heroBrightness();
       results.noVoid = noVoid();
       results.roomsConnected = roomsConnected();
+      if (resolved.exterior) { results.containment = containment(); results.edgeVisible = edgeVisible(); }
       results.noErrors = { pass: world.errors.length === 0, detail: world.errors.slice(0, 5).join(' | ') || 'no errors' };
       return results;
     },

@@ -110,7 +110,7 @@ export function createStyle(resolved, renderer) {
     },
     // Material for a part of one of our parametric models: snapped to the palette, or clear glass, a glow, or a
     // display that's on (a soft blue-grey glow, so a screen never reads as a black hole in dim light).
-    partMaterial(hex, flag) {
+    partMaterial(hex, flag, opts = {}) {
       if (flag === 'screen') {
         if (!cache.has('screen')) cache.set('screen', new THREE.MeshStandardMaterial({ name: 'screen', color: '#26323f', emissive: '#4a6680', emissiveIntensity: 0.55, roughness: 0.35, metalness: 0 }));
         return cache.get('screen');
@@ -124,7 +124,7 @@ export function createStyle(resolved, renderer) {
         return cache.get('glow');
       }
       const s = nearest(new THREE.Color(hex));
-      return swatchMaterial(s.name, s.color);
+      return swatchMaterial(s.name, s.color, opts.doubleSided ? { doubleSided: true } : {});
     },
     // Flat palette material for procedural surfaces (walls, floor, trim).
     surface(name, hex, opts = {}) {

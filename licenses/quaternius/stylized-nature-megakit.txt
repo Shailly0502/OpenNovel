@@ -1,0 +1,17 @@
+Source:   Quaternius, Stylized Nature MegaKit (Standard, free version: 68 of 116 models)
+Page:     https://quaternius.com/packs/stylizednaturemegakit.html
+Download: by hand into vendor-downloads/stylized_nature_megakitstandard.zip
+Licence:  CC0 1.0
+Checked:  2026-12-03
+
+Evidence: License_Standard.txt inside the zip (assets:pull also checks it says CC0). Its licence part:
+
+  License:
+  CC0 1.0 Universal (CC0 1.0)
+  Public Domain Dedication
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+  Models by @Quaternius
+
+Used: rocks only. The trees and bushes draw their leaves as alpha-masked texture cards, which the flat-colour
+bake (flatten.ts) can't keep; trees come from the Kenney Nature Kit instead.

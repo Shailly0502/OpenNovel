@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { Theme } from '../schema/brief.ts';
 
-export type Category = 'seating' | 'table' | 'storage' | 'bed' | 'lighting' | 'decor' | 'rug' | 'fireplace' | 'fixture' | 'animal';
+export type Category = 'seating' | 'table' | 'storage' | 'bed' | 'lighting' | 'decor' | 'rug' | 'fireplace' | 'fixture' | 'nature' | 'animal';
 
 export interface CatalogAsset {
   name: string;
@@ -26,6 +26,7 @@ export interface CatalogAsset {
   surfaceHeight?: number;             // where things `on` it rest, when lower than its top (a counter's raised back lip)
   triangles: number;
   materials: string[];                // material names
+  colours?: string[];                 // their base colours (sRGB hex), same order
   model: { scale: [number, number, number]; rotationY: number; offset: [number, number, number] }; // per-axis scale to metres
   size: [number, number, number];     // metres after normalisation: width x, height y, depth z (front is +z)
   anchors?: Record<string, [number, number, number]>;
@@ -36,6 +37,7 @@ export interface CatalogAsset {
   wallPiece?: 'window' | 'opening';   // hangs over a window (curtains, blinds) / is a window or door (cuts its own hole)
   openingKind?: 'window' | 'door';    // for wallPiece 'opening': the hole it cuts
   interactions?: ('toggle' | 'slider' | 'pickup')[];   // what a visitor can do with it when the user asks for it
+  trunk?: number;                     // trees: trunk diameter in metres; only the trunk is solid, the canopy overhangs
 }
 
 export interface CatalogAnimal {
@@ -59,12 +61,33 @@ export interface CatalogAnimal {
   tintFloor?: number;                 // minimum HSL lightness for tints
 }
 
+// A building kit's piece (packages/assets/kits.ts), extracted by assets:pull: walls run along x, the outside faces
+// +z. min / max: its bounds in that frame; hole: the window or door opening it leaves (centre along x, bottom,
+// width, height), which the compiler cuts into the room's wall behind it.
+export interface CatalogKitPiece {
+  pack: string;
+  name: string;
+  file: string;
+  min: [number, number, number];
+  max: [number, number, number];
+  hole?: { center: number; bottom: number; width: number; height: number };
+  triangles: number;
+  colours: string[];
+  source: string;
+  sourceFile: string;
+  sourceUrl: string;
+  author: string;
+  licence: string;
+  licenceEvidence?: string;
+}
+
 export interface Catalog {
   version: 2;
   generatedAt: string;
   kenney: boolean;
   assets: CatalogAsset[];
   animals: CatalogAnimal[];
+  kitPieces?: Record<string, CatalogKitPiece>;   // "<pack>/<name>"
 }
 
 export const ASSETS_DIR = dirname(fileURLToPath(import.meta.url));

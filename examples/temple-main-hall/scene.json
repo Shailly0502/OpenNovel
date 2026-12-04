@@ -1,0 +1,21 @@
+{
+  "room": {
+    "type": "temple-hall", "size": [10, 3.4, 8], "walls": "shoji", "floor": "tatami",
+    "openings": [
+      { "wall": "south", "kind": "door", "width": 1.8 },
+      { "wall": "east", "kind": "window", "count": 2 },
+      { "wall": "west", "kind": "window", "count": 2 }
+    ]
+  },
+  "objects": [
+    { "id": "altar", "asset": "altar", "against": "north", "briefRef": "altar" },
+    { "id": "bowl", "asset": "singing-bowl", "on": "altar", "briefRef": "bowl" },
+    { "id": "post-l", "asset": "temple-post", "leftOf": "altar", "briefRef": "posts" },
+    { "id": "post-r", "asset": "temple-post", "rightOf": "altar", "briefRef": "posts" },
+    { "id": "andon-l", "asset": "andon", "leftOf": "post-l", "briefRef": "lamps" },
+    { "id": "andon-r", "asset": "andon", "rightOf": "post-r", "briefRef": "lamps" },
+    { "id": "cushion", "asset": "zabuton", "grid": { "count": 8, "cols": 4, "aisle": 0.6, "rowGap": 0.5 }, "facing": "altar", "tint": "#7a2f35", "briefRef": "cushion-count" }
+  ],
+  "lights": { "preset": "golden-hour" },
+  "hero": { "from": "door", "lookAt": "altar" }
+}

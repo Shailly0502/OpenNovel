@@ -1,0 +1,17 @@
+{
+  "title": "Old stone church with a spire, afternoon",
+  "space": "exterior",
+  "theme": "generic",
+  "place": { "type": "churchyard" },
+  "timeOfDay": "afternoon",
+  "outside": "countryside",
+  "items": [
+    { "id": "church", "what": "an old stone church",                 "source": "user" },
+    { "id": "spire",  "what": "a spire on the church tower",         "source": "user" },
+    { "id": "trees",  "what": "old trees around the churchyard",     "source": "inferred", "why": "churchyards are usually ringed with trees" },
+    { "id": "benches", "what": "rows of benches inside, facing the altar", "source": "inferred", "why": "the nave needs seating" },
+    { "id": "altar",  "what": "an altar at the far end of the nave", "source": "inferred", "why": "the focus of a church interior" }
+  ],
+  "mood": "quiet, warm stone, long afternoon light",
+  "heroShot": { "looking": "from the churchyard gate up the path to the church door, the spire rising above" }
+}

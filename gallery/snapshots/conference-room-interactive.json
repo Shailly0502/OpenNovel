@@ -1,0 +1,262 @@
+{
+  "layout": {
+    "table": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    },
+    "chair-1": {
+      "position": [
+        -0.75,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-2": {
+      "position": [
+        0,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-3": {
+      "position": [
+        0.75,
+        0,
+        -1.04
+      ],
+      "rotationY": 0
+    },
+    "chair-4": {
+      "position": [
+        -0.75,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-5": {
+      "position": [
+        0,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-6": {
+      "position": [
+        0.75,
+        0,
+        1.04
+      ],
+      "rotationY": 3.1416
+    },
+    "chair-7": {
+      "position": [
+        -1.765,
+        0,
+        0
+      ],
+      "rotationY": 1.5708
+    },
+    "chair-8": {
+      "position": [
+        1.765,
+        0,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "screen": {
+      "position": [
+        3.955,
+        1,
+        0
+      ],
+      "rotationY": -1.5708
+    },
+    "blinds-1": {
+      "position": [
+        -2,
+        0.83,
+        -3
+      ],
+      "rotationY": 0
+    },
+    "blinds-2": {
+      "position": [
+        2,
+        0.83,
+        -3
+      ],
+      "rotationY": 0
+    },
+    "curtains-1": {
+      "position": [
+        -2,
+        0.02,
+        -3
+      ],
+      "rotationY": 0
+    },
+    "curtains-2": {
+      "position": [
+        2,
+        0.02,
+        -3
+      ],
+      "rotationY": 0
+    },
+    "mug-1": {
+      "position": [
+        -0.9778,
+        0.74,
+        0.4109
+      ],
+      "rotationY": -0.4617
+    },
+    "mug-2": {
+      "position": [
+        0.7766,
+        0.74,
+        0.0802
+      ],
+      "rotationY": -0.3264
+    },
+    "mug-3": {
+      "position": [
+        0.5968,
+        0.74,
+        0.3796
+      ],
+      "rotationY": 3.5249
+    },
+    "laptop-1": {
+      "position": [
+        0,
+        0.74,
+        -0.4354
+      ],
+      "rotationY": 3.1634
+    },
+    "plant-1": {
+      "position": [
+        -3.8069,
+        0,
+        1.1731
+      ],
+      "rotationY": 1.5708
+    },
+    "plant-2": {
+      "position": [
+        -3.8069,
+        0,
+        -1.1731
+      ],
+      "rotationY": 1.5708
+    },
+    "door-south": {
+      "position": [
+        0,
+        0,
+        3
+      ],
+      "rotationY": 3.1416
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        2.2
+      ],
+      "target": [
+        -1.8478,
+        1.4,
+        1.4346
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        -3.175,
+        1.75,
+        0
+      ],
+      "target": [
+        3.955,
+        1.642,
+        0
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        3.75,
+        2.7,
+        2.75
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        -3.75,
+        2.7,
+        -2.75
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        1.452
+      ],
+      "target": [
+        3.955,
+        1.642,
+        0
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "brief.table": true,
+    "brief.screen": true,
+    "brief.blinds": true,
+    "brief.curtains": true,
+    "brief.door": true,
+    "brief.mugs": true,
+    "brief.laptop": true,
+    "briefCounts": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "noErrors": true
+  }
+}

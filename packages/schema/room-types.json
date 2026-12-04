@@ -1,0 +1,25 @@
+{
+  "_about": "Room types (scene.json rooms' `type`, free text): the default floor size [width, depth] in metres when a room gives none. Any other type gets `default`. `byCapacity` sizes it from the room's capacity: \"desk-grid\" (rows of student desks with aisles, a front zone and a back aisle), { upTo, size } (a smaller size up to that many people), { over, width: [base, perPerson], depth } (wider per person past `over`), or { sqrtArea, minWidth, depth, capacity } (a square-ish hall for that many).",
+  "default": [6, 5],
+  "types": {
+    "conference-room": { "size": [10, 7], "byCapacity": { "upTo": 6, "size": [5.6, 4] } },
+    "meeting-room": { "size": [5.6, 4] },
+    "office": { "size": [4, 4], "byCapacity": { "over": 2, "width": [3, 2], "depth": 5 } },
+    "classroom": { "size": [9, 9], "byCapacity": "desk-grid" },
+    "corridor": { "size": [12, 2.6] },
+    "stairwell": { "size": [4, 6] },
+    "hall": { "size": [10, 10], "byCapacity": { "sqrtArea": 1.2, "minWidth": 10, "depth": 10, "capacity": 60 } },
+    "kitchen": { "size": [5, 4] },
+    "bedroom": { "size": [4, 4] },
+    "living-room": { "size": [6, 5] },
+    "bathroom": { "size": [2.6, 2.4] },
+    "library": { "size": [8, 6] },
+    "temple-hall": { "size": [10, 8] },
+    "nave": { "size": [7, 14] },
+    "chapel": { "size": [6, 9] },
+    "tower": { "size": [4, 4] },
+    "ward": { "size": [8, 6] },
+    "shop": { "size": [6, 5] },
+    "yard": { "size": [30, 30] }
+  }
+}

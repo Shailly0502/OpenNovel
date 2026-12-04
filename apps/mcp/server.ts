@@ -38,7 +38,7 @@ const TOOLS = [getGuide, saveBrief, listAssetsTool, searchAssetsTool, buildWorld
 
 // One McpServer per request, for the caller's key.
 const makeServer = (keyId: string) => {
-  const server = new McpServer({ name: 'opennovel-worlds', version: '0.3.0' }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'openworld3d-world', version: '0.3.0' }, { instructions: INSTRUCTIONS });
   const toolCtx: ToolContext = { keyId, worldsUrl: PUBLIC_URL };
   for (const register of TOOLS) register(server, toolCtx);
   return server;
@@ -73,7 +73,7 @@ function tokenOf(c: { req: { header: (n: string) => string | undefined; query: (
 }
 
 const app = new Hono();
-app.get('/', c => c.text('3D world generator. Connector: /mcp   Worlds: /worlds/<sceneId>/'));
+app.get('/', c => c.text('OpenWorld3D: interactive 3D worlds from a description. Connector: /mcp   Worlds: /worlds/<sceneId>/'));
 
 app.all('/mcp', async c => {
   const badHost = hostHeaderValidationResponse(c.req.raw, ALLOWED_HOSTS);

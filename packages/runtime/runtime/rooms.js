@@ -1,5 +1,6 @@
 // Procedural walls, floor, ceiling, windows and doors in the theme palette's finishes. Geometry is merged per
-// material to keep draw calls low.
+// material to keep draw calls low. An exterior's walkable area (an `outdoor` room) has none of these: terrain.js
+// draws its ground and edge. A room may stand raised (a temple hall's floor): its position's y.
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 const T = 0.12; // wall thickness, built outside the room's inner faces
@@ -73,6 +74,19 @@ function floorTexture(THREE, finish, hex) {
   });
 }
 
+// Shoji: washi paper in a thin wooden lattice (kumiko), one texture repeat a metre each way.
+function shojiTexture(THREE, paper, wood) {
+  return canvasTexture(THREE, 256, (g, s) => {
+    g.fillStyle = paper; g.fillRect(0, 0, s, s);
+    g.fillStyle = 'rgba(0,0,0,.025)';
+    for (let y = 0; y < s; y += 4) g.fillRect(0, y, s, 1);
+    g.fillStyle = wood;
+    for (let k = 0; k < 3; k++) g.fillRect((k * s) / 3, 0, 5, s);          // uprights every 33 cm
+    for (let k = 0; k < 4; k++) g.fillRect(0, (k * s) / 4, s, 5);          // rails every 25 cm
+    g.fillRect(0, 0, s, 9); g.fillRect(0, 0, 9, s);                          // a heavier frame every metre
+  });
+}
+
 // Box in wall space (s along the wall, y up, depth outward from the inner face), with world-planar UVs.
 function wallBox(THREE, frame, s0, s1, y0, y1, d0, d1, uvTile) {
   const g = new THREE.BoxGeometry(s1 - s0, y1 - y0, d1 - d0);
@@ -94,9 +108,11 @@ function wallBox(THREE, frame, s0, s1, y0, y1, d0, d1, uvTile) {
 
 // ---- building helpers (one room is a building of one) ----
 export const roomById = (resolved, id) => resolved.rooms.find(r => r.id === id) ?? resolved.rooms[0];
-// The room whose floor contains (x, z), or null (walls, doorways, outside).
+// The room whose floor contains (x, z), or null (walls, doorways, outside). A room standing in an exterior wins
+// over the yard round it.
 export function roomAt(resolved, x, z) {
-  return resolved.rooms.find(r => Math.abs(x - r.position[0]) <= r.size[0] / 2 && Math.abs(z - r.position[2]) <= r.size[2] / 2) ?? null;
+  const inside = r => Math.abs(x - r.position[0]) <= r.size[0] / 2 && Math.abs(z - r.position[2]) <= r.size[2] / 2;
+  return resolved.rooms.find(r => !r.outdoor && inside(r)) ?? resolved.rooms.find(r => r.outdoor && inside(r)) ?? null;
 }
 // Bounding box of every room's floor, walls included.
 export function buildingBox(resolved) {
@@ -123,9 +139,10 @@ export function buildRooms(THREE, resolved, scene3, style) {
   const tile = 1.0;
 
   for (const room of resolved.rooms) {
+    if (room.outdoor) continue;                      // terrain.js draws the ground and the edge
     const [W, H, D] = room.size;
-    const [ox, , oz] = room.position;
-    const at = g => g.translate(ox, 0, oz);          // room frame -> world
+    const [ox, oy, oz] = room.position;
+    const at = g => g.translate(ox, oy, oz);         // room frame -> world
     const wallKey = room.walls;
     for (const wall of Object.keys(WALLS)) {
       const f = wallFrame(wall, room.size);
@@ -178,9 +195,9 @@ export function buildRooms(THREE, resolved, scene3, style) {
         s = o.center + o.width / 2 + 0.06;
       }
     }
-    push(floorParts, room.floor, new THREE.PlaneGeometry(W + 0.02, D + 0.02).rotateX(-Math.PI / 2).translate(ox, 0, oz));
+    push(floorParts, room.floor, new THREE.PlaneGeometry(W + 0.02, D + 0.02).rotateX(-Math.PI / 2).translate(ox, oy, oz));
     // the ceiling is a closed slab (its underside is the ceiling), so sunlight only comes in through windows
-    parts.ceiling.push(new THREE.BoxGeometry(W + 2 * T, 0.1, D + 2 * T).translate(ox, H + 0.05, oz));
+    parts.ceiling.push(new THREE.BoxGeometry(W + 2 * T, 0.1, D + 2 * T).translate(ox, oy + H + 0.05, oz));
   }
 
   const meshes = [];
@@ -206,7 +223,10 @@ export function buildRooms(THREE, resolved, scene3, style) {
     floors.push(mesh);
   }
   for (const [finish, list] of wallParts) {
-    const mesh = toMesh(list, style.surface(`wall-${finish}`, pal.walls[finish] ?? pal.walls.plain, { roughness: 0.96 }), 'room-wall', 'wall');   // matte
+    const material = finish === 'shoji'
+      ? style.surface('wall-shoji', '#ffffff', { roughness: 0.92, map: shojiTexture(THREE, pal.walls.shoji ?? '#f1ebdc', pal.trim ?? '#6e4b33') })
+      : style.surface(`wall-${finish}`, pal.walls[finish] ?? pal.walls.plain, { roughness: 0.96 });   // matte
+    const mesh = toMesh(list, material, 'room-wall', 'wall');
     mesh.castShadow = mesh.receiveShadow = true;
   }
   for (const [key, list] of Object.entries(parts)) {

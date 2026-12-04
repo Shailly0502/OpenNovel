@@ -34,9 +34,10 @@ For several connected rooms, scene.json has a `building` instead of a `room`. Ou
 
 ## Rooms and connections
 
-- Each room: `id`, `type` (classroom, corridor, stairwell, office, meeting-room, conference-room, hall, kitchen, library, bedroom, temple-hall, room), and `size: [width, depth]` or none (the type sizes it; a classroom's `capacity` sizes it for that many desks). The building's `height` is every ceiling.
+- Each room: `id`, `type` (free text; these get a default size: classroom, corridor, stairwell, office, meeting-room, conference-room, hall, kitchen, library, bedroom, living-room, bathroom, shop, ward, nave, chapel, tower, temple-hall, room), and `size: [width, depth]` or none (the type sizes it; a classroom's `capacity` sizes it for that many desks). The building's `height` is every ceiling.
 - `walls` / `floor` override the building's. `briefRef` makes the room itself a brief item.
 - `openings`: only the room's own windows and outside doors. One room needs an outside door (the visitor's way in). Doorways between rooms come from `connections`: `{ "from", "to", "via": "door" }` (1.2 m) or `"opening"` (2 m). Every room must be reachable.
+- A doorway is a plain gap unless the user wants a door: `{ "from": "conf", "to": "coffee", "via": "door", "door": { "style": "glass", "briefRef": "door", "interact": { "type": "toggle" } } }` hangs a hinged door (plain or glass) in it, on the `from` room's side; `interact` only if the user asked to open it.
 - Up to 12 rooms. A corridor with rooms along it works best.
 
 ## Objects

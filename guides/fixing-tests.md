@@ -13,7 +13,7 @@
 | `animalSize` | an animal is more than ±30% off its real size | keep `scale` 0.7–1.3, or point its `briefRef` at an item that says it's big or small |
 | `heroClearance` | something large fills the near third of the hero shot (more than 15% of the frame), or is within 0.6 m of the camera | move it, or change `hero.from` / `hero.behind` / `hero.along` |
 | `heroBrightness` | the shot is too dark or blown out, or an asked-for item is near-black | lighten that item's `tint`; add a light source near it; or use a brighter preset |
-| `budgets` | too many draw calls or triangles for a phone | remove small clutter or pick simpler assets |
+| `budgets` | too many draw calls or triangles for a phone (the build already merges everything that doesn't move) | trim things you added (inferred) only; never remove or reduce what the user asked for. If it still fails, tell the user it's a limit of the tool |
 | `walk` | the visitor can't walk in from the door | clear the space in front of the door |
 | `load` / `noErrors` | the world didn't load or logged errors | probably our bug: rebuild once; if it repeats, tell the user |
 

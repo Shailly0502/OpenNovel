@@ -1,17 +1,18 @@
 # Local Postgres 16: `docker compose up -d`, then `npm run db:migrate`.
+name: openworld3d
 services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: opennovel
-      POSTGRES_PASSWORD: opennovel
-      POSTGRES_DB: opennovel
+      POSTGRES_USER: openworld3d
+      POSTGRES_PASSWORD: openworld3d
+      POSTGRES_DB: openworld3d
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U opennovel"]
+      test: ["CMD-SHELL", "pg_isready -U openworld3d"]
       interval: 2s
       timeout: 3s
       retries: 30

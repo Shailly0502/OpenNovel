@@ -60,7 +60,7 @@ export async function boot({ scene: resolved, brief, canvas }) {
   scene3.add(createSky(lighting.sky, skyRadius(resolved), [box.cx, box.cz]));
   cam.far = Math.max(160, skyRadius(resolved) * 2 + 10);
   cam.updateProjectionMatrix();
-  scene3.add(createBackdrop(resolved, lighting.sky, scene3));
+  scene3.add(createBackdrop(resolved, lighting.sky, scene3, brief));
 
   // Models
   const loader = new GLTFLoader();
@@ -77,13 +77,15 @@ export async function boot({ scene: resolved, brief, canvas }) {
   const props = await placeProps(THREE, resolved, scene3, load, style);
   const animals = await placeAnimals(resolved, scene3, load, style);
   lighting.addSourceMeshes();
+  // shadow cameras also see the merged shadow caster's layer (props.js); the main camera never does
+  scene3.traverse(o => { if (o.isLight && o.castShadow) o.shadow.camera.layers.enable(2); });
 
   const collision = createCollision(resolved);
   const controls = createControls(THREE, cam, canvas, collision, resolved);
   const hotspots = createHotspots(THREE, cam, scene3, brief, [...props.roots.values(), ...animals.roots.values()]);
   // things the user asked to be interactive (none unless they did): the module loads only then
   const interactions = resolved.objects.some(o => o.interact)
-    ? await (await import('./interact.js')).createInteractions({ THREE, cam, scene3, resolved, roots: props.roots, style, collision })
+    ? await (await import('./interact.js')).createInteractions({ THREE, cam, scene3, resolved, roots: props.roots, merged: props.merged, style, collision })
     : null;
   world.interact = interactions ? (id, how) => interactions.act(id, how) : () => false;
   // named views (hero, orbits) show the world only; the label card comes back once the visitor moves or looks

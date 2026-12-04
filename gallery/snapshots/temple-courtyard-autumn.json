@@ -1,0 +1,360 @@
+{
+  "layout": {
+    "torii": {
+      "position": [
+        0,
+        0,
+        10.33
+      ],
+      "rotationY": 0
+    },
+    "lantern-1": {
+      "position": [
+        -1.61,
+        0,
+        12.3
+      ],
+      "rotationY": 1.5708
+    },
+    "lantern-2": {
+      "position": [
+        1.61,
+        0,
+        12.3
+      ],
+      "rotationY": -1.5708
+    },
+    "lantern-3": {
+      "position": [
+        -1.61,
+        0,
+        1.42
+      ],
+      "rotationY": 1.5708
+    },
+    "lantern-4": {
+      "position": [
+        1.61,
+        0,
+        1.42
+      ],
+      "rotationY": -1.5708
+    },
+    "basin": {
+      "position": [
+        2.9,
+        0,
+        10.33
+      ],
+      "rotationY": 0
+    },
+    "maple-a-1": {
+      "position": [
+        -9.566,
+        0,
+        8.3355
+      ],
+      "rotationY": 3.8227
+    },
+    "maple-a-2": {
+      "position": [
+        9.9892,
+        0,
+        -2.9584
+      ],
+      "rotationY": 5.8887
+    },
+    "maple-a-3": {
+      "position": [
+        -8.9495,
+        0,
+        -11.1996
+      ],
+      "rotationY": 4.3319
+    },
+    "maple-a-4": {
+      "position": [
+        10.1666,
+        0,
+        9.0666
+      ],
+      "rotationY": 1.6453
+    },
+    "maple-b-1": {
+      "position": [
+        -8.6508,
+        0,
+        -3.1575
+      ],
+      "rotationY": 0.9081
+    },
+    "maple-b-2": {
+      "position": [
+        -10.7816,
+        0,
+        4.8418
+      ],
+      "rotationY": 5.9122
+    },
+    "pine-1": {
+      "position": [
+        9.463,
+        0,
+        -13.5444
+      ],
+      "rotationY": 3.0934
+    },
+    "pine-2": {
+      "position": [
+        4.7441,
+        0,
+        12.3303
+      ],
+      "rotationY": 1.7884
+    },
+    "pine-3": {
+      "position": [
+        9.6228,
+        0,
+        7.1345
+      ],
+      "rotationY": 1.3526
+    },
+    "shrub-1": {
+      "position": [
+        -8.6791,
+        0,
+        4.1356
+      ],
+      "rotationY": 5.9836
+    },
+    "shrub-2": {
+      "position": [
+        8.2413,
+        0,
+        -0.3144
+      ],
+      "rotationY": 5.0155
+    },
+    "shrub-3": {
+      "position": [
+        8.2953,
+        0,
+        12.9132
+      ],
+      "rotationY": 1.0907
+    },
+    "shrub-4": {
+      "position": [
+        10.6775,
+        0,
+        11.24
+      ],
+      "rotationY": 3.2127
+    },
+    "shrub-5": {
+      "position": [
+        -9.1557,
+        0,
+        -14.1266
+      ],
+      "rotationY": 1.6437
+    },
+    "shrub-6": {
+      "position": [
+        -8.8566,
+        0,
+        -7.9042
+      ],
+      "rotationY": 5.6839
+    },
+    "rock-1": {
+      "position": [
+        -7.4903,
+        0,
+        10.8672
+      ],
+      "rotationY": 4.8648
+    },
+    "rock-2": {
+      "position": [
+        4.7602,
+        0,
+        1.5872
+      ],
+      "rotationY": 3.0018
+    },
+    "rock-3": {
+      "position": [
+        7.1151,
+        0,
+        6.0074
+      ],
+      "rotationY": 1.2952
+    },
+    "altar": {
+      "position": [
+        0,
+        0.6,
+        -10.88
+      ],
+      "rotationY": 0
+    },
+    "bowl": {
+      "position": [
+        0,
+        1.5,
+        -10.88
+      ],
+      "rotationY": 0
+    },
+    "andon": {
+      "position": [
+        2.01,
+        0.6,
+        -10.88
+      ],
+      "rotationY": 0
+    },
+    "zabuton-1": {
+      "position": [
+        3.9075,
+        0.6,
+        -3.85
+      ],
+      "rotationY": 3.1416
+    },
+    "zabuton-2": {
+      "position": [
+        2.7675,
+        0.6,
+        -3.85
+      ],
+      "rotationY": 3.1416
+    },
+    "zabuton-3": {
+      "position": [
+        1.6275,
+        0.6,
+        -3.85
+      ],
+      "rotationY": 3.1416
+    },
+    "zabuton-4": {
+      "position": [
+        -2.2625,
+        0.6,
+        -3.85
+      ],
+      "rotationY": 3.1416
+    },
+    "temple": {
+      "position": [
+        0,
+        0,
+        -7.54
+      ],
+      "rotationY": 0
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        14.2
+      ],
+      "target": [
+        0,
+        1.4,
+        12.2
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        0,
+        1.6,
+        14.7
+      ],
+      "target": [
+        0,
+        3.2,
+        -7.54
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        -11.75,
+        9.7,
+        14.75
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        0,
+        16.5,
+        17
+      ],
+      "target": [
+        0,
+        0,
+        -1.5
+      ],
+      "fov": 60
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        9.372
+      ],
+      "target": [
+        0,
+        3.2,
+        -7.54
+      ],
+      "fov": 60
+    },
+    "inside": {
+      "position": [
+        0,
+        2.2,
+        -4.34
+      ],
+      "target": [
+        0,
+        1.6,
+        -7.54
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "brief.torii": true,
+    "brief.lanterns": true,
+    "brief.maples": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "containment": true,
+    "edgeVisible": true,
+    "noErrors": true
+  }
+}

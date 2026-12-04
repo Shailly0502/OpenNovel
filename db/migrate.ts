@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import pg from 'pg';
 
 const DIR = join(import.meta.dirname, 'migrations');
-export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://opennovel:opennovel@localhost:5432/opennovel';
+export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://openworld3d:openworld3d@localhost:5432/openworld3d';
 
 export async function migrate(url = DATABASE_URL) {
   const client = new pg.Client({ connectionString: url });

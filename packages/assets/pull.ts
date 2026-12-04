@@ -1,4 +1,4 @@
-// npm run assets:pull [-- --from-sources] [-- --push]
+// npm run assets:pull [-- --from-sources] [-- --push] [-- --kits]
 //
 // Builds packages/assets/models/*.glb and catalog.json.
 //  1. If R2 is configured (R2_* env) and --from-sources isn't given, download the mirror at assets/v1/ and stop.
@@ -8,6 +8,13 @@
 //     - Kenney Furniture Kit (zip downloaded by hand into vendor-downloads/; skipped with a message if missing)
 //     - Shapespark (GitHub) and Poly Pizza (single CC0 models), downloaded into .cache/
 //     - KayKit Furniture Bits / Restaurant Bits (zips downloaded by hand into vendor-downloads/; skipped if missing)
+//     - Kenney Nature Kit and Quaternius Stylized Nature MegaKit (zips by hand into vendor-downloads/; skipped if
+//       missing): trees, shrubs and rocks for exteriors. Kenney's flat colours are reset per material name from
+//       palettes/kenney-nature.json (its own are pastel: cyan leaves, white birch trunks)
+//     - building kits (packages/assets/kits/*.json): the pieces they name from the Kenney Building Kit and the
+//       Quaternius Medieval Village MegaKit (zips by hand into vendor-downloads/), flat-coloured, turned and
+//       measured (bounds, window and door holes). --kits redoes only these (and the parametric entries), into
+//       the existing catalogue.
 //     Textured models (Shapespark, Poly Pizza, KayKit) are baked to flat colours per part by flatten.ts, so the
 //     runtime's palette-by-material step can recolour them like everything else.
 //     Every source needs its CC0 evidence in licenses/<source>/<pack>.txt; without it the pull fails.
@@ -30,7 +37,9 @@ import { inspectGlb, assertColours, restPoints } from './inspect.ts';
 import type { InspectReport } from './inspect.ts';
 import { generate, GENERATORS, srgbToLinear, PARAMETRIC, buildParametric, describeParams } from './generate.ts';
 import { r2ConfigFromEnv, createR2 } from '../storage/r2.ts';
-import type { Catalog, CatalogAsset, CatalogAnimal, Category } from './search.ts';
+import type { Catalog, CatalogAsset, CatalogAnimal, CatalogKitPiece, Category } from './search.ts';
+import { loadKits, kitPieces, KIT_PACKS, pieceKey, pieceFile } from './kits.ts';
+import type { KitPack } from './kits.ts';
 import type { Theme } from '../schema/brief.ts';
 
 const require = createRequire(import.meta.url);
@@ -93,7 +102,14 @@ const KAYKIT = {
   restaurant: { id: 'kaykit-restaurant-bits', author: 'Kay Lousberg', url: 'https://kaylousberg.itch.io/restaurant-bits', match: /restaurant.?bits/i, evidence: 'kaykit/restaurant-bits.txt' },
 } as const;
 
-const PROCEDURAL = { id: 'opennovel-generated', author: 'OpenNovel', url: 'packages/assets/generate.ts' };
+// Nature packs for exteriors (hand-downloaded zips in vendor-downloads/).
+const KENNEY_NATURE = { id: 'kenney-nature-kit', author: 'Kenney', url: 'https://kenney.nl/assets/nature-kit', match: /^kenney_nature.*\.zip$/i, evidence: 'kenney/nature-kit.txt' };
+// The MegaKit's trees and bushes draw leaves as alpha-masked cards, which the flat-colour bake can't keep: only
+// its rocks are used (textured, baked to their mean colour).
+const MEGAKIT = { id: 'quaternius-stylized-nature-megakit', author: 'Quaternius', url: 'https://quaternius.com/packs/stylizednaturemegakit.html', match: /^stylized_nature_megakit.*\.zip$/i, evidence: 'quaternius/stylized-nature-megakit.txt' };
+const KENNEY_NATURE_COLOURS = (JSON.parse(readFileSync(join(HERE, 'palettes', 'kenney-nature.json'), 'utf8')) as { colours: Record<string, string> }).colours;
+
+const PROCEDURAL = { id: 'openworld3d-generated', author: 'OpenWorld3D', url: 'packages/assets/generate.ts' };
 
 const QUATERNIUS_PALETTE = (JSON.parse(readFileSync(join(HERE, 'palettes', 'quaternius.json'), 'utf8')) as { colours: Record<string, string> }).colours;
 const ANIMAL_PALETTE = (JSON.parse(readFileSync(join(HERE, 'palettes', 'quaternius-animals.json'), 'utf8')) as { colours: Record<string, string> }).colours;
@@ -141,7 +157,7 @@ const ANIMALS: AnimalPick[] = [
 type Front = '+z' | '-z' | '+x' | '-x';
 interface Pick {
   name: string;
-  source: 'quaternius' | 'kenney' | 'procedural' | 'shapespark' | 'polypizza' | 'kaykit';
+  source: 'quaternius' | 'kenney' | 'procedural' | 'shapespark' | 'polypizza' | 'kaykit' | 'kenney-nature' | 'megakit';
   file: string;                 // file in the pack, node name (shapespark), model id (polypizza), name pattern (kaykit), or generator
   pack?: keyof typeof SHAPESPARK.packs | keyof typeof KAYKIT;
   mount?: number;               // wall-mounted: height of its bottom edge (an upper kitchen cabinet)
@@ -155,7 +171,13 @@ interface Pick {
   solid?: boolean;              // default true
   surface?: boolean;            // other things can stand `on` it
   top?: number;                 // where things on it rest (metres), when the measured centre isn't it (a sink's basin)
+  trunk?: boolean;              // a tree: measure its trunk (only the trunk is solid; the canopy overhangs)
+  colours?: Record<string, string>; // kenney-nature: colour per material name, over palettes/kenney-nature.json; '*': every material (megakit)
 }
+
+const NATURE: Theme[] = ['japanese-traditional', 'nature', 'generic'];
+// Maple leaves and a dark trunk (Kenney's autumn trees have white birch trunks)
+const MAPLE = { leafsFall: '#b5452f', woodBirch: '#4f3a2b' };
 
 const PICKS: Pick[] = [
   // Quaternius Furniture Pack
@@ -240,6 +262,28 @@ const PICKS: Pick[] = [
   { name: 'wall-shelf-books', source: 'kaykit', pack: 'furniture', file: '^shelf_B_large_decorated$', category: 'storage', height: 0.5, mount: 1.3, aliases: ['wall shelf', 'floating shelf', 'book shelf on the wall'], tags: ['storage', 'wall-mounted', 'books'], solid: false, themes: ['modern-office', 'school', 'generic'] },
   { name: 'cafe-table', source: 'kaykit', pack: 'restaurant', file: '^table_round_A_small$', category: 'table', height: 0.75, width: 0.75, aliases: ['bistro table', 'round cafe table', 'small round table', 'coffee shop table'], tags: ['table', 'round', 'cafe'], surface: true, themes: ['modern-office', 'generic'] },
 
+  // Kenney Nature Kit (exteriors). Picked by eye 2026-12-03: the detailed and round trees, the round and tall
+  // pines, the detailed bush and the grey stones; the blocky/plateau/palm trees, cliffs, crops, tents and fences
+  // are left out (toy-like or not for a temple garden).
+  { name: 'maple', source: 'kenney-nature', file: 'tree_detailed_fall', category: 'nature', height: 5.0, trunk: true, colours: MAPLE, aliases: ['maple tree', 'japanese maple', 'momiji', 'autumn tree', 'red maple', 'acer'], tags: ['tree', 'maple', 'autumn', 'deciduous'], themes: NATURE },
+  { name: 'maple-tall', source: 'kenney-nature', file: 'tree_default_fall', category: 'nature', height: 6.0, trunk: true, colours: MAPLE, aliases: ['maple', 'maple tree', 'autumn tree', 'tall maple'], tags: ['tree', 'maple', 'autumn', 'deciduous'], themes: NATURE },
+  { name: 'tree-autumn', source: 'kenney-nature', file: 'tree_oak_fall', category: 'nature', height: 5.5, trunk: true, colours: { woodBirch: '#4f3a2b' }, aliases: ['autumn tree', 'golden tree', 'ginkgo', 'beech in autumn'], tags: ['tree', 'autumn', 'deciduous'], themes: NATURE },
+  { name: 'tree', source: 'kenney-nature', file: 'tree_detailed', category: 'nature', height: 5.5, trunk: true, aliases: ['green tree', 'broadleaf tree', 'deciduous tree', 'shade tree', 'oak', 'elm', 'beech'], tags: ['tree', 'deciduous', 'green'], themes: NATURE },
+  { name: 'tree-oak', source: 'kenney-nature', file: 'tree_oak', category: 'nature', height: 6.5, trunk: true, aliases: ['oak', 'oak tree', 'chestnut', 'camphor tree'], tags: ['tree', 'deciduous', 'green'], themes: NATURE },
+  { name: 'pine', source: 'kenney-nature', file: 'tree_pineRoundA', category: 'nature', height: 7.0, trunk: true, aliases: ['pine tree', 'japanese pine', 'black pine', 'matsu', 'conifer', 'evergreen'], tags: ['tree', 'pine', 'evergreen'], themes: NATURE },
+  { name: 'pine-tall', source: 'kenney-nature', file: 'tree_pineTallA_detailed', category: 'nature', height: 9.0, trunk: true, aliases: ['pine tree', 'cedar', 'cypress', 'sugi', 'hinoki tree', 'fir', 'spruce'], tags: ['tree', 'pine', 'evergreen', 'tall'], themes: NATURE },
+  { name: 'shrub', source: 'kenney-nature', file: 'plant_bushDetailed', category: 'nature', height: 0.9, aliases: ['bush', 'azalea', 'boxwood', 'clipped shrub', 'hedge plant', 'tsutsuji'], tags: ['shrub', 'plant'], themes: NATURE },
+  { name: 'shrub-small', source: 'kenney-nature', file: 'plant_bush', category: 'nature', height: 0.5, aliases: ['small bush', 'low shrub', 'ground cover'], tags: ['shrub', 'plant', 'small'], solid: false, themes: NATURE },
+  { name: 'boulder', source: 'kenney-nature', file: 'stone_tallA', category: 'nature', height: 1.2, aliases: ['standing stone', 'garden rock', 'rock', 'large stone'], tags: ['rock', 'stone'], themes: NATURE },
+  { name: 'rock-flat', source: 'kenney-nature', file: 'stone_largeA', category: 'nature', height: 0.35, aliases: ['flat rock', 'low rock', 'slab of stone'], tags: ['rock', 'stone', 'low'], themes: NATURE },
+  { name: 'rock-small', source: 'kenney-nature', file: 'stone_smallA', category: 'nature', height: 0.2, aliases: ['small rock', 'pebble', 'stone'], tags: ['rock', 'stone', 'small'], solid: false, themes: NATURE },
+  { name: 'stump', source: 'kenney-nature', file: 'stump_old', category: 'nature', height: 0.45, aliases: ['tree stump', 'old stump'], tags: ['wood', 'stump'], themes: NATURE },
+  { name: 'grass-tuft', source: 'kenney-nature', file: 'grass_large', category: 'nature', height: 0.3, aliases: ['tuft of grass', 'tall grass', 'weeds'], tags: ['grass', 'plant', 'small'], solid: false, themes: NATURE },
+  // Quaternius Stylized Nature MegaKit: rocks only (see MEGAKIT)
+  { name: 'rock', source: 'megakit', file: 'Rock_Medium_1', category: 'nature', height: 0.8, aliases: ['rock', 'garden rock', 'boulder', 'mossy rock'], tags: ['rock', 'stone'], colours: { '*': '#8f8a80' }, themes: NATURE },
+  { name: 'rock-2', source: 'megakit', file: 'Rock_Medium_2', category: 'nature', height: 0.6, aliases: ['rock', 'garden rock', 'stone'], tags: ['rock', 'stone'], colours: { '*': '#9a958b' }, themes: NATURE },
+  { name: 'rock-3', source: 'megakit', file: 'Rock_Medium_3', category: 'nature', height: 0.7, aliases: ['rock', 'garden rock', 'stone'], tags: ['rock', 'stone'], colours: { '*': '#857f75' }, themes: NATURE },
+
   // Generated when neither pack has one
   { name: 'fireplace', source: 'procedural', file: 'fireplace', category: 'fireplace', aliases: ['hearth', 'chimneypiece', 'grate', 'mantelpiece'], tags: ['fireplace', 'hearth', 'mantel'], surface: true },
   { name: 'paper-sheet', source: 'procedural', file: 'paper-sheet', category: 'decor', aliases: ['letter', 'note', 'document', 'page', 'telegram'], tags: ['clutter', 'paper', 'letter'], solid: false },
@@ -273,7 +317,7 @@ const hexToKd = (hex: string) => [1, 3, 5].map(i => srgbToLinear(parseInt(hex.sl
 
 async function quaterniusFiles(): Promise<Map<string, () => Promise<Uint8Array>>> {
   const zip = await JSZip.loadAsync(await download(QUATERNIUS.zip, join(CACHE, 'quaternius-furniture.zip')));
-  const work = join(tmpdir(), 'opennovel-quaternius');
+  const work = join(tmpdir(), 'openworld3d-quaternius');
   await rm(work, { recursive: true, force: true });
   await mkdir(work, { recursive: true });
   const objs = new Map<string, () => Promise<Uint8Array>>();
@@ -403,22 +447,250 @@ async function kaykitModel(packs: Awaited<ReturnType<typeof kaykitPacks>>, pack:
   const hit = [...p.models.entries()].find(([n]) => re.test(n));
   if (!hit) return null;
   const [model, path] = hit;
-  const entry = p.zip.file(path)!;
-  let doc: GltfDocument;
-  if (path.toLowerCase().endsWith('.glb')) doc = await quietIO().readBinary(await entry.async('uint8array'));
-  else {
-    const json = JSON.parse(await entry.async('string'));
-    const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
-    const resources: Record<string, Uint8Array<ArrayBuffer>> = {};
-    for (const uri of [...(json.buffers ?? []), ...(json.images ?? [])].map((x: { uri?: string }) => x.uri).filter((u?: string): u is string => !!u && !u.startsWith('data:'))) {
-      const f = p.zip.file(dir + decodeURIComponent(uri)) ?? Object.values(p.zip.files).find(x => x.name.endsWith('/' + decodeURIComponent(uri).split('/').pop()));
-      if (!f) throw new Error(`${name}: ${path} needs ${uri}, which isn't in the zip`);
-      resources[uri] = new Uint8Array(await f.async('uint8array'));
-    }
-    doc = await quietIO().readJSON({ json, resources });
-  }
-  const r = await flatten(doc, { mode: 'atlas', name });
+  const r = await flatten(await docFromZip(p.zip, path, name), { mode: 'atlas', name });
   return { bytes: r.bytes, notes: r.notes, file: model };
+}
+
+// A model inside a zip: .glb, or .gltf with its .bin and textures beside it (or anywhere in the zip by name).
+async function docFromZip(zip: JSZip, path: string, name: string): Promise<GltfDocument> {
+  const entry = zip.file(path)!;
+  let json: { buffers?: { uri?: string }[]; images?: { uri?: string }[] };
+  const resources: Record<string, Uint8Array<ArrayBuffer>> = {};
+  if (path.toLowerCase().endsWith('.glb')) {
+    const bytes = await entry.async('uint8array');
+    const glb = splitGlb(bytes);
+    // a .glb whose textures sit beside it in the zip (Kenney Building Kit: Textures/colormap.png)
+    if (!glb.json.images?.some((i: { uri?: string }) => i.uri && !i.uri.startsWith('data:'))) return quietIO().readBinary(bytes);
+    json = glb.json;
+    if (glb.bin) { json.buffers![0].uri = '__glb.bin'; resources['__glb.bin'] = glb.bin; }
+  } else json = JSON.parse(await entry.async('string'));
+  const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+  for (const uri of [...(json.buffers ?? []), ...(json.images ?? [])].map((x: { uri?: string }) => x.uri).filter((u?: string): u is string => !!u && !u.startsWith('data:') && !resources[u])) {
+    const f = zip.file(dir + decodeURIComponent(uri)) ?? Object.values(zip.files).find(x => x.name.endsWith('/' + decodeURIComponent(uri).split('/').pop()));
+    if (!f) throw new Error(`${name}: ${path} needs ${uri}, which isn't in the zip`);
+    if (!resources[uri]) resources[uri] = new Uint8Array(await f.async('uint8array'));
+  }
+  return quietIO().readJSON({ json: json as never, resources });
+}
+
+// A .glb's JSON chunk and binary chunk.
+function splitGlb(u: Uint8Array): { json: { buffers?: { uri?: string }[]; images?: { uri?: string }[] }; bin: Uint8Array<ArrayBuffer> | null } {
+  const dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  const jl = dv.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(u.subarray(20, 20 + jl)));
+  const at = 20 + jl;
+  const bin = at + 8 <= u.byteLength ? u.slice(at + 8, at + 8 + dv.getUint32(at, true)) : null;
+  return { json, bin };
+}
+
+// ---------- building kits (packages/assets/kits/*.json) ----------
+// Every pack piece a kit names is extracted once: flat colours (Kenney: per triangle from its colour map; the
+// Medieval MegaKit: one colour per material from palettes/medieval-village.json, textures dropped), turned so
+// walls run along x with the outside facing +z, and measured: its bounds, and the hole a window or door piece
+// leaves in the wall (where the compiler cuts the room's own opening, so the two line up).
+const MEDIEVAL_COLOURS = (JSON.parse(readFileSync(join(HERE, 'palettes', 'medieval-village.json'), 'utf8')) as { colours: Record<string, string> }).colours;
+
+async function kitPackZip(pack: KitPack): Promise<{ zip: JSZip; models: Map<string, string>; file: string } | null> {
+  const src = KIT_PACKS[pack];
+  const file = existsSync(DOWNLOADS) ? (await readdir(DOWNLOADS)).find(f => src.match.test(f)) : undefined;
+  if (!file) { console.warn(`  ! ${src.label} not found: download it from ${src.url} (CC0) into vendor-downloads/. Kits using it fall back to plain walls.`); return null; }
+  const zip = await JSZip.loadAsync(await readFile(join(DOWNLOADS, file)));
+  const lic = Object.values(zip.files).find(f => /License[^/]*\.txt$/i.test(f.name));
+  if (!lic || !/CC0|Creative Commons Zero/i.test(await lic.async('string'))) throw new Error(`${file}: no CC0 licence file inside; is it the ${src.label} zip?`);
+  const models = new Map<string, string>();
+  for (const path of Object.keys(zip.files)) { const m = src.folder.exec(path); if (m && !models.has(m[1])) models.set(m[1], path); }
+  console.log(`  ${src.label}: ${file} (${models.size} models)`);
+  return { zip, models, file };
+}
+
+async function kitPiece(z: { zip: JSZip; models: Map<string, string> }, pack: KitPack, name: string, notes: string[]): Promise<Uint8Array | null> {
+  const path = z.models.get(name);
+  if (!path) return null;
+  const src = KIT_PACKS[pack];
+  const doc = await docFromZip(z.zip, path, name);
+  if (src.bake === 'material') {
+    // one flat colour per material; glass stays see-through
+    for (const m of doc.getRoot().listMaterials()) {
+      const hex = MEDIEVAL_COLOURS[m.getName()];
+      if (hex) m.setBaseColorFactor(hexLinear(hex));
+      else notes.push(`${name}: material "${m.getName()}" has no colour in palettes/medieval-village.json (texture mean used)`);
+      if (hex) m.setBaseColorTexture(null);
+      if (/glass/i.test(m.getName())) m.setAlphaMode('BLEND').setBaseColorFactor([...hexLinear(hex ?? '#bfd3da').slice(0, 3), 0.35] as [number, number, number, number]);
+    }
+  }
+  // turn the whole model (a parent node) so the flattened result is in the kit's frame
+  if (src.turn) {
+    const scene = doc.getRoot().getDefaultScene() ?? doc.getRoot().listScenes()[0];
+    const wrap = doc.createNode('turn').setRotation([0, Math.sin((src.turn * Math.PI) / 360), 0, Math.cos((src.turn * Math.PI) / 360)]);
+    for (const child of scene.listChildren()) { scene.removeChild(child); wrap.addChild(child); }
+    scene.addChild(wrap);
+  }
+  const r = await flatten(doc, { mode: src.bake === 'atlas' ? 'atlas' : 'mean', name: `kit-${name}`, maxColours: 8 });
+  notes.push(...r.notes);
+  return r.bytes;
+}
+
+// Bounds, and the window or door hole: the largest empty region of the piece seen from the front (2 cm cells;
+// glass and other see-through parts don't count), not touching its sides or top (a door's touches the bottom).
+async function measurePiece(bytes: Uint8Array): Promise<Omit<CatalogKitPiece, 'pack' | 'name' | 'file' | 'source' | 'sourceFile' | 'sourceUrl' | 'author' | 'licence' | 'licenceEvidence'>> {
+  const doc = await quietIO().readBinary(bytes);
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  const tris: number[][] = [];
+  const colours: string[] = [];
+  let triangles = 0;
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh(); if (!mesh) continue;
+    const M = node.getWorldMatrix();
+    for (const p of mesh.listPrimitives()) {
+      const mat = p.getMaterial(), see = mat?.getAlphaMode() === 'BLEND';
+      const f = mat?.getBaseColorFactor() ?? [1, 1, 1, 1];
+      colours.push('#' + f.slice(0, 3).map(v => Math.round((v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) * 255).toString(16).padStart(2, '0')).join(''));
+      const P = p.getAttribute('POSITION')!, idx = p.getIndices();
+      const n = idx ? idx.getCount() : P.getCount(), v = [0, 0, 0];
+      const w = (i: number) => { P.getElement(i, v); return [0, 1, 2].map(r => M[r] * v[0] + M[4 + r] * v[1] + M[8 + r] * v[2] + M[12 + r]); };
+      for (let t = 0; t < n; t += 3) {
+        const q = [0, 1, 2].map(k => w(idx ? idx.getScalar(t + k) : t + k));
+        for (const pt of q) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pt[k]); hi[k] = Math.max(hi[k], pt[k]); }
+        if (!see) tris.push([q[0][0], q[0][1], q[1][0], q[1][1], q[2][0], q[2][1]]);
+        triangles++;
+      }
+    }
+  }
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const out = { min: lo.map(r3) as [number, number, number], max: hi.map(r3) as [number, number, number], triangles, colours: [...new Set(colours)] };
+  // front view raster
+  const C = 0.02, nx = Math.ceil((hi[0] - lo[0]) / C), ny = Math.ceil((hi[1] - lo[1]) / C);
+  if (nx < 10 || ny < 10 || nx * ny > 400_000) return out;
+  const solid = new Uint8Array(nx * ny);
+  for (const [ax, ay, bx, by, cx, cy] of tris) {
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (Math.abs(area) < 1e-9) continue;                      // edge-on (a face along the view)
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - lo[0]) / C)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) - lo[0]) / C));
+    const j0 = Math.max(0, Math.floor((Math.min(ay, by, cy) - lo[1]) / C)), j1 = Math.min(ny - 1, Math.floor((Math.max(ay, by, cy) - lo[1]) / C));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const px = lo[0] + (i + 0.5) * C, py = lo[1] + (j + 0.5) * C;
+      const w0 = (bx - px) * (cy - py) - (by - py) * (cx - px), w1 = (cx - px) * (ay - py) - (cy - py) * (ax - px), w2 = (ax - px) * (by - py) - (ay - py) * (bx - px);
+      if ((w0 >= 0 && w1 >= 0 && w2 >= 0) || (w0 <= 0 && w1 <= 0 && w2 <= 0)) solid[j * nx + i] = 1;
+    }
+  }
+  const seen = new Uint8Array(nx * ny);
+  let best: { i0: number; i1: number; j0: number; j1: number; n: number } | null = null;
+  for (let s = 0; s < nx * ny; s++) {
+    if (solid[s] || seen[s]) continue;
+    const stack = [s]; seen[s] = 1;
+    let i0 = nx, i1 = -1, j0 = ny, j1 = -1, n = 0, edge = false;
+    while (stack.length) {
+      const k = stack.pop()!, i = k % nx, j = (k - i) / nx;
+      n++; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j);
+      if (i === 0 || i === nx - 1 || j === ny - 1) edge = true;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = i + di, b = j + dj;
+        if (a < 0 || b < 0 || a >= nx || b >= ny) continue;
+        const q = b * nx + a;
+        if (!solid[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+      }
+    }
+    if (!edge && n * C * C > 0.15 && (!best || n > best.n)) best = { i0, i1, j0, j1, n };
+  }
+  if (!best) return out;
+  const x0 = lo[0] + best.i0 * C, x1 = lo[0] + (best.i1 + 1) * C, y0 = best.j0 === 0 ? 0 : lo[1] + best.j0 * C, y1 = lo[1] + (best.j1 + 1) * C;
+  return { ...out, hole: { center: r3((x0 + x1) / 2), bottom: r3(y0), width: r3(x1 - x0), height: r3(y1 - y0) } };
+}
+
+async function pullKits(failures: string[], notes: string[]): Promise<Record<string, CatalogKitPiece>> {
+  const out: Record<string, CatalogKitPiece> = {};
+  const byPack = new Map<KitPack, Set<string>>();
+  for (const k of loadKits().values()) if (k.pack) for (const n of kitPieces(k)) (byPack.get(k.pack) ?? byPack.set(k.pack, new Set()).get(k.pack)!).add(n);
+  for (const [pack, names] of byPack) {
+    const z = await kitPackZip(pack);
+    if (!z) continue;
+    const src = KIT_PACKS[pack];
+    const licenceEvidence = evidence(src.evidence, src.label, failures);
+    for (const name of [...names].sort()) {
+      const bytes = await kitPiece(z, pack, name, notes);
+      if (!bytes) { failures.push(`kit piece ${pack}/${name}: not in ${z.file} (fix the kit's JSON)`); continue; }
+      const file = pieceFile(pack, name);
+      await writeFile(join(HERE, file), bytes);
+      out[pieceKey(pack, name)] = { pack, name, file, ...(await measurePiece(bytes)), source: pack, sourceFile: `${z.file}#${z.models.get(name)}`, sourceUrl: src.url, author: src.author, licence: 'CC0-1.0', licenceEvidence };
+    }
+    console.log(`  ${src.label}: ${names.size} kit pieces`);
+  }
+  return out;
+}
+
+// ---------- nature packs (exteriors) ----------
+
+// A hand-downloaded nature zip: its models by name (.glb or .gltf), after checking its licence file says CC0.
+async function natureZip(src: typeof KENNEY_NATURE | typeof MEGAKIT, label: string): Promise<{ zip: JSZip; models: Map<string, string> } | null> {
+  const file = existsSync(DOWNLOADS) ? (await readdir(DOWNLOADS)).find(f => src.match.test(f)) : undefined;
+  if (!file) { console.warn(`  ! ${label} not found: download it from ${src.url} (CC0) into vendor-downloads/. Skipping its trees and rocks.`); return null; }
+  const zip = await JSZip.loadAsync(await readFile(join(DOWNLOADS, file)));
+  const lic = Object.values(zip.files).find(f => /License[^/]*\.txt$/i.test(f.name));
+  if (!lic || !/CC0|Creative Commons Zero/i.test(await lic.async('string'))) throw new Error(`${file}: no CC0 licence file inside; is it the ${label} zip?`);
+  const models = new Map<string, string>();
+  for (const ext of ['glb', 'gltf']) for (const path of Object.keys(zip.files)) {
+    const m = new RegExp(`^(?:Models/GLTF format|glTF)/([^/]+)\\.${ext}$`, 'i').exec(path);
+    if (m && !models.has(m[1])) models.set(m[1], path);
+  }
+  console.log(`  ${label}: ${file} (${models.size} models)`);
+  return { zip, models };
+}
+
+const hexLinear = (hex: string): [number, number, number, number] => {
+  const [r, g, b] = [1, 3, 5].map(i => srgbToLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
+  return [r, g, b, 1];
+};
+
+// Kenney Nature: every material's colour from palettes/kenney-nature.json (and the pick's own overrides).
+async function kenneyNatureModel(z: { zip: JSZip; models: Map<string, string> }, pick: Pick): Promise<{ bytes: Uint8Array; notes: string[] } | null> {
+  const path = z.models.get(pick.file);
+  if (!path) return null;
+  const doc = await docFromZip(z.zip, path, pick.name);
+  const notes: string[] = [];
+  const colours = { ...KENNEY_NATURE_COLOURS, ...pick.colours };
+  for (const m of doc.getRoot().listMaterials()) {
+    const hex = colours[m.getName()];
+    if (hex) m.setBaseColorFactor(hexLinear(hex));
+    else notes.push(`${pick.name}: Kenney material "${m.getName()}" has no colour in palettes/kenney-nature.json (kept)`);
+    m.setMetallicFactor(0);
+  }
+  return { bytes: await quietIO().writeBinary(doc), notes };
+}
+
+// A tree's trunk diameter in the raw model's units.
+async function trunkWidth(bytes: Uint8Array): Promise<number> {
+  const doc = await quietIO().readBinary(bytes);
+  const tris: number[][][] = [];
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    const M = node.getWorldMatrix();
+    for (const p of mesh.listPrimitives()) {
+      const pos = p.getAttribute('POSITION');
+      if (!pos) continue;
+      const idx = p.getIndices();
+      const n = idx ? idx.getCount() : pos.getCount();
+      const v = [0, 0, 0];
+      const at = (j: number) => { pos.getElement(idx ? idx.getScalar(j) : j, v); return [0, 1, 2].map(r => M[r] * v[0] + M[4 + r] * v[1] + M[8 + r] * v[2] + M[12 + r]); };
+      for (let j = 0; j + 2 < n; j += 3) tris.push([at(j), at(j + 1), at(j + 2)]);
+    }
+  }
+  const ys = tris.flat().map(p => p[1]);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // cross-sections of the mesh at 4%..30% of the height; the narrowest is the trunk (above the root flare, below
+  // the canopy)
+  let best = Infinity;
+  for (let f = 0.04; f <= 0.3; f += 0.02) {
+    const h = y0 + (y1 - y0) * f, pts: number[][] = [];
+    for (const t of tris) for (let e = 0; e < 3; e++) {
+      const a = t[e], b = t[(e + 1) % 3];
+      if ((a[1] - h) * (b[1] - h) < 0) { const k = (h - a[1]) / (b[1] - a[1]); pts.push([a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k]); }
+    }
+    if (pts.length < 6) continue;
+    const span = (k: number) => Math.max(...pts.map(p => p[k])) - Math.min(...pts.map(p => p[k]));
+    best = Math.min(best, (span(0) + span(1)) / 2);
+  }
+  return best;
 }
 
 // ---------- animals: convert, colour, measure ----------
@@ -454,7 +726,7 @@ async function animalFront(bytes: Uint8Array): Promise<Front> {
 
 async function animalBodies(failures: string[], gate: (label: string, bytes: Uint8Array) => Promise<InspectReport>): Promise<CatalogAnimal[]> {
   const convert = require('fbx2gltf') as (src: string, dest: string, opts?: string[]) => Promise<string>;
-  const work = join(tmpdir(), 'opennovel-animals');
+  const work = join(tmpdir(), 'openworld3d-animals');
   await rm(work, { recursive: true, force: true });
   await mkdir(work, { recursive: true });
   const zips: Partial<Record<keyof typeof ANIMAL_PACKS, JSZip>> = {};
@@ -506,7 +778,7 @@ async function animalBodies(failures: string[], gate: (label: string, bytes: Uin
 
 const FRONT_ROT: Record<Front, number> = { '+z': 0, '-z': Math.PI, '+x': -Math.PI / 2, '-x': Math.PI / 2 };
 // Measured from where each pack puts chair backs and bed heads: Quaternius models face +x, Kenney and ours +z.
-const SOURCE_FRONT: Record<Pick['source'], Front> = { quaternius: '+x', kenney: '+z', procedural: '+z', shapespark: '+z', polypizza: '+z', kaykit: '+z' };
+const SOURCE_FRONT: Record<Pick['source'], Front> = { quaternius: '+x', kenney: '+z', procedural: '+z', shapespark: '+z', polypizza: '+z', kaykit: '+z', 'kenney-nature': '+z', megakit: '+z' };
 
 function normalise(pick: Pick, report: InspectReport) {
   const b = report.bounds;
@@ -569,7 +841,7 @@ function realSizeProblems(pick: Pick, report: InspectReport, n: ReturnType<typeo
   const out: string[] = [];
   if (pick.height && Math.abs(n.size[1] - pick.height) > 0.01) out.push(`height ${n.size[1]} m, wanted ${pick.height} m`);
   if (pick.width && Math.abs(n.size[0] - pick.width) > 0.01) out.push(`width ${n.size[0]} m, wanted ${pick.width} m`);
-  if (n.size.some(d => d > 4) || n.size[1] < 0.002) out.push(`implausible size ${n.size.join(' × ')} m`);
+  if (n.size.some(d => d > (pick.category === 'nature' ? 14 : 4)) || n.size[1] < 0.002) out.push(`implausible size ${n.size.join(' × ')} m`);
   // apply the transform to the raw bounds' corners and check where the box lands
   const b = report.bounds!;
   const c = Math.cos(n.rotationY), s = Math.sin(n.rotationY);
@@ -595,6 +867,29 @@ function interactionsOf(a: { category: string; size: number[]; solid: boolean; m
   return out.length ? { interactions: out } : {};
 }
 
+// Parametric models: catalogue entries only (their real size here is the default parameters' size).
+function parametricAssets(): CatalogAsset[] {
+  const assets: CatalogAsset[] = [];
+  for (const [name, def] of Object.entries(PARAMETRIC)) {
+    const g = buildParametric(name);
+    assets.push({
+      name, category: def.category, themes: def.themes, aliases: def.aliases, file: '',
+      source: PROCEDURAL.id, sourceFile: `parametric:${name}`, sourceUrl: PROCEDURAL.url, author: PROCEDURAL.author,
+      licence: 'CC0-1.0', licenceEvidence: 'generated by packages/assets/generate.ts (ours, CC0)',
+      tags: def.tags, solid: def.solid, surface: def.surface, triangles: g.parts.length * 12, materials: [],
+      model: { scale: [1, 1, 1], rotationY: 0, offset: [0, 0, 0] }, size: g.size,
+      generator: name,
+      params: [...(def.params.seats ? ['seats'] : []), ...(def.params.size ? ['size'] : []), ...Object.keys(def.params.named ?? {})],
+      ...(def.params.named ? { paramInfo: describeParams(def.params) } : {}),
+      ...(def.mount !== undefined ? { mount: def.mount } : {}),
+      ...(def.wallPiece ? { wallPiece: def.wallPiece } : {}),
+      ...(def.openingKind ? { openingKind: def.openingKind } : {}),
+      ...(def.interactions ? { interactions: def.interactions } : interactionsOf({ category: def.category, size: g.size, solid: def.solid, mount: def.mount, tags: def.tags })),
+    });
+  }
+  return assets;
+}
+
 // ---------- main ----------
 
 async function fromMirror(): Promise<boolean> {
@@ -608,7 +903,7 @@ async function fromMirror(): Promise<boolean> {
   }
   const catalog = JSON.parse(new TextDecoder().decode(catalogBytes)) as Catalog;
   await mkdir(MODELS, { recursive: true });
-  const files = [...catalog.assets.map(a => a.file), ...catalog.animals.map(b => b.file)];
+  const files = [...catalog.assets.map(a => a.file), ...catalog.animals.map(b => b.file), ...Object.values(catalog.kitPieces ?? {}).map(p => p.file)];
   for (const file of files) {
     const bytes = await r2.get(`${MIRROR_PREFIX}${file}`);
     if (!bytes) throw new Error(`mirror is missing ${file}; re-run with --from-sources --push`);
@@ -641,6 +936,9 @@ async function fromSources(): Promise<Catalog> {
   const kenney = await kenneyFiles();
   console.log('KayKit packs');
   const kaykit = await kaykitPacks();
+  console.log('Nature packs');
+  const kenneyNature = await natureZip(KENNEY_NATURE, 'Kenney Nature Kit');
+  const megakit = await natureZip(MEGAKIT, 'Quaternius Stylized Nature MegaKit');
   console.log('Shapespark and Poly Pizza (downloaded once into .cache/)');
 
   // Use a real pack model for "generated" items when one exists.
@@ -697,6 +995,27 @@ async function fromSources(): Promise<Catalog> {
       if (!r) { notes.push(`${pick.name}: no KayKit ${pick.pack} model matches /${pick.file}/ (skipped)`); continue; }
       bytes = r.bytes; notes.push(...r.notes); sourceFile = r.file;
       ({ url: sourceUrl, author, id: sourceId } = pack);
+    } else if (pick.source === 'kenney-nature') {
+      if (!kenneyNature) continue;
+      licenceEvidence = evidence(KENNEY_NATURE.evidence, pick.name, failures);
+      const r = await kenneyNatureModel(kenneyNature, pick);
+      if (!r) { notes.push(`${pick.name}: Kenney Nature Kit has no ${pick.file} (skipped)`); continue; }
+      bytes = r.bytes; notes.push(...r.notes);
+      ({ url: sourceUrl, author, id: sourceId } = KENNEY_NATURE);
+    } else if (pick.source === 'megakit') {
+      if (!megakit) continue;
+      licenceEvidence = evidence(MEGAKIT.evidence, pick.name, failures);
+      const path = megakit.models.get(pick.file);
+      if (!path) { notes.push(`${pick.name}: the MegaKit has no ${pick.file} (skipped)`); continue; }
+      const r = await flatten(await docFromZip(megakit.zip, path, pick.name), { mode: 'mean', name: pick.name });
+      bytes = r.bytes; notes.push(...r.notes);
+      // its rock texture's mean is a mossy green-grey that snaps to a leaf swatch: `colours['*']` sets every material
+      if (pick.colours?.['*']) {
+        const doc = await quietIO().readBinary(bytes);
+        for (const m of doc.getRoot().listMaterials()) m.setBaseColorFactor(hexLinear(pick.colours['*']));
+        bytes = await quietIO().writeBinary(doc);
+      }
+      ({ url: sourceUrl, author, id: sourceId } = MEGAKIT);
     } else {
       bytes = await generate(pick.file);
       ({ url: sourceUrl, author, id: sourceId } = PROCEDURAL);
@@ -711,6 +1030,7 @@ async function fromSources(): Promise<Catalog> {
     if (sizeProblems.length) failures.push(`${pick.name}: ${sizeProblems.join('; ')}`);
     const rest = pick.surface ? pick.top ?? await restHeight(bytes, report, n) : undefined;
     const surfaceHeight = rest !== undefined && n.size[1] - rest > 0.015 ? rest : undefined;
+    const trunk = pick.trunk ? +((await trunkWidth(bytes)) * n.scale[0]).toFixed(3) : undefined;
     // anchors are authored in raw model space; store them in the normalised frame layout uses
     const rawAnchors = pick.source === 'procedural' ? GENERATORS[pick.file].anchors : undefined;
     const anchors = rawAnchors && Object.fromEntries(Object.entries(rawAnchors).map(([k, [ax, ay, az]]) => {
@@ -736,32 +1056,21 @@ async function fromSources(): Promise<Catalog> {
       ...(surfaceHeight !== undefined ? { surfaceHeight } : {}),
       triangles: report.triangleCount,
       materials: report.materials.colours.map(c => c.name),
+      // their colours (sRGB hex), so build_world can estimate draw calls after the palette merges them
+      colours: report.materials.colours.map(c => '#' + c.baseColor.map(v => Math.round((v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) * 255).toString(16).padStart(2, '0')).join('')),
       model: { scale: n.scale, rotationY: n.rotationY, offset: n.offset },
       size: n.size,
       ...(anchors ? { anchors } : {}),
       ...(pick.mount !== undefined ? { mount: pick.mount } : {}),
+      ...(trunk !== undefined ? { trunk } : {}),
       ...interactionsOf({ category: pick.category, size: n.size, solid: pick.solid ?? true, mount: pick.mount, tags: pick.tags }),
     });
   }
 
-  // Parametric models: catalogue entries only (their real size here is the default parameters' size).
-  for (const [name, def] of Object.entries(PARAMETRIC)) {
-    const g = buildParametric(name);
-    assets.push({
-      name, category: def.category, themes: def.themes, aliases: def.aliases, file: '',
-      source: PROCEDURAL.id, sourceFile: `parametric:${name}`, sourceUrl: PROCEDURAL.url, author: PROCEDURAL.author,
-      licence: 'CC0-1.0', licenceEvidence: 'generated by packages/assets/generate.ts (ours, CC0)',
-      tags: def.tags, solid: def.solid, surface: def.surface, triangles: g.parts.length * 12, materials: [],
-      model: { scale: [1, 1, 1], rotationY: 0, offset: [0, 0, 0] }, size: g.size,
-      generator: name,
-      params: [...(def.params.seats ? ['seats'] : []), ...(def.params.size ? ['size'] : []), ...Object.keys(def.params.named ?? {})],
-      ...(def.params.named ? { paramInfo: describeParams(def.params) } : {}),
-      ...(def.mount !== undefined ? { mount: def.mount } : {}),
-      ...(def.wallPiece ? { wallPiece: def.wallPiece } : {}),
-      ...(def.openingKind ? { openingKind: def.openingKind } : {}),
-      ...(def.interactions ? { interactions: def.interactions } : interactionsOf({ category: def.category, size: g.size, solid: def.solid, mount: def.mount, tags: def.tags })),
-    });
-  }
+  assets.push(...parametricAssets());
+
+  console.log('Building kits (packages/assets/kits/)');
+  const kitPieceList = await pullKits(failures, notes);
 
   for (const note of notes) console.log(`  note: ${note}`);
   if (failures.length) {
@@ -769,7 +1078,7 @@ async function fromSources(): Promise<Catalog> {
     process.exit(1);
   }
 
-  const catalog: Catalog = { version: 2, generatedAt: new Date().toISOString(), kenney: kenney !== null, assets, animals };
+  const catalog: Catalog = { version: 2, generatedAt: new Date().toISOString(), kenney: kenney !== null, assets, animals, kitPieces: kitPieceList };
   await writeFile(CATALOG, JSON.stringify(catalog, null, 2) + '\n');
   console.log(`\ncatalog.json: ${assets.length} models + ${animals.length} animals${kenney ? '' : ' (no Kenney kit)'}; every model passed the colour and real-size checks`);
   return catalog;
@@ -779,13 +1088,27 @@ async function push(catalog: Catalog) {
   const config = r2ConfigFromEnv();
   if (!config) throw new Error('--push needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET');
   const r2 = createR2(config);
-  const files = [...catalog.assets.map(a => a.file), ...catalog.animals.map(b => b.file)];
+  const files = [...catalog.assets.map(a => a.file), ...catalog.animals.map(b => b.file), ...Object.values(catalog.kitPieces ?? {}).map(p => p.file)];
   for (const file of files) await r2.put(`${MIRROR_PREFIX}${file}`, new Uint8Array(await readFile(join(HERE, file))));
   await r2.put(`${MIRROR_PREFIX}catalog.json`, JSON.stringify(catalog, null, 2) + '\n');
   console.log(`pushed ${files.length} models + catalog.json to ${config.bucket}/${MIRROR_PREFIX}`);
 }
 
 const args = new Set(process.argv.slice(2));
+if (args.has('--kits')) {
+  // only the building kits and our parametric models: refresh them in the existing catalogue (after editing a
+  // kit's JSON or generate.ts), without the downloads and conversions of a full pull
+  await mkdir(MODELS, { recursive: true });
+  const catalog = JSON.parse(await readFile(CATALOG, 'utf8')) as Catalog;
+  const failures: string[] = [], notes: string[] = [];
+  catalog.kitPieces = await pullKits(failures, notes);
+  catalog.assets = [...catalog.assets.filter(a => !a.generator), ...parametricAssets()];
+  for (const note of notes) console.log(`  note: ${note}`);
+  if (failures.length) { console.error(`\nassets:pull --kits FAILED:\n  - ${failures.join('\n  - ')}`); process.exit(1); }
+  await writeFile(CATALOG, JSON.stringify(catalog, null, 2) + '\n');
+  console.log(`catalog.json: ${Object.keys(catalog.kitPieces).length} kit pieces`);
+  process.exit(0);
+}
 if (!args.has('--from-sources') && !args.has('--push') && await fromMirror()) {
   process.exit(0);
 }

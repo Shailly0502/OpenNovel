@@ -25,7 +25,8 @@
     "plain": "#ebe8e1",
     "accent": "#6f8496",
     "wood": "#b38c66",
-    "concrete": "#bcbab4"
+    "concrete": "#bcbab4",
+    "shoji": "#f0ebdf"
   },
   "floor": {
     "wood": "#b28d69",
@@ -34,6 +35,14 @@
     "concrete": "#a8a6a1",
     "stone": "#9d9990",
     "tatami": "#cbbd8d"
+  },
+  "ground": {
+    "gravel": "#cbc5b7",
+    "grass": "#8aa362",
+    "moss": "#72844f",
+    "stone": "#b0aaa0",
+    "dirt": "#a2876a",
+    "sand": "#d8caa5"
   },
   "ceiling": "#f4f3ef",
   "trim": "#e0ded8",

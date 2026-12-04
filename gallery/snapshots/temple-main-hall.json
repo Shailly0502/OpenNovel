@@ -1,0 +1,199 @@
+{
+  "layout": {
+    "altar": {
+      "position": [
+        0,
+        0,
+        -3.34
+      ],
+      "rotationY": 0
+    },
+    "bowl": {
+      "position": [
+        0,
+        0.9,
+        -3.34
+      ],
+      "rotationY": 0
+    },
+    "post-l": {
+      "position": [
+        -2.04,
+        0,
+        -3.78
+      ],
+      "rotationY": 0
+    },
+    "post-r": {
+      "position": [
+        2.04,
+        0,
+        -3.78
+      ],
+      "rotationY": 0
+    },
+    "andon-l": {
+      "position": [
+        -3.01,
+        0,
+        -3.81
+      ],
+      "rotationY": 0
+    },
+    "andon-r": {
+      "position": [
+        3.01,
+        0,
+        -3.81
+      ],
+      "rotationY": 0
+    },
+    "cushion-1": {
+      "position": [
+        -1.71,
+        0,
+        -1.71
+      ],
+      "rotationY": 3.1416
+    },
+    "cushion-2": {
+      "position": [
+        -0.57,
+        0,
+        -1.71
+      ],
+      "rotationY": 3.1416
+    },
+    "cushion-3": {
+      "position": [
+        0.57,
+        0,
+        -1.71
+      ],
+      "rotationY": 3.1416
+    },
+    "cushion-4": {
+      "position": [
+        1.71,
+        0,
+        -1.71
+      ],
+      "rotationY": 3.1416
+    },
+    "cushion-5": {
+      "position": [
+        -1.71,
+        0,
+        -0.63
+      ],
+      "rotationY": 3.1416
+    },
+    "cushion-6": {
+      "position": [
+        -0.57,
+        0,
+        -0.63
+      ],
+      "rotationY": 3.1416
+    },
+    "cushion-7": {
+      "position": [
+        0.57,
+        0,
+        -0.63
+      ],
+      "rotationY": 3.1416
+    },
+    "cushion-8": {
+      "position": [
+        1.71,
+        0,
+        -0.63
+      ],
+      "rotationY": 3.1416
+    }
+  },
+  "cameras": {
+    "spawn": {
+      "position": [
+        0,
+        1.6,
+        3.2
+      ],
+      "target": [
+        0,
+        1.4,
+        1.2
+      ],
+      "fov": 65
+    },
+    "hero": {
+      "position": [
+        0,
+        1.6,
+        3.2
+      ],
+      "target": [
+        0,
+        0.54,
+        -3.34
+      ],
+      "fov": 60
+    },
+    "orbit-1": {
+      "position": [
+        -4.75,
+        3.1,
+        3.75
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "orbit-2": {
+      "position": [
+        4.75,
+        3.1,
+        -3.75
+      ],
+      "target": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 70
+    },
+    "walk": {
+      "position": [
+        0,
+        1.6,
+        2.112
+      ],
+      "target": [
+        0,
+        0.54,
+        -3.34
+      ],
+      "fov": 60
+    }
+  },
+  "results": {
+    "load": true,
+    "walk": true,
+    "briefCounts": true,
+    "grounded": true,
+    "noOverlap": true,
+    "walkable": true,
+    "animalSize": true,
+    "heroClearance": true,
+    "floorSpace": true,
+    "budgets": true,
+    "heroBrightness": true,
+    "noVoid": true,
+    "roomsConnected": true,
+    "noErrors": true
+  }
+}

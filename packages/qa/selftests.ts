@@ -17,13 +17,18 @@ export const REQUIRED_CHECKS = [
   'roomsConnected',   // buildings: rooms apart, doorways lined up on both sides, every room reachable on foot
   'noErrors',         // no console or page errors, no failed model loads
 ] as const;
+// Exteriors add these (docs/ARCHITECTURE.md, Verification).
+export const EXTERIOR_CHECKS = [
+  'containment',      // on foot from spawn the visitor stays inside the walkable area
+  'edgeVisible',      // a visible edge object along the whole boundary (no invisible walls)
+] as const;
 // Per scene, from the brief: brief.<item> for every mustShow item, and briefCounts when the brief has counts.
 
 // Any required check that didn't report is a failure in its own right.
-export function withMissingChecks(checks: Record<string, Check>, briefChecks: string[] = []): Record<string, Check> {
+export function withMissingChecks(checks: Record<string, Check>, briefChecks: string[] = [], exterior = false): Record<string, Check> {
   const out = { ...checks };
   if (!checks.load?.pass) return out;                      // nothing else could run
-  for (const name of [...REQUIRED_CHECKS, ...briefChecks]) {
+  for (const name of [...REQUIRED_CHECKS, ...(exterior ? EXTERIOR_CHECKS : []), ...briefChecks]) {
     if (!out[name]) out[name] = { pass: false, detail: 'this self-test did not run (runtime/selftests.js is out of date?)' };
   }
   return out;
@@ -53,8 +58,9 @@ export function nextHint(name: string, c: Check): string {
       : 'Use a brighter light preset (morning, noon) or add light sources, then call build_world again.';
     case 'animalSize': return 'Keep the animal\'s scale within 0.7–1.3, or point its briefRef at a brief item that says it is big or small, then call build_world again.';
     case 'roomsConnected': return /overlap/.test(c.detail) ? 'This is likely our bug (the floor plan), not yours: call build_world again once; if it still fails, tell the user.' : 'Clear the doorways (keep furniture away from them) so every room can be reached, then call build_world again.';
+    case 'containment': case 'edgeVisible': return 'This is likely our bug (the edge or collision), not yours: call build_world again once; if it still fails, tell the user.';
     case 'noVoid': return 'This is likely our bug (the backdrop or sky), not yours: call build_world again once; if it still fails, tell the user.';
-    case 'budgets': return 'Remove some small objects or pick simpler assets, then call build_world again.';
+    case 'budgets': return 'Trim only things you added yourself (source inferred), then call build_world again. Never remove or reduce what the user asked for; if it still fails, tell the user it is a limit of the tool.';
     case 'load': case 'noErrors': return 'This is likely our bug, not yours: call build_world again once; if it still fails, tell the user.';
     case 'walk': return 'Something blocks the visitor right at the door: move furniture away from it and call build_world again.';
     default: return 'Fix scene.json and call build_world again.';

@@ -1,0 +1,18 @@
+{
+  "title": "Small Japanese temple courtyard, autumn afternoon",
+  "space": "exterior",
+  "theme": "japanese-traditional",
+  "place": { "type": "temple-courtyard" },
+  "timeOfDay": "afternoon",
+  "outside": "mountains",
+  "items": [
+    { "id": "torii",    "what": "a torii gate",       "source": "user" },
+    { "id": "lanterns", "what": "stone lanterns",     "source": "user" },
+    { "id": "maples",   "what": "maple trees",        "source": "user" },
+    { "id": "hall",     "what": "the temple's main hall", "source": "inferred", "why": "a temple courtyard leads to its hall" },
+    { "id": "basin",    "what": "stone water basin",  "source": "inferred", "why": "visitors wash their hands on the way in" },
+    { "id": "pines",    "what": "a few pines",        "source": "inferred", "why": "evergreens frame a temple garden" }
+  ],
+  "mood": "quiet, warm low sun, red leaves",
+  "heroShot": { "looking": "from inside the gate, up the stepping-stone path through the torii to the hall, maples either side" }
+}

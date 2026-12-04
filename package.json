@@ -1,9 +1,9 @@
 {
-  "name": "opennovel",
+  "name": "openworld3d",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Hosted Claude connector that builds empty, walkable 3D worlds from a description, tests them and hosts them at a link.",
+  "description": "OpenWorld3D: an MCP server that turns a plain-language description into any interactive 3D world you can walk through, tests it and hosts it at a shareable link.",
   "engines": {
     "node": ">=22.18"
   },

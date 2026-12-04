@@ -1,0 +1,19 @@
+Source:   Quaternius, Medieval Village MegaKit (Standard, free version)
+Page:     https://quaternius.com/packs/medievalvillagemegakit.html
+Download: by hand into "vendor-downloads/Medieval Village MegaKit[Standard].zip"
+Licence:  CC0 1.0
+Checked:  2026-12-03
+
+Evidence: Medieval Village MegaKit[Standard]/License_Standard.txt inside the zip (assets:pull also checks it
+says CC0). Its text (licence part):
+
+  This is the standard FREE version of the Medieval Village MegaKit, which only contains
+  a portion of the models.
+  License:
+  CC0 1.0 Universal (CC0 1.0)
+  Public Domain Dedication
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Models by @Quaternius
+
+Used for: the old-style building kits (packages/assets/kits/medieval-plaster.json, medieval-brick.json):
+wall, window, door and corner pieces and the fixed-size tiled roofs.

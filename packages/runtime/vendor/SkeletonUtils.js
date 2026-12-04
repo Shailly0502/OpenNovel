@@ -1,4 +1,4 @@
-// three.js r183 (0.183.2), MIT. OpenNovel change: import paths rewritten to sibling files for the no-bundler runtime.
+// three.js r183 (0.183.2), MIT. OpenWorld3D change: import paths rewritten to sibling files for the no-bundler runtime.
 import {
 	AnimationClip,
 	AnimationMixer,

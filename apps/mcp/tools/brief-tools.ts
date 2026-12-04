@@ -16,7 +16,7 @@ const NEXT_AFTER_GUIDE: Record<(typeof TOPICS)[number], string> = {
   brief: 'write the brief and call save_brief.',
   'interior-layout': 'call list_assets with the brief\'s theme, write scene.json, then build_world.',
   'multi-room-layout': 'call list_assets with the brief\'s theme, write scene.json with a building, then build_world.',
-  'exterior-layout': 'exteriors are not available yet: plan one room with get_guide("interior-layout").',
+  'exterior-layout': 'call list_assets with the brief\'s theme (category nature for trees and rocks), write scene.json with an exterior, then build_world.',
   style: 'pick finishes, light preset and accent tints in scene.json, then build_world.',
   'fixing-tests': 'edit scene.json as the failing checks say and call build_world again.',
 };
@@ -62,10 +62,17 @@ export const saveBrief: Register = (server, ctx) => server.registerTool('save_br
   for (const item of b.items.filter(i => i.standIn)) {
     await db().query('INSERT INTO missing_assets (scene_id, item, note) VALUES ($1, $2, $3)', [id, item.what, `stand-in: ${item.standIn}`]);
   }
-  const notYet = b.space === 'exterior' ? `\nNote: outdoor worlds can't be built yet; an exterior will fail at build_world.` : '';
+  // an interaction a piece can't do, replaced by the nearest it can, is logged the same way
+  for (const item of b.items.filter(i => i.interact?.instead)) {
+    await db().query('INSERT INTO missing_assets (scene_id, item, note) VALUES ($1, $2, $3)', [id, item.what, `interaction stand-in (${item.interact!.type} asked): ${item.interact!.instead}`]);
+  }
+  // outdoor worlds are small sites for now: a village, town or other large area gets told so up front
+  const tooLarge = b.space === 'exterior' && /(village|town|city|district|street|neighbou?rhood|island|campus|estate|hamlet)/i.test(`${b.place.type} ${b.title}`)
+    ? `
+Note: villages and larger areas aren't supported yet; outdoor worlds are small sites with at most one building (a temple and its grounds, a house and its garden, a churchyard, a courtyard). Tell the user, and offer the small site that fits; save_brief again with it (same sceneId).` : '';
   const inferred = b.items.filter(i => i.source === 'inferred').map(i => `${i.what} (${i.why})`);
   const checks = checklist.length ? `\nChecked for each item (every one needs an object with that briefRef): ${checklist.map(x => `${x.i.id}: ${x.things.map(t => t.assets[0]).join(', ')}`).join('; ')}` : '';
   const haveIt = inCatalogue.length ? `\nThe catalogue has these, so no stand-in is needed for them: ${inCatalogue.map(x => `${x.i.id}: ${x.hits.join(', ')}`).join('; ')}` : '';
-  return reply(`Saved. sceneId: ${id}\nLive link: ${worldUrl(ctx, id)} (shows progress until the world is published, then the world itself).\nSummary: ${briefSummary(b)}\nYour additions: ${inferred.join('; ') || 'none'}${checks}${haveIt}${notYet}`,
-    `show the user the one-line summary and the live link, apply any corrections with save_brief (same sceneId), then get_guide("${b.space === 'building' ? 'multi-room-layout' : 'interior-layout'}") and list_assets with theme "${b.theme}".`);
+  return reply(`Saved. sceneId: ${id}\nLive link: ${worldUrl(ctx, id)} (shows progress until the world is published, then the world itself).\nSummary: ${briefSummary(b)}\nYour additions: ${inferred.join('; ') || 'none'}${checks}${haveIt}${tooLarge}`,
+    `show the user the one-line summary and the live link, apply any corrections with save_brief (same sceneId), then get_guide("${b.space === 'building' ? 'multi-room-layout' : b.space === 'exterior' ? 'exterior-layout' : 'interior-layout'}") and list_assets with theme "${b.theme}".`);
 });
